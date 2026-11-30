@@ -608,7 +608,7 @@ export class DodoPayments {
     }
 
     this._options = options;
-    this.idempotencyHeader = 'Idempotency-Key';
+    this.idempotencyHeader = 'X-Idempotency-Key';
 
     this.bearerToken = bearerToken;
     this.#workloadIdentity =
