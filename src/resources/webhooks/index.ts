@@ -56,6 +56,7 @@ export {
   type SubscriptionOnHoldWebhookEvent,
   type SubscriptionPastDueWebhookEvent,
   type SubscriptionPausedWebhookEvent,
+  type SubscriptionPaymentMethodInactiveWebhookEvent,
   type SubscriptionPlanChangedWebhookEvent,
   type SubscriptionRenewedWebhookEvent,
   type SubscriptionUnpausedWebhookEvent,
