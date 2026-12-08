@@ -5,6 +5,7 @@ import * as DiscountsAPI from './discounts';
 import * as DisputesAPI from './disputes';
 import * as MiscAPI from './misc';
 import * as RefundsAPI from './refunds';
+import * as SubscriptionsAPI from './subscriptions';
 import { APIPromise } from '../core/api-promise';
 import {
   DefaultPageNumberPagination,
@@ -98,6 +99,22 @@ export type PaymentListResponsesDefaultPageNumberPagination =
 
 export type RefundListItemsDefaultPageNumberPagination = DefaultPageNumberPagination<RefundListItem>;
 
+/**
+ * The policy links of one brand that the customer accepted at checkout.
+ */
+export interface AcceptedPolicy {
+  /**
+   * The brand of the links. The business id is the primary brand.
+   */
+  brand_id: string;
+
+  terms_of_service: string;
+
+  privacy_policy?: string | null;
+
+  refund_policy?: string | null;
+}
+
 export interface AttachExistingCustomer {
   customer_id: string;
 }
@@ -162,6 +179,14 @@ export interface CreateNewCustomer {
   create_new_customer?: boolean;
 
   phone_number?: string | null;
+
+  /**
+   * The language of the customer emails, a code from `GET /locales`. A value
+   * replaces the stored language of the customer, also for an existing customer.
+   * Send a value only to change that language on purpose. With no value, the stored
+   * language stays.
+   */
+  preferred_locale?: MiscAPI.Locale | null;
 }
 
 /**
@@ -319,6 +344,11 @@ export interface OneTimeProductCartItem {
   quantity: number;
 
   /**
+   * The add-ons of this product line. The payment charges each add-on one time.
+   */
+  addons?: Array<SubscriptionsAPI.AttachAddon> | null;
+
+  /**
    * Amount the customer pays if pay_what_you_want is enabled. If disabled then
    * amount will be ignored Represented in the lowest denomination of the currency
    * (e.g., cents for USD). For example, to charge $1.00, pass `100`.
@@ -327,6 +357,12 @@ export interface OneTimeProductCartItem {
 }
 
 export interface Payment {
+  /**
+   * The policy links that the customer accepted, one item for each brand. Empty when
+   * `terms_accepted` is false.
+   */
+  accepted_policies: Array<AcceptedPolicy>;
+
   /**
    * Billing address details for payments
    */
@@ -447,6 +483,13 @@ export interface Payment {
    * payment names one subscription.
    */
   subscription_ids: Array<string>;
+
+  /**
+   * True when the customer accepted the policy links of the merchant at checkout. A
+   * later payment of the same subscription (a renewal, a retry or a plan change)
+   * shows the acceptance of the first payment of the subscription.
+   */
+  terms_accepted: boolean;
 
   /**
    * Total amount charged to the customer including tax, in the currency's smallest
@@ -603,6 +646,12 @@ export interface Payment {
   tax?: number | null;
 
   /**
+   * The time when the customer accepted the policy links. Null when `terms_accepted`
+   * is false.
+   */
+  terms_accepted_at?: string | null;
+
+  /**
    * How the cardholder completed the 3DS authentication. The value is null when the
    * processor does not report it.
    */
@@ -632,6 +681,11 @@ export namespace Payment {
     product_id: string;
 
     quantity: number;
+
+    /**
+     * The add-ons of this product line. Empty when the line has no add-ons.
+     */
+    addons?: Array<SubscriptionsAPI.AddonCartResponseItem>;
   }
 }
 
@@ -745,7 +799,9 @@ export type PaymentMethodTypes =
   | 'revolut_pay'
   | 'naver_pay'
   | 'payco'
-  | 'satispay';
+  | 'satispay'
+  | 'splitit'
+  | 'stripe_link';
 
 export type PaymentRefundStatus = 'partial' | 'full';
 
@@ -764,6 +820,12 @@ export interface RefundListItem {
    * If true the refund is a partial refund
    */
   is_partial: boolean;
+
+  /**
+   * True when Dodo Payments made this refund automatically because of an Ethoca
+   * alert on the payment. An Ethoca alert refund is always a full refund.
+   */
+  is_refunded_by_ethoca: boolean;
 
   /**
    * The unique identifier of the payment associated with the refund.
@@ -1422,6 +1484,7 @@ export interface PaymentRetrieveLineItemsParams {
 
 export declare namespace Payments {
   export {
+    type AcceptedPolicy as AcceptedPolicy,
     type AttachExistingCustomer as AttachExistingCustomer,
     type BillingAddress as BillingAddress,
     type ChargeType as ChargeType,
