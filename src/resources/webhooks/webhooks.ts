@@ -1984,6 +1984,54 @@ export namespace SubscriptionPausedWebhookEvent {
   }
 }
 
+export interface SubscriptionPaymentMethodInactiveWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  data: SubscriptionPaymentMethodInactiveWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'subscription.payment_method_inactive';
+}
+
+export namespace SubscriptionPaymentMethodInactiveWebhookEvent {
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  export interface Data extends SubscriptionsAPI.Subscription {
+    /**
+     * Time when the grace period ends. The subscription moves to `on_hold` or to
+     * `cancelled` at this time.
+     *
+     * Read in the same query as the rest of the payload, so it always comes from the
+     * row snapshot that produced `status`. It is set whenever the subscription sits in
+     * a window at that moment. A delayed event of another type therefore carries the
+     * deadline too, next to a `past_due` status.
+     */
+    past_due_ends_at?: string | null;
+
+    /**
+     * Identifier of the payment that caused this event. It is set only for
+     * `subscription.renewed`. It is null for all other subscription events.
+     */
+    payment_id?: string | null;
+  }
+}
+
 export interface SubscriptionPlanChangedWebhookEvent {
   /**
    * The business identifier
@@ -4021,6 +4069,54 @@ export namespace SubscriptionPausedWebhookEvent {
   }
 }
 
+export interface SubscriptionPaymentMethodInactiveWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  data: SubscriptionPaymentMethodInactiveWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'subscription.payment_method_inactive';
+}
+
+export namespace SubscriptionPaymentMethodInactiveWebhookEvent {
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  export interface Data extends SubscriptionsAPI.Subscription {
+    /**
+     * Time when the grace period ends. The subscription moves to `on_hold` or to
+     * `cancelled` at this time.
+     *
+     * Read in the same query as the rest of the payload, so it always comes from the
+     * row snapshot that produced `status`. It is set whenever the subscription sits in
+     * a window at that moment. A delayed event of another type therefore carries the
+     * deadline too, next to a `past_due` status.
+     */
+    past_due_ends_at?: string | null;
+
+    /**
+     * Identifier of the payment that caused this event. It is set only for
+     * `subscription.renewed`. It is null for all other subscription events.
+     */
+    payment_id?: string | null;
+  }
+}
+
 export interface SubscriptionPlanChangedWebhookEvent {
   /**
    * The business identifier
@@ -4313,6 +4409,7 @@ export type UnsafeUnwrapWebhookEvent =
   | SubscriptionOnHoldWebhookEvent
   | SubscriptionPastDueWebhookEvent
   | SubscriptionPausedWebhookEvent
+  | SubscriptionPaymentMethodInactiveWebhookEvent
   | SubscriptionPlanChangedWebhookEvent
   | SubscriptionRenewedWebhookEvent
   | SubscriptionUnpausedWebhookEvent
@@ -4371,6 +4468,7 @@ export type UnwrapWebhookEvent =
   | SubscriptionOnHoldWebhookEvent
   | SubscriptionPastDueWebhookEvent
   | SubscriptionPausedWebhookEvent
+  | SubscriptionPaymentMethodInactiveWebhookEvent
   | SubscriptionPlanChangedWebhookEvent
   | SubscriptionRenewedWebhookEvent
   | SubscriptionUnpausedWebhookEvent
@@ -4510,6 +4608,7 @@ export declare namespace Webhooks {
     type SubscriptionOnHoldWebhookEvent as SubscriptionOnHoldWebhookEvent,
     type SubscriptionPastDueWebhookEvent as SubscriptionPastDueWebhookEvent,
     type SubscriptionPausedWebhookEvent as SubscriptionPausedWebhookEvent,
+    type SubscriptionPaymentMethodInactiveWebhookEvent as SubscriptionPaymentMethodInactiveWebhookEvent,
     type SubscriptionPlanChangedWebhookEvent as SubscriptionPlanChangedWebhookEvent,
     type SubscriptionRenewedWebhookEvent as SubscriptionRenewedWebhookEvent,
     type SubscriptionUnpausedWebhookEvent as SubscriptionUnpausedWebhookEvent,
