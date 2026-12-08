@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.65.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.64.0...v2.65.0) (2026-12-08)
+
+
+### Features
+
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([890eaf1](https://github.com/dodopayments/dodopayments-typescript/commit/890eaf1e54b61c4dc7fe91634ac0e3e4946314e6))
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([045e1b8](https://github.com/dodopayments/dodopayments-typescript/commit/045e1b809a553936757e332299b066730e63a6f4))
+
+
+### Bug Fixes
+
+* seal php/csharp/terraform review fixes; send list query filters as repeated keys ([#27](https://github.com/dodopayments/dodopayments-typescript/issues/27)) ([cdbe9ce](https://github.com/dodopayments/dodopayments-typescript/commit/cdbe9ce965aeb1d3b971c6905c173b832c1cc237))
+* seal php/csharp/terraform review fixes; send list query filters as repeated keys ([#27](https://github.com/dodopayments/dodopayments-typescript/issues/27)) ([14a5c7a](https://github.com/dodopayments/dodopayments-typescript/commit/14a5c7a667fc5327ad77cfee1b00e038a22e69a2))
+
 ## [2.64.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.63.1...v2.64.0) (2026-12-08)
 
 
