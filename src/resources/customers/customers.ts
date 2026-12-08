@@ -224,6 +224,11 @@ export interface Customer {
   metadata?: MiscAPI.Metadata;
 
   phone_number?: string | null;
+
+  /**
+   * The language of the customer emails. `null` gives English.
+   */
+  preferred_locale?: MiscAPI.Locale | null;
 }
 
 export interface CustomerPortalSession {
@@ -330,6 +335,18 @@ export namespace CustomerRetrievePaymentMethodsResponse {
 
     payment_method_id: string;
 
+    /**
+     * False for a card that is saved without its card number, only with its mandate
+     * (RBI card-on-file rules for cards issued in India). Renewals and other
+     * merchant-initiated charges can use it. A payment that the customer starts
+     * cannot: the customer must enter the card details again. True for every other
+     * saved payment method.
+     */
+    vault_stored: boolean;
+
+    /**
+     * The card behind a payment method, as a succeeded payment recorded it.
+     */
     card?: Item.Card | null;
 
     last_used_at?: string | null;
@@ -345,6 +362,9 @@ export namespace CustomerRetrievePaymentMethodsResponse {
   }
 
   export namespace Item {
+    /**
+     * The card behind a payment method, as a succeeded payment recorded it.
+     */
     export interface Card {
       card_holder_name?: string | null;
 
@@ -399,6 +419,13 @@ export interface CustomerCreateParams {
   metadata?: MiscAPI.Metadata;
 
   phone_number?: string | null;
+
+  /**
+   * The language of the customer emails, a code from `GET /locales`. With no value,
+   * the emails are in English until a checkout or the customer portal sets a
+   * language.
+   */
+  preferred_locale?: MiscAPI.Locale | null;
 }
 
 export interface CustomerUpdateParams {
@@ -412,6 +439,13 @@ export interface CustomerUpdateParams {
   name?: string | null;
 
   phone_number?: string | null;
+
+  /**
+   * The language of the customer emails, a code from `GET /locales`. A value
+   * replaces the current language, and `null` removes it. Send this field only to
+   * change the language on purpose. With no language, the emails are in English.
+   */
+  preferred_locale?: MiscAPI.Locale | null;
 }
 
 export interface CustomerRetrievePaymentMethodsParams {
