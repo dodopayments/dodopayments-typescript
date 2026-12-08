@@ -4,6 +4,7 @@ import { APIResource } from '../../core/resource';
 import * as MiscAPI from '../misc';
 import * as PaymentsAPI from '../payments';
 import * as SubscriptionsAPI from '../subscriptions';
+import * as AddonsAPI from '../addons/addons';
 import * as InvoicesPaymentsAPI from './payments';
 import {
   PaymentRetrieveParams,
@@ -722,8 +723,25 @@ export interface InvoiceLine {
 
   period_start?: string | null;
 
+  /**
+   * The pricing caption of a Volume or Graduated addon line, for example "Graduated
+   * pricing: 10 × $9.00 + 15 × $7.20". It uses the amount of the line. Absent for
+   * each other line.
+   */
+  pricing_caption?: string | null;
+
+  /**
+   * The pricing model of an addon line. It is `flat` for an addon line with no
+   * tiers. Absent for each other line.
+   */
+  pricing_model?: AddonsAPI.AddonPricingModel | null;
+
   product_id?: string | null;
 
+  /**
+   * The subscription of the line. An addon line with no subscription belongs to the
+   * one-time product in `product_id`.
+   */
   subscription_id?: string | null;
 
   /**
