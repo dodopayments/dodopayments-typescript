@@ -70,7 +70,8 @@ export class UsageEvents extends APIResource {
    * - **Event name filtering**: Filter by event type/name
    * - **Meter-based filtering**: Use a meter ID to apply the meter's event name and
    *   filter criteria automatically
-   * - **Time range filtering**: Filter events within a specific date range
+   * - **Time range filtering**: Filter events within a specific date range. With no
+   *   `start`, the endpoint returns the events of the 30 days before `end`
    * - **Pagination**: Navigate through large result sets
    *
    * ## Meter Integration:
@@ -199,7 +200,8 @@ export interface UsageEventListParams extends DefaultPageNumberPaginationParams 
   customer_id?: string;
 
   /**
-   * Filter events created before this timestamp
+   * Filter events created before this timestamp (default: 5 minutes after now, the
+   * latest timestamp that ingestion accepts)
    */
   end?: string;
 
@@ -216,7 +218,8 @@ export interface UsageEventListParams extends DefaultPageNumberPaginationParams 
   meter_id?: string;
 
   /**
-   * Filter events created after this timestamp
+   * Filter events created after this timestamp (default: 30 days before `end`, or
+   * before 5 minutes after now when `end` is later)
    */
   start?: string;
 }
