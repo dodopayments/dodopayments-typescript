@@ -21,38 +21,26 @@ import {
   CursorPagePaginationResponse,
   type DefaultPageNumberPaginationParams,
   DefaultPageNumberPaginationResponse,
+  type ItemsCursorPaginationParams,
+  ItemsCursorPaginationResponse,
 } from './core/pagination';
 import * as Uploads from './core/uploads';
 import * as WorkloadIdentity from './core/workload-identity';
 import * as API from './resources/index';
 import { APIPromise } from './core/api-promise';
-import {
-  AddonCreateParams,
-  AddonListParams,
-  AddonResponse,
-  AddonResponsesDefaultPageNumberPagination,
-  AddonUpdateImagesResponse,
-  AddonUpdateParams,
-  Addons,
-} from './resources/addons';
 import { AppInstallation, AppInstallationRetrieveSettingsResponse } from './resources/app-installation';
+import {
+  AuditEntriesItemsCursorPagination,
+  AuditEntry,
+  AuditLogListParams,
+  AuditLogs,
+} from './resources/audit-logs';
 import {
   BalanceLedgerEntriesDefaultPageNumberPagination,
   BalanceLedgerEntry,
   BalanceRetrieveLedgerParams,
   Balances,
 } from './resources/balances';
-import {
-  Brand,
-  BrandArchiveParams,
-  BrandArchiveResponse,
-  BrandCreateParams,
-  BrandListParams,
-  BrandListResponse,
-  BrandUpdateImagesResponse,
-  BrandUpdateParams,
-  Brands,
-} from './resources/brands';
 import {
   CheckoutSessionBillingAddress,
   CheckoutSessionCreateParams,
@@ -115,25 +103,17 @@ import {
   Licenses,
 } from './resources/licenses';
 import {
-  Conjunction,
-  FilterOperator,
-  FilterType,
-  Meter,
-  MeterAggregation,
-  MeterCreateParams,
-  MeterFilter,
-  MeterListParams,
-  MeterUpdateParams,
-  Meters,
-  MetersDefaultPageNumberPagination,
-} from './resources/meters';
-import {
   CountryCode,
   Currency,
+  Locale,
+  LocaleInfo,
   Metadata,
   Misc,
+  MiscListLocalesResponse,
   MiscListSupportedCountriesResponse,
   TaxCategory,
+  Translation,
+  TranslationsListResponse,
 } from './resources/misc';
 import {
   Moderation,
@@ -147,6 +127,7 @@ import {
   ModerationScreenResponse,
 } from './resources/moderation';
 import {
+  AcceptedPolicy,
   AttachExistingCustomer,
   BillingAddress,
   ChargeType,
@@ -183,6 +164,7 @@ import {
   RefundStatus,
   Refunds,
 } from './resources/refunds';
+import { SecurityHistory, SecurityHistoryListParams } from './resources/security-history';
 import {
   AddonCartResponseItem,
   AttachAddon,
@@ -206,6 +188,7 @@ import {
   SubscriptionPreviewChangePlanParams,
   SubscriptionPreviewChangePlanResponse,
   SubscriptionRetrieveCreditUsageResponse,
+  SubscriptionRetrieveParams,
   SubscriptionRetrieveUsageHistoryParams,
   SubscriptionRetrieveUsageHistoryResponse,
   SubscriptionRetrieveUsageHistoryResponsesDefaultPageNumberPagination,
@@ -229,12 +212,37 @@ import {
   UsageEvents,
 } from './resources/usage-events';
 import { WebhookEventType, WebhookEvents, WebhookPayload } from './resources/webhook-events';
+import {
+  AddonCreateParams,
+  AddonListParams,
+  AddonPriceTier,
+  AddonPricingModel,
+  AddonResponse,
+  AddonResponsesDefaultPageNumberPagination,
+  AddonRetrieveParams,
+  AddonUpdateImagesResponse,
+  AddonUpdateParams,
+  Addons,
+  PriceBreakdown,
+} from './resources/addons/addons';
 import { Blocklist } from './resources/blocklist/blocklist';
+import {
+  Brand,
+  BrandArchiveParams,
+  BrandArchiveResponse,
+  BrandCreateParams,
+  BrandListParams,
+  BrandListResponse,
+  BrandUpdateImagesResponse,
+  BrandUpdateParams,
+  Brands,
+} from './resources/brands/brands';
 import {
   CbbOverageBehavior,
   CreditEntitlement,
   CreditEntitlementCreateParams,
   CreditEntitlementListParams,
+  CreditEntitlementRetrieveParams,
   CreditEntitlementUpdateParams,
   CreditEntitlements,
   CreditEntitlementsDefaultPageNumberPagination,
@@ -259,6 +267,7 @@ import {
   EntitlementCreateParams,
   EntitlementIntegrationType,
   EntitlementListParams,
+  EntitlementRetrieveParams,
   EntitlementUpdateParams,
   Entitlements,
   EntitlementsDefaultPageNumberPagination,
@@ -294,6 +303,20 @@ import {
   InvoicesDefaultPageNumberPagination,
 } from './resources/invoices/invoices';
 import {
+  Conjunction,
+  FilterOperator,
+  FilterType,
+  Meter,
+  MeterAggregation,
+  MeterCreateParams,
+  MeterFilter,
+  MeterListParams,
+  MeterRetrieveParams,
+  MeterUpdateParams,
+  Meters,
+  MetersDefaultPageNumberPagination,
+} from './resources/meters/meters';
+import {
   PayoutListParams,
   PayoutListResponse,
   PayoutListResponsesDefaultPageNumberPagination,
@@ -305,6 +328,7 @@ import {
   ProductCollectionListParams,
   ProductCollectionListResponse,
   ProductCollectionListResponsesDefaultPageNumberPagination,
+  ProductCollectionRetrieveParams,
   ProductCollectionUnarchiveResponse,
   ProductCollectionUpdateImagesParams,
   ProductCollectionUpdateImagesResponse,
@@ -327,6 +351,7 @@ import {
   ProductListParams,
   ProductListResponse,
   ProductListResponsesDefaultPageNumberPagination,
+  ProductRetrieveParams,
   ProductUpdateFilesParams,
   ProductUpdateFilesResponse,
   ProductUpdateParams,
@@ -384,6 +409,7 @@ import {
   SubscriptionOnHoldWebhookEvent,
   SubscriptionPastDueWebhookEvent,
   SubscriptionPausedWebhookEvent,
+  SubscriptionPaymentMethodInactiveWebhookEvent,
   SubscriptionPlanChangedWebhookEvent,
   SubscriptionRenewedWebhookEvent,
   SubscriptionUnpausedWebhookEvent,
@@ -1235,6 +1261,8 @@ export class DodoPayments {
   productCollections: API.ProductCollections = new API.ProductCollections(this);
   moderation: API.Moderation = new API.Moderation(this);
   appInstallation: API.AppInstallation = new API.AppInstallation(this);
+  auditLogs: API.AuditLogs = new API.AuditLogs(this);
+  securityHistory: API.SecurityHistory = new API.SecurityHistory(this);
 }
 
 DodoPayments.CheckoutSessions = CheckoutSessions;
@@ -1264,6 +1292,8 @@ DodoPayments.Entitlements = Entitlements;
 DodoPayments.ProductCollections = ProductCollections;
 DodoPayments.Moderation = Moderation;
 DodoPayments.AppInstallation = AppInstallation;
+DodoPayments.AuditLogs = AuditLogs;
+DodoPayments.SecurityHistory = SecurityHistory;
 
 export declare namespace DodoPayments {
   export type RequestOptions = Opts.RequestOptions;
@@ -1278,6 +1308,12 @@ export declare namespace DodoPayments {
   export {
     type CursorPagePaginationParams as CursorPagePaginationParams,
     type CursorPagePaginationResponse as CursorPagePaginationResponse,
+  };
+
+  export import ItemsCursorPagination = Pagination.ItemsCursorPagination;
+  export {
+    type ItemsCursorPaginationParams as ItemsCursorPaginationParams,
+    type ItemsCursorPaginationResponse as ItemsCursorPaginationResponse,
   };
 
   export {
@@ -1300,6 +1336,7 @@ export declare namespace DodoPayments {
 
   export {
     Payments as Payments,
+    type AcceptedPolicy as AcceptedPolicy,
     type AttachExistingCustomer as AttachExistingCustomer,
     type BillingAddress as BillingAddress,
     type ChargeType as ChargeType,
@@ -1356,6 +1393,7 @@ export declare namespace DodoPayments {
     type SubscriptionRetrieveUsageHistoryResponsesDefaultPageNumberPagination as SubscriptionRetrieveUsageHistoryResponsesDefaultPageNumberPagination,
     type SubscriptionListParams as SubscriptionListParams,
     type SubscriptionCreateParams as SubscriptionCreateParams,
+    type SubscriptionRetrieveParams as SubscriptionRetrieveParams,
     type SubscriptionUpdateParams as SubscriptionUpdateParams,
     type SubscriptionChargeParams as SubscriptionChargeParams,
     type SubscriptionChangePlanParams as SubscriptionChangePlanParams,
@@ -1481,6 +1519,7 @@ export declare namespace DodoPayments {
     type ProductListResponsesDefaultPageNumberPagination as ProductListResponsesDefaultPageNumberPagination,
     type ProductListParams as ProductListParams,
     type ProductCreateParams as ProductCreateParams,
+    type ProductRetrieveParams as ProductRetrieveParams,
     type ProductUpdateParams as ProductUpdateParams,
     type ProductUpdateFilesParams as ProductUpdateFilesParams,
   };
@@ -1489,8 +1528,13 @@ export declare namespace DodoPayments {
     Misc as Misc,
     type CountryCode as CountryCode,
     type Currency as Currency,
+    type Locale as Locale,
+    type LocaleInfo as LocaleInfo,
     type Metadata as Metadata,
     type TaxCategory as TaxCategory,
+    type Translation as Translation,
+    type TranslationsListResponse as TranslationsListResponse,
+    type MiscListLocalesResponse as MiscListLocalesResponse,
     type MiscListSupportedCountriesResponse as MiscListSupportedCountriesResponse,
   };
 
@@ -1507,11 +1551,15 @@ export declare namespace DodoPayments {
 
   export {
     Addons as Addons,
+    type AddonPriceTier as AddonPriceTier,
+    type AddonPricingModel as AddonPricingModel,
     type AddonResponse as AddonResponse,
+    type PriceBreakdown as PriceBreakdown,
     type AddonUpdateImagesResponse as AddonUpdateImagesResponse,
     type AddonResponsesDefaultPageNumberPagination as AddonResponsesDefaultPageNumberPagination,
     type AddonListParams as AddonListParams,
     type AddonCreateParams as AddonCreateParams,
+    type AddonRetrieveParams as AddonRetrieveParams,
     type AddonUpdateParams as AddonUpdateParams,
   };
 
@@ -1582,6 +1630,7 @@ export declare namespace DodoPayments {
     type SubscriptionOnHoldWebhookEvent as SubscriptionOnHoldWebhookEvent,
     type SubscriptionPastDueWebhookEvent as SubscriptionPastDueWebhookEvent,
     type SubscriptionPausedWebhookEvent as SubscriptionPausedWebhookEvent,
+    type SubscriptionPaymentMethodInactiveWebhookEvent as SubscriptionPaymentMethodInactiveWebhookEvent,
     type SubscriptionPlanChangedWebhookEvent as SubscriptionPlanChangedWebhookEvent,
     type SubscriptionRenewedWebhookEvent as SubscriptionRenewedWebhookEvent,
     type SubscriptionUnpausedWebhookEvent as SubscriptionUnpausedWebhookEvent,
@@ -1622,6 +1671,7 @@ export declare namespace DodoPayments {
     type MetersDefaultPageNumberPagination as MetersDefaultPageNumberPagination,
     type MeterListParams as MeterListParams,
     type MeterCreateParams as MeterCreateParams,
+    type MeterRetrieveParams as MeterRetrieveParams,
     type MeterUpdateParams as MeterUpdateParams,
   };
 
@@ -1639,6 +1689,7 @@ export declare namespace DodoPayments {
     type CreditEntitlementsDefaultPageNumberPagination as CreditEntitlementsDefaultPageNumberPagination,
     type CreditEntitlementListParams as CreditEntitlementListParams,
     type CreditEntitlementCreateParams as CreditEntitlementCreateParams,
+    type CreditEntitlementRetrieveParams as CreditEntitlementRetrieveParams,
     type CreditEntitlementUpdateParams as CreditEntitlementUpdateParams,
   };
 
@@ -1654,6 +1705,7 @@ export declare namespace DodoPayments {
     type EntitlementsDefaultPageNumberPagination as EntitlementsDefaultPageNumberPagination,
     type EntitlementListParams as EntitlementListParams,
     type EntitlementCreateParams as EntitlementCreateParams,
+    type EntitlementRetrieveParams as EntitlementRetrieveParams,
     type EntitlementUpdateParams as EntitlementUpdateParams,
   };
 
@@ -1666,6 +1718,7 @@ export declare namespace DodoPayments {
     type ProductCollectionListResponsesDefaultPageNumberPagination as ProductCollectionListResponsesDefaultPageNumberPagination,
     type ProductCollectionListParams as ProductCollectionListParams,
     type ProductCollectionCreateParams as ProductCollectionCreateParams,
+    type ProductCollectionRetrieveParams as ProductCollectionRetrieveParams,
     type ProductCollectionUpdateParams as ProductCollectionUpdateParams,
     type ProductCollectionUpdateImagesParams as ProductCollectionUpdateImagesParams,
   };
@@ -1686,4 +1739,13 @@ export declare namespace DodoPayments {
     AppInstallation as AppInstallation,
     type AppInstallationRetrieveSettingsResponse as AppInstallationRetrieveSettingsResponse,
   };
+
+  export {
+    AuditLogs as AuditLogs,
+    type AuditEntry as AuditEntry,
+    type AuditEntriesItemsCursorPagination as AuditEntriesItemsCursorPagination,
+    type AuditLogListParams as AuditLogListParams,
+  };
+
+  export { SecurityHistory as SecurityHistory, type SecurityHistoryListParams as SecurityHistoryListParams };
 }

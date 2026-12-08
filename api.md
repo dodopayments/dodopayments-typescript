@@ -25,6 +25,7 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/payments.ts">AcceptedPolicy</a></code>
 - <code><a href="./src/resources/payments.ts">AttachExistingCustomer</a></code>
 - <code><a href="./src/resources/payments.ts">BillingAddress</a></code>
 - <code><a href="./src/resources/payments.ts">ChargeType</a></code>
@@ -88,7 +89,7 @@ Methods:
 
 - <code title="get /subscriptions">client.subscriptions.<a href="./src/resources/subscriptions.ts">list</a>({ ...params }) -> SubscriptionListResponsesDefaultPageNumberPagination</code>
 - <code title="post /subscriptions">client.subscriptions.<a href="./src/resources/subscriptions.ts">create</a>({ ...params }) -> SubscriptionCreateResponse</code>
-- <code title="get /subscriptions/{subscription_id}">client.subscriptions.<a href="./src/resources/subscriptions.ts">retrieve</a>(subscriptionID) -> Subscription</code>
+- <code title="get /subscriptions/{subscription_id}">client.subscriptions.<a href="./src/resources/subscriptions.ts">retrieve</a>(subscriptionID, { ...params }) -> Subscription</code>
 - <code title="patch /subscriptions/{subscription_id}">client.subscriptions.<a href="./src/resources/subscriptions.ts">update</a>(subscriptionID, { ...params }) -> Subscription</code>
 - <code title="post /subscriptions/{subscription_id}/charge">client.subscriptions.<a href="./src/resources/subscriptions.ts">charge</a>(subscriptionID, { ...params }) -> SubscriptionChargeResponse</code>
 - <code title="post /subscriptions/{subscription_id}/change-plan">client.subscriptions.<a href="./src/resources/subscriptions.ts">changePlan</a>(subscriptionID, { ...params }) -> SubscriptionChangePlanResponse</code>
@@ -336,6 +337,7 @@ Methods:
 
 - <code title="get /payouts/{payout_id}/breakup/details">client.payouts.breakup.details.<a href="./src/resources/payouts/breakup/details.ts">list</a>(payoutID, { ...params }) -> DetailListResponsesDefaultPageNumberPagination</code>
 - <code title="get /payouts/{payout_id}/breakup/details/csv">client.payouts.breakup.details.<a href="./src/resources/payouts/breakup/details.ts">downloadCsv</a>(payoutID) -> void</code>
+- <code title="get /payouts/{payout_id}/breakup/details/xlsx">client.payouts.breakup.details.<a href="./src/resources/payouts/breakup/details.ts">downloadXlsx</a>(payoutID) -> Response</code>
 
 # Products
 
@@ -359,11 +361,24 @@ Methods:
 
 - <code title="get /products">client.products.<a href="./src/resources/products/products.ts">list</a>({ ...params }) -> ProductListResponsesDefaultPageNumberPagination</code>
 - <code title="post /products">client.products.<a href="./src/resources/products/products.ts">create</a>({ ...params }) -> Product</code>
-- <code title="get /products/{id}">client.products.<a href="./src/resources/products/products.ts">retrieve</a>(id) -> Product</code>
+- <code title="get /products/{id}">client.products.<a href="./src/resources/products/products.ts">retrieve</a>(id, { ...params }) -> Product</code>
 - <code title="patch /products/{id}">client.products.<a href="./src/resources/products/products.ts">update</a>(id, { ...params }) -> void</code>
 - <code title="delete /products/{id}">client.products.<a href="./src/resources/products/products.ts">archive</a>(id) -> void</code>
 - <code title="post /products/{id}/unarchive">client.products.<a href="./src/resources/products/products.ts">unarchive</a>(id) -> void</code>
 - <code title="put /products/{id}/files">client.products.<a href="./src/resources/products/products.ts">updateFiles</a>(id, { ...params }) -> ProductUpdateFilesResponse</code>
+
+## Translations
+
+Types:
+
+- <code><a href="./src/resources/products/translations.ts">ProductTranslation</a></code>
+- <code><a href="./src/resources/products/translations.ts">ProductTranslationsListResponse</a></code>
+
+Methods:
+
+- <code title="get /products/{id}/translations">client.products.translations.<a href="./src/resources/products/translations.ts">list</a>(id, { ...params }) -> ProductTranslationsListResponse</code>
+- <code title="put /products/{id}/translations/{locale}">client.products.translations.<a href="./src/resources/products/translations.ts">update</a>(locale, { ...params }) -> ProductTranslation</code>
+- <code title="delete /products/{id}/translations/{locale}">client.products.translations.<a href="./src/resources/products/translations.ts">delete</a>(locale, { ...params }) -> void</code>
 
 ## Images
 
@@ -409,13 +424,19 @@ Types:
 
 - <code><a href="./src/resources/misc.ts">CountryCode</a></code>
 - <code><a href="./src/resources/misc.ts">Currency</a></code>
+- <code><a href="./src/resources/misc.ts">Locale</a></code>
+- <code><a href="./src/resources/misc.ts">LocaleInfo</a></code>
 - <code><a href="./src/resources/misc.ts">Metadata</a></code>
 - <code><a href="./src/resources/misc.ts">TaxCategory</a></code>
+- <code><a href="./src/resources/misc.ts">Translation</a></code>
+- <code><a href="./src/resources/misc.ts">TranslationsListResponse</a></code>
+- <code><a href="./src/resources/misc.ts">MiscListLocalesResponse</a></code>
 - <code><a href="./src/resources/misc.ts">MiscListSupportedCountriesResponse</a></code>
 
 Methods:
 
 - <code title="get /checkout/supported_countries">client.misc.<a href="./src/resources/misc.ts">listSupportedCountries</a>() -> MiscListSupportedCountriesResponse</code>
+- <code title="get /locales">client.misc.<a href="./src/resources/misc.ts">listLocales</a>() -> MiscListLocalesResponse</code>
 
 # Discounts
 
@@ -438,36 +459,58 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/addons.ts">AddonResponse</a></code>
-- <code><a href="./src/resources/addons.ts">AddonUpdateImagesResponse</a></code>
+- <code><a href="./src/resources/addons/addons.ts">AddonPriceTier</a></code>
+- <code><a href="./src/resources/addons/addons.ts">AddonPricingModel</a></code>
+- <code><a href="./src/resources/addons/addons.ts">AddonResponse</a></code>
+- <code><a href="./src/resources/addons/addons.ts">PriceBreakdown</a></code>
+- <code><a href="./src/resources/addons/addons.ts">AddonUpdateImagesResponse</a></code>
 
 Methods:
 
-- <code title="get /addons">client.addons.<a href="./src/resources/addons.ts">list</a>({ ...params }) -> AddonResponsesDefaultPageNumberPagination</code>
-- <code title="post /addons">client.addons.<a href="./src/resources/addons.ts">create</a>({ ...params }) -> AddonResponse</code>
-- <code title="get /addons/{id}">client.addons.<a href="./src/resources/addons.ts">retrieve</a>(id) -> AddonResponse</code>
-- <code title="patch /addons/{id}">client.addons.<a href="./src/resources/addons.ts">update</a>(id, { ...params }) -> AddonResponse</code>
-- <code title="put /addons/{id}/images">client.addons.<a href="./src/resources/addons.ts">updateImages</a>(id) -> AddonUpdateImagesResponse</code>
-- <code title="delete /addons/{id}">client.addons.<a href="./src/resources/addons.ts">delete</a>(id) -> void</code>
-- <code title="post /addons/{id}/unarchive">client.addons.<a href="./src/resources/addons.ts">unarchive</a>(id) -> void</code>
+- <code title="get /addons">client.addons.<a href="./src/resources/addons/addons.ts">list</a>({ ...params }) -> AddonResponsesDefaultPageNumberPagination</code>
+- <code title="post /addons">client.addons.<a href="./src/resources/addons/addons.ts">create</a>({ ...params }) -> AddonResponse</code>
+- <code title="get /addons/{id}">client.addons.<a href="./src/resources/addons/addons.ts">retrieve</a>(id, { ...params }) -> AddonResponse</code>
+- <code title="patch /addons/{id}">client.addons.<a href="./src/resources/addons/addons.ts">update</a>(id, { ...params }) -> AddonResponse</code>
+- <code title="put /addons/{id}/images">client.addons.<a href="./src/resources/addons/addons.ts">updateImages</a>(id) -> AddonUpdateImagesResponse</code>
+- <code title="delete /addons/{id}">client.addons.<a href="./src/resources/addons/addons.ts">delete</a>(id) -> void</code>
+- <code title="post /addons/{id}/unarchive">client.addons.<a href="./src/resources/addons/addons.ts">unarchive</a>(id) -> void</code>
+
+## Translations
+
+Methods:
+
+- <code title="get /addons/{id}/translations">client.addons.translations.<a href="./src/resources/addons/translations.ts">list</a>(id, { ...params }) -> TranslationsListResponse</code>
+- <code title="put /addons/{id}/translations/{locale}">client.addons.translations.<a href="./src/resources/addons/translations.ts">update</a>(locale, { ...params }) -> Translation</code>
+- <code title="delete /addons/{id}/translations/{locale}">client.addons.translations.<a href="./src/resources/addons/translations.ts">delete</a>(locale, { ...params }) -> void</code>
 
 # Brands
 
 Types:
 
-- <code><a href="./src/resources/brands.ts">Brand</a></code>
-- <code><a href="./src/resources/brands.ts">BrandListResponse</a></code>
-- <code><a href="./src/resources/brands.ts">BrandArchiveResponse</a></code>
-- <code><a href="./src/resources/brands.ts">BrandUpdateImagesResponse</a></code>
+- <code><a href="./src/resources/brands/brands.ts">Brand</a></code>
+- <code><a href="./src/resources/brands/brands.ts">BrandListResponse</a></code>
+- <code><a href="./src/resources/brands/brands.ts">BrandArchiveResponse</a></code>
+- <code><a href="./src/resources/brands/brands.ts">BrandUpdateImagesResponse</a></code>
 
 Methods:
 
-- <code title="get /brands">client.brands.<a href="./src/resources/brands.ts">list</a>({ ...params }) -> BrandListResponse</code>
-- <code title="post /brands">client.brands.<a href="./src/resources/brands.ts">create</a>({ ...params }) -> Brand</code>
-- <code title="get /brands/{id}">client.brands.<a href="./src/resources/brands.ts">retrieve</a>(id) -> Brand</code>
-- <code title="patch /brands/{id}">client.brands.<a href="./src/resources/brands.ts">update</a>(id, { ...params }) -> Brand</code>
-- <code title="put /brands/{id}/images">client.brands.<a href="./src/resources/brands.ts">updateImages</a>(id) -> BrandUpdateImagesResponse</code>
-- <code title="post /brands/{id}/archive">client.brands.<a href="./src/resources/brands.ts">archive</a>(id, { ...params }) -> BrandArchiveResponse</code>
+- <code title="get /brands">client.brands.<a href="./src/resources/brands/brands.ts">list</a>({ ...params }) -> BrandListResponse</code>
+- <code title="post /brands">client.brands.<a href="./src/resources/brands/brands.ts">create</a>({ ...params }) -> Brand</code>
+- <code title="get /brands/{id}">client.brands.<a href="./src/resources/brands/brands.ts">retrieve</a>(id) -> Brand</code>
+- <code title="patch /brands/{id}">client.brands.<a href="./src/resources/brands/brands.ts">update</a>(id, { ...params }) -> Brand</code>
+- <code title="put /brands/{id}/images">client.brands.<a href="./src/resources/brands/brands.ts">updateImages</a>(id) -> BrandUpdateImagesResponse</code>
+- <code title="post /brands/{id}/archive">client.brands.<a href="./src/resources/brands/brands.ts">archive</a>(id, { ...params }) -> BrandArchiveResponse</code>
+
+## Policies
+
+Types:
+
+- <code><a href="./src/resources/brands/policies.ts">BrandPolicies</a></code>
+
+Methods:
+
+- <code title="get /brands/{id}/policies">client.brands.policies.<a href="./src/resources/brands/policies.ts">retrieve</a>(id) -> BrandPolicies</code>
+- <code title="put /brands/{id}/policies">client.brands.policies.<a href="./src/resources/brands/policies.ts">update</a>(id, { ...params }) -> BrandPolicies</code>
 
 # Webhooks
 
@@ -526,6 +569,7 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionOnHoldWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPastDueWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPausedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPaymentMethodInactiveWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPlanChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionRenewedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUnpausedWebhookEvent</a></code>
@@ -582,6 +626,7 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionOnHoldWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPastDueWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPausedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPaymentMethodInactiveWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPlanChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionRenewedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUnpausedWebhookEvent</a></code>
@@ -637,21 +682,29 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/meters.ts">Conjunction</a></code>
-- <code><a href="./src/resources/meters.ts">FilterOperator</a></code>
-- <code><a href="./src/resources/meters.ts">FilterType</a></code>
-- <code><a href="./src/resources/meters.ts">Meter</a></code>
-- <code><a href="./src/resources/meters.ts">MeterAggregation</a></code>
-- <code><a href="./src/resources/meters.ts">MeterFilter</a></code>
+- <code><a href="./src/resources/meters/meters.ts">Conjunction</a></code>
+- <code><a href="./src/resources/meters/meters.ts">FilterOperator</a></code>
+- <code><a href="./src/resources/meters/meters.ts">FilterType</a></code>
+- <code><a href="./src/resources/meters/meters.ts">Meter</a></code>
+- <code><a href="./src/resources/meters/meters.ts">MeterAggregation</a></code>
+- <code><a href="./src/resources/meters/meters.ts">MeterFilter</a></code>
 
 Methods:
 
-- <code title="get /meters">client.meters.<a href="./src/resources/meters.ts">list</a>({ ...params }) -> MetersDefaultPageNumberPagination</code>
-- <code title="post /meters">client.meters.<a href="./src/resources/meters.ts">create</a>({ ...params }) -> Meter</code>
-- <code title="get /meters/{id}">client.meters.<a href="./src/resources/meters.ts">retrieve</a>(id) -> Meter</code>
-- <code title="patch /meters/{id}">client.meters.<a href="./src/resources/meters.ts">update</a>(id, { ...params }) -> Meter</code>
-- <code title="delete /meters/{id}">client.meters.<a href="./src/resources/meters.ts">archive</a>(id) -> void</code>
-- <code title="post /meters/{id}/unarchive">client.meters.<a href="./src/resources/meters.ts">unarchive</a>(id) -> void</code>
+- <code title="get /meters">client.meters.<a href="./src/resources/meters/meters.ts">list</a>({ ...params }) -> MetersDefaultPageNumberPagination</code>
+- <code title="post /meters">client.meters.<a href="./src/resources/meters/meters.ts">create</a>({ ...params }) -> Meter</code>
+- <code title="get /meters/{id}">client.meters.<a href="./src/resources/meters/meters.ts">retrieve</a>(id, { ...params }) -> Meter</code>
+- <code title="patch /meters/{id}">client.meters.<a href="./src/resources/meters/meters.ts">update</a>(id, { ...params }) -> Meter</code>
+- <code title="delete /meters/{id}">client.meters.<a href="./src/resources/meters/meters.ts">archive</a>(id) -> void</code>
+- <code title="post /meters/{id}/unarchive">client.meters.<a href="./src/resources/meters/meters.ts">unarchive</a>(id) -> void</code>
+
+## Translations
+
+Methods:
+
+- <code title="get /meters/{id}/translations">client.meters.translations.<a href="./src/resources/meters/translations.ts">list</a>(id, { ...params }) -> TranslationsListResponse</code>
+- <code title="put /meters/{id}/translations/{locale}">client.meters.translations.<a href="./src/resources/meters/translations.ts">update</a>(locale, { ...params }) -> Translation</code>
+- <code title="delete /meters/{id}/translations/{locale}">client.meters.translations.<a href="./src/resources/meters/translations.ts">delete</a>(locale, { ...params }) -> void</code>
 
 # Balances
 
@@ -674,10 +727,23 @@ Methods:
 
 - <code title="get /credit-entitlements">client.creditEntitlements.<a href="./src/resources/credit-entitlements/credit-entitlements.ts">list</a>({ ...params }) -> CreditEntitlementsDefaultPageNumberPagination</code>
 - <code title="post /credit-entitlements">client.creditEntitlements.<a href="./src/resources/credit-entitlements/credit-entitlements.ts">create</a>({ ...params }) -> CreditEntitlement</code>
-- <code title="get /credit-entitlements/{id}">client.creditEntitlements.<a href="./src/resources/credit-entitlements/credit-entitlements.ts">retrieve</a>(id) -> CreditEntitlement</code>
+- <code title="get /credit-entitlements/{id}">client.creditEntitlements.<a href="./src/resources/credit-entitlements/credit-entitlements.ts">retrieve</a>(id, { ...params }) -> CreditEntitlement</code>
 - <code title="delete /credit-entitlements/{id}">client.creditEntitlements.<a href="./src/resources/credit-entitlements/credit-entitlements.ts">delete</a>(id) -> void</code>
 - <code title="patch /credit-entitlements/{id}">client.creditEntitlements.<a href="./src/resources/credit-entitlements/credit-entitlements.ts">update</a>(id, { ...params }) -> void</code>
 - <code title="post /credit-entitlements/{id}/undelete">client.creditEntitlements.<a href="./src/resources/credit-entitlements/credit-entitlements.ts">undelete</a>(id) -> void</code>
+
+## Translations
+
+Types:
+
+- <code><a href="./src/resources/credit-entitlements/translations.ts">CreditEntitlementTranslation</a></code>
+- <code><a href="./src/resources/credit-entitlements/translations.ts">CreditEntitlementTranslationsListResponse</a></code>
+
+Methods:
+
+- <code title="get /credit-entitlements/{id}/translations">client.creditEntitlements.translations.<a href="./src/resources/credit-entitlements/translations.ts">list</a>(id, { ...params }) -> CreditEntitlementTranslationsListResponse</code>
+- <code title="put /credit-entitlements/{id}/translations/{locale}">client.creditEntitlements.translations.<a href="./src/resources/credit-entitlements/translations.ts">update</a>(locale, { ...params }) -> CreditEntitlementTranslation</code>
+- <code title="delete /credit-entitlements/{id}/translations/{locale}">client.creditEntitlements.translations.<a href="./src/resources/credit-entitlements/translations.ts">delete</a>(locale, { ...params }) -> void</code>
 
 ## Balances
 
@@ -713,9 +779,22 @@ Methods:
 
 - <code title="get /entitlements">client.entitlements.<a href="./src/resources/entitlements/entitlements.ts">list</a>({ ...params }) -> EntitlementsDefaultPageNumberPagination</code>
 - <code title="post /entitlements">client.entitlements.<a href="./src/resources/entitlements/entitlements.ts">create</a>({ ...params }) -> Entitlement</code>
-- <code title="get /entitlements/{id}">client.entitlements.<a href="./src/resources/entitlements/entitlements.ts">retrieve</a>(id) -> Entitlement</code>
+- <code title="get /entitlements/{id}">client.entitlements.<a href="./src/resources/entitlements/entitlements.ts">retrieve</a>(id, { ...params }) -> Entitlement</code>
 - <code title="delete /entitlements/{id}">client.entitlements.<a href="./src/resources/entitlements/entitlements.ts">delete</a>(id) -> void</code>
 - <code title="patch /entitlements/{id}">client.entitlements.<a href="./src/resources/entitlements/entitlements.ts">update</a>(id, { ...params }) -> Entitlement</code>
+
+## Translations
+
+Types:
+
+- <code><a href="./src/resources/entitlements/translations.ts">EntitlementTranslation</a></code>
+- <code><a href="./src/resources/entitlements/translations.ts">EntitlementTranslationsListResponse</a></code>
+
+Methods:
+
+- <code title="get /entitlements/{id}/translations">client.entitlements.translations.<a href="./src/resources/entitlements/translations.ts">list</a>(id, { ...params }) -> EntitlementTranslationsListResponse</code>
+- <code title="put /entitlements/{id}/translations/{locale}">client.entitlements.translations.<a href="./src/resources/entitlements/translations.ts">update</a>(locale, { ...params }) -> EntitlementTranslation</code>
+- <code title="delete /entitlements/{id}/translations/{locale}">client.entitlements.translations.<a href="./src/resources/entitlements/translations.ts">delete</a>(locale, { ...params }) -> void</code>
 
 ## Files
 
@@ -754,11 +833,19 @@ Methods:
 
 - <code title="get /product-collections">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">list</a>({ ...params }) -> ProductCollectionListResponsesDefaultPageNumberPagination</code>
 - <code title="post /product-collections">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">create</a>({ ...params }) -> ProductCollection</code>
-- <code title="get /product-collections/{id}">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">retrieve</a>(id) -> ProductCollection</code>
+- <code title="get /product-collections/{id}">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">retrieve</a>(id, { ...params }) -> ProductCollection</code>
 - <code title="delete /product-collections/{id}">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">delete</a>(id) -> void</code>
 - <code title="patch /product-collections/{id}">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">update</a>(id, { ...params }) -> void</code>
 - <code title="put /product-collections/{id}/images">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">updateImages</a>(id, { ...params }) -> ProductCollectionUpdateImagesResponse</code>
 - <code title="post /product-collections/{id}/unarchive">client.productCollections.<a href="./src/resources/product-collections/product-collections.ts">unarchive</a>(id) -> ProductCollectionUnarchiveResponse</code>
+
+## Translations
+
+Methods:
+
+- <code title="get /product-collections/{id}/translations">client.productCollections.translations.<a href="./src/resources/product-collections/translations.ts">list</a>(id, { ...params }) -> TranslationsListResponse</code>
+- <code title="put /product-collections/{id}/translations/{locale}">client.productCollections.translations.<a href="./src/resources/product-collections/translations.ts">update</a>(locale, { ...params }) -> Translation</code>
+- <code title="delete /product-collections/{id}/translations/{locale}">client.productCollections.translations.<a href="./src/resources/product-collections/translations.ts">delete</a>(locale, { ...params }) -> void</code>
 
 ## Groups
 
@@ -813,3 +900,20 @@ Types:
 Methods:
 
 - <code title="get /app-installation/settings">client.appInstallation.<a href="./src/resources/app-installation.ts">retrieveSettings</a>() -> AppInstallationRetrieveSettingsResponse</code>
+
+# AuditLogs
+
+Types:
+
+- <code><a href="./src/resources/audit-logs.ts">AuditEntry</a></code>
+
+Methods:
+
+- <code title="get /audit-logs">client.auditLogs.<a href="./src/resources/audit-logs.ts">list</a>({ ...params }) -> AuditEntriesItemsCursorPagination</code>
+- <code title="get /audit-logs/{id}">client.auditLogs.<a href="./src/resources/audit-logs.ts">retrieve</a>(id) -> AuditEntry</code>
+
+# SecurityHistory
+
+Methods:
+
+- <code title="get /security-history">client.securityHistory.<a href="./src/resources/security-history.ts">list</a>({ ...params }) -> AuditEntriesItemsCursorPagination</code>
