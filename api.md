@@ -2,6 +2,7 @@
 
 Types:
 
+- <code><a href="./src/resources/checkout-sessions.ts">CheckoutAddon</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutSessionBillingAddress</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutSessionCustomization</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutSessionFlags</a></code>

@@ -55,6 +55,30 @@ export class CheckoutSessions extends APIResource {
   }
 }
 
+/**
+ * One add-on of a checkout session line.
+ */
+export interface CheckoutAddon {
+  addon_id: string;
+
+  /**
+   * Number of units of this addon.
+   */
+  quantity: number;
+
+  /**
+   * The maximum quantity of this add-on for this session, for one unit of the
+   * product. It replaces the add-on maximum. Omit it to keep the add-on maximum.
+   */
+  max_quantity?: number | null;
+
+  /**
+   * The minimum quantity of this add-on for this session, for one unit of the
+   * product. It replaces the add-on minimum. Omit it to keep the add-on minimum.
+   */
+  min_quantity?: number | null;
+}
+
 export interface CheckoutSessionBillingAddress {
   /**
    * Two-letter ISO country code (ISO 3166-1 alpha-2)
@@ -552,7 +576,7 @@ export interface ProductItemReq {
    * The add-ons of this product line. A subscription line bills them on each
    * renewal. A one-time line charges them one time.
    */
-  addons?: Array<ProductItemReq.Addon> | null;
+  addons?: Array<CheckoutAddon> | null;
 
   /**
    * Amount the customer pays if pay_what_you_want is enabled. If disabled then
@@ -575,30 +599,6 @@ export interface ProductItemReq {
 }
 
 export namespace ProductItemReq {
-  /**
-   * One add-on of a checkout session line.
-   */
-  export interface Addon {
-    addon_id: string;
-
-    /**
-     * Number of units of this addon.
-     */
-    quantity: number;
-
-    /**
-     * The maximum quantity of this add-on for this session, for one unit of the
-     * product. It replaces the add-on maximum. Omit it to keep the add-on maximum.
-     */
-    max_quantity?: number | null;
-
-    /**
-     * The minimum quantity of this add-on for this session, for one unit of the
-     * product. It replaces the add-on minimum. Omit it to keep the add-on minimum.
-     */
-    min_quantity?: number | null;
-  }
-
   /**
    * Per-checkout-session override for a single credit entitlement attached to a
    * product.
@@ -1479,6 +1479,7 @@ export interface CheckoutSessionPreviewParams {
 
 export declare namespace CheckoutSessions {
   export {
+    type CheckoutAddon as CheckoutAddon,
     type CheckoutSessionBillingAddress as CheckoutSessionBillingAddress,
     type CheckoutSessionCustomization as CheckoutSessionCustomization,
     type CheckoutSessionFlags as CheckoutSessionFlags,

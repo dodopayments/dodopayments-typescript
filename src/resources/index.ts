@@ -40,6 +40,7 @@ export {
 } from './brands/brands';
 export {
   CheckoutSessions,
+  type CheckoutAddon,
   type CheckoutSessionBillingAddress,
   type CheckoutSessionCustomization,
   type CheckoutSessionFlags,

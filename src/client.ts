@@ -42,6 +42,7 @@ import {
   Balances,
 } from './resources/balances';
 import {
+  CheckoutAddon,
   CheckoutSessionBillingAddress,
   CheckoutSessionCreateParams,
   CheckoutSessionCustomization,
@@ -1318,6 +1319,7 @@ export declare namespace DodoPayments {
 
   export {
     CheckoutSessions as CheckoutSessions,
+    type CheckoutAddon as CheckoutAddon,
     type CheckoutSessionBillingAddress as CheckoutSessionBillingAddress,
     type CheckoutSessionCustomization as CheckoutSessionCustomization,
     type CheckoutSessionFlags as CheckoutSessionFlags,
