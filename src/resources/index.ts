@@ -2,14 +2,24 @@
 
 export {
   Addons,
+  type AddonPriceTier,
+  type AddonPricingModel,
   type AddonResponse,
+  type PriceBreakdown,
   type AddonUpdateImagesResponse,
   type AddonListParams,
   type AddonCreateParams,
+  type AddonRetrieveParams,
   type AddonUpdateParams,
   type AddonResponsesDefaultPageNumberPagination,
-} from './addons';
+} from './addons/addons';
 export { AppInstallation, type AppInstallationRetrieveSettingsResponse } from './app-installation';
+export {
+  AuditLogs,
+  type AuditEntry,
+  type AuditLogListParams,
+  type AuditEntriesItemsCursorPagination,
+} from './audit-logs';
 export {
   Balances,
   type BalanceLedgerEntry,
@@ -27,7 +37,7 @@ export {
   type BrandCreateParams,
   type BrandUpdateParams,
   type BrandArchiveParams,
-} from './brands';
+} from './brands/brands';
 export {
   CheckoutSessions,
   type CheckoutSessionBillingAddress,
@@ -51,6 +61,7 @@ export {
   type CreditEntitlement,
   type CreditEntitlementListParams,
   type CreditEntitlementCreateParams,
+  type CreditEntitlementRetrieveParams,
   type CreditEntitlementUpdateParams,
   type CreditEntitlementsDefaultPageNumberPagination,
 } from './credit-entitlements/credit-entitlements';
@@ -100,6 +111,7 @@ export {
   type IntegrationConfigResponse,
   type EntitlementListParams,
   type EntitlementCreateParams,
+  type EntitlementRetrieveParams,
   type EntitlementUpdateParams,
   type EntitlementsDefaultPageNumberPagination,
 } from './entitlements/entitlements';
@@ -162,15 +174,21 @@ export {
   type MeterFilter,
   type MeterListParams,
   type MeterCreateParams,
+  type MeterRetrieveParams,
   type MeterUpdateParams,
   type MetersDefaultPageNumberPagination,
-} from './meters';
+} from './meters/meters';
 export {
   Misc,
   type CountryCode,
   type Currency,
+  type Locale,
+  type LocaleInfo,
   type Metadata,
   type TaxCategory,
+  type Translation,
+  type TranslationsListResponse,
+  type MiscListLocalesResponse,
   type MiscListSupportedCountriesResponse,
 } from './misc';
 export {
@@ -186,6 +204,7 @@ export {
 } from './moderation';
 export {
   Payments,
+  type AcceptedPolicy,
   type AttachExistingCustomer,
   type BillingAddress,
   type ChargeType,
@@ -228,6 +247,7 @@ export {
   type ProductCollectionUpdateImagesResponse,
   type ProductCollectionListParams,
   type ProductCollectionCreateParams,
+  type ProductCollectionRetrieveParams,
   type ProductCollectionUpdateParams,
   type ProductCollectionUpdateImagesParams,
   type ProductCollectionListResponsesDefaultPageNumberPagination,
@@ -249,6 +269,7 @@ export {
   type ProductUpdateFilesResponse,
   type ProductListParams,
   type ProductCreateParams,
+  type ProductRetrieveParams,
   type ProductUpdateParams,
   type ProductUpdateFilesParams,
   type ProductListResponsesDefaultPageNumberPagination,
@@ -261,6 +282,7 @@ export {
   type RefundListParams,
   type RefundCreateParams,
 } from './refunds';
+export { SecurityHistory, type SecurityHistoryListParams } from './security-history';
 export {
   Subscriptions,
   type AddonCartResponseItem,
@@ -287,6 +309,7 @@ export {
   type SubscriptionUpdatePaymentMethodResponse,
   type SubscriptionListParams,
   type SubscriptionCreateParams,
+  type SubscriptionRetrieveParams,
   type SubscriptionUpdateParams,
   type SubscriptionChargeParams,
   type SubscriptionChangePlanParams,
@@ -362,6 +385,7 @@ export {
   type SubscriptionOnHoldWebhookEvent,
   type SubscriptionPastDueWebhookEvent,
   type SubscriptionPausedWebhookEvent,
+  type SubscriptionPaymentMethodInactiveWebhookEvent,
   type SubscriptionPlanChangedWebhookEvent,
   type SubscriptionRenewedWebhookEvent,
   type SubscriptionUnpausedWebhookEvent,

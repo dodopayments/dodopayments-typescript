@@ -4,6 +4,7 @@ import { APIResource } from '../core/resource';
 import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
 import * as SubscriptionsAPI from './subscriptions';
+import * as AddonsAPI from './addons/addons';
 import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
@@ -46,10 +47,11 @@ export class CheckoutSessions extends APIResource {
    * ```
    */
   preview(
-    body: CheckoutSessionPreviewParams,
+    params: CheckoutSessionPreviewParams,
     options?: RequestOptions,
   ): APIPromise<CheckoutSessionPreviewResponse> {
-    return this._client.post('/checkouts/preview', { body, ...options });
+    const { locale, ...body } = params;
+    return this._client.post('/checkouts/preview', { query: { locale }, body, ...options });
   }
 }
 
@@ -82,17 +84,44 @@ export interface CheckoutSessionBillingAddress {
 
 export interface CheckoutSessionCustomization {
   /**
+   * Which checkout the buyer sees. `express` always uses the single-page checkout,
+   * whatever the value of `feature_flags.single_page`.
+   *
+   * Default is `standard`
+   */
+  checkout_variant?: 'standard' | 'express';
+
+  /**
    * Force the checkout interface to render in a specific language (e.g. `en`, `es`)
    */
   force_language?: string | null;
 
   /**
-   * How a single-page checkout shows the payment methods. You can set it only when
-   * `feature_flags.single_page` is true.
+   * How a single-page checkout shows the payment methods. Set it only with
+   * `feature_flags.single_page: true`. Otherwise, Dodo Payments can ignore it or
+   * refuse the request.
    *
-   * Default is `accordion`.
+   * If you do not set it, Dodo Payments selects the layout.
    */
   payment_method_layout?: 'accordion' | 'tabs' | null;
+
+  /**
+   * Show a discount code field in an inline single-page checkout. Inline checkouts
+   * have no order summary, so the field is off unless you enable it here. It has no
+   * effect when `feature_flags.allow_discount_code` is false, or outside an inline
+   * single-page checkout.
+   *
+   * Default is false
+   */
+  show_inline_discount_input?: boolean;
+
+  /**
+   * Show the payment methods that are not express (wallet) methods in an express
+   * checkout. It has no effect when `checkout_variant` is `standard`.
+   *
+   * Default is true
+   */
+  show_non_express_payment_methods?: boolean;
 
   /**
    * Show on demand tag
@@ -237,11 +266,26 @@ export interface CheckoutSessionFlags {
   require_tax_id?: boolean;
 
   /**
-   * If true, the session uses the single-page checkout flow: the page initializes
+   * If true, the checkout page shows a checkbox for each brand of the purchase with
+   * policy links. Set the links with `PUT /brands/{id}/policies`. The customer must
+   * tick each checkbox before the payment. Dodo records each acceptance with the
+   * payment.
+   *
+   * A minimum of one brand of the checkout must have policy links. You cannot use
+   * this flag with `confirm: true`.
+   *
+   * Default is false
+   */
+  require_terms_acceptance?: boolean;
+
+  /**
+   * If true, the session uses the single-page checkout flow. The page initializes
    * the payment at load time and confirms it in place, with no separate payment
    * page.
    *
-   * Default is false
+   * If false, the session uses the two-page flow.
+   *
+   * If you do not set it, Dodo Payments selects the flow for the session.
    */
   single_page?: boolean;
 }
@@ -353,8 +397,8 @@ export interface CheckoutSessionRequest {
    * If true, only zipcode is required when confirm is true; other address fields
    * remain optional
    *
-   * Default is true when `feature_flags.single_page` is true. Otherwise, default is
-   * false.
+   * Default is true when the session uses the single-page flow. Otherwise, default
+   * is false.
    */
   minimal_address?: boolean | null;
 
@@ -505,9 +549,10 @@ export interface ProductItemReq {
   quantity: number;
 
   /**
-   * only valid if product is a subscription
+   * The add-ons of this product line. A subscription line bills them on each
+   * renewal. A one-time line charges them one time.
    */
-  addons?: Array<SubscriptionsAPI.AttachAddon> | null;
+  addons?: Array<ProductItemReq.Addon> | null;
 
   /**
    * Amount the customer pays if pay_what_you_want is enabled. If disabled then
@@ -530,6 +575,30 @@ export interface ProductItemReq {
 }
 
 export namespace ProductItemReq {
+  /**
+   * One add-on of a checkout session line.
+   */
+  export interface Addon {
+    addon_id: string;
+
+    /**
+     * Number of units of this addon.
+     */
+    quantity: number;
+
+    /**
+     * The maximum quantity of this add-on for this session, for one unit of the
+     * product. It replaces the add-on maximum. Omit it to keep the add-on maximum.
+     */
+    max_quantity?: number | null;
+
+    /**
+     * The minimum quantity of this add-on for this session, for one unit of the
+     * product. It replaces the add-on minimum. Omit it to keep the add-on minimum.
+     */
+    min_quantity?: number | null;
+  }
+
   /**
    * Per-checkout-session override for a single credit entitlement attached to a
    * product.
@@ -730,8 +799,9 @@ export interface CheckoutSessionPreviewResponse {
   is_byop: boolean;
 
   /**
-   * False when the customer can confirm this session with no card. True for every
-   * other cart, including a one-time cart.
+   * False when the customer can confirm this session with no card: a one-time cart
+   * whose total due today is 0, or a subscription cart that passes the card-optional
+   * gate. True for every other cart.
    */
   payment_method_required: boolean;
 
@@ -981,6 +1051,11 @@ export namespace CheckoutSessionPreviewResponse {
 
       og_price: number;
 
+      /**
+       * The pricing model of the addon.
+       */
+      pricing_model: AddonsAPI.AddonPricingModel;
+
       quantity: number;
 
       /**
@@ -1008,6 +1083,12 @@ export namespace CheckoutSessionPreviewResponse {
        * codes (their deduction is `og_price - discounted_price`).
        */
       discount_amount?: number | null;
+
+      /**
+       * The tiers that set the line price, in the addon currency. Absent for a flat
+       * addon.
+       */
+      price_breakdown?: AddonsAPI.PriceBreakdown | null;
 
       tax?: number | null;
     }
@@ -1187,8 +1268,8 @@ export interface CheckoutSessionCreateParams {
    * If true, only zipcode is required when confirm is true; other address fields
    * remain optional
    *
-   * Default is true when `feature_flags.single_page` is true. Otherwise, default is
-   * false.
+   * Default is true when the session uses the single-page flow. Otherwise, default
+   * is false.
    */
   minimal_address?: boolean | null;
 
@@ -1229,16 +1310,28 @@ export interface CheckoutSessionCreateParams {
 
 export interface CheckoutSessionPreviewParams {
   /**
-   * The products of the checkout. A cart holds at most 20 of them, one-time and
-   * subscription products together. An empty cart is valid for the
+   * Body param: The products of the checkout. A cart holds at most 20 of them,
+   * one-time and subscription products together. An empty cart is valid for the
    * product-collection flow, where the customer chooses the product later.
    */
   product_cart: Array<ProductItemReq>;
 
   /**
-   * Customers will never see payment methods that are not in this list. However,
-   * adding a method here does not guarantee customers will see it. Availability
-   * still depends on other factors (e.g., customer location, merchant settings).
+   * Query param: Shows the translated name, description and unit of the catalog
+   * entities in this locale. The value must be a code from `GET /locales`, for
+   * example `fr`. A field with no translation, an unknown code, or no code shows the
+   * base text.
+   *
+   * Do not send a text from a localized response back in a create or update request.
+   * The base text then changes to the translated text.
+   */
+  locale?: string;
+
+  /**
+   * Body param: Customers will never see payment methods that are not in this list.
+   * However, adding a method here does not guarantee customers will see it.
+   * Availability still depends on other factors (e.g., customer location, merchant
+   * settings).
    *
    * Disclaimar: Always provide 'credit' and 'debit' as a fallback. If all payment
    * methods are unavailable, checkout session will fail.
@@ -1246,12 +1339,12 @@ export interface CheckoutSessionPreviewParams {
   allowed_payment_method_types?: Array<PaymentsAPI.PaymentMethodTypes> | null;
 
   /**
-   * Billing address information for the session
+   * Body param: Billing address information for the session
    */
   billing_address?: CheckoutSessionBillingAddress | null;
 
   /**
-   * The currency to charge the customer in.
+   * Body param: The currency to charge the customer in.
    *
    * Adaptive pricing must be enabled for the business. The customer then pays in
    * this currency. If you do not set it, the currency comes from the billing
@@ -1263,36 +1356,37 @@ export interface CheckoutSessionPreviewParams {
   billing_currency?: MiscAPI.Currency | null;
 
   /**
-   * The URL to redirect the customer if they cancel or go back from the checkout. If
-   * not provided, the back button will not be displayed.
+   * Body param: The URL to redirect the customer if they cancel or go back from the
+   * checkout. If not provided, the back button will not be displayed.
    */
   cancel_url?: string | null;
 
   /**
-   * If confirm is true, all the details will be finalized. If required data is
-   * missing, an API error is thrown.
+   * Body param: If confirm is true, all the details will be finalized. If required
+   * data is missing, an API error is thrown.
    */
   confirm?: boolean;
 
   /**
-   * Custom fields to collect from customer during checkout (max 5 fields)
+   * Body param: Custom fields to collect from customer during checkout (max 5
+   * fields)
    */
   custom_fields?: Array<CustomField> | null;
 
   /**
-   * Customer details for the session
+   * Body param: Customer details for the session
    */
   customer?: PaymentsAPI.CustomerRequest | null;
 
   /**
-   * Optional business / legal name associated with the tax id. When provided
-   * together with a valid tax id for a B2B purchase, this name is rendered on the
-   * invoice instead of the customer's personal name.
+   * Body param: Optional business / legal name associated with the tax id. When
+   * provided together with a valid tax id for a B2B purchase, this name is rendered
+   * on the invoice instead of the customer's personal name.
    */
   customer_business_name?: string | null;
 
   /**
-   * Customization for the checkout session page
+   * Body param: Customization for the checkout session page
    */
   customization?: CheckoutSessionCustomization;
 
@@ -1302,74 +1396,83 @@ export interface CheckoutSessionPreviewParams {
   discount_code?: string | null;
 
   /**
-   * Stacked discount codes to apply, in order. Max 20. Cannot be used together with
-   * discount_code.
+   * Body param: Stacked discount codes to apply, in order. Max 20. Cannot be used
+   * together with discount_code.
    */
   discount_codes?: Array<string> | null;
 
+  /**
+   * Body param
+   */
   feature_flags?: CheckoutSessionFlags;
 
   /**
-   * Override merchant default 3DS behaviour for this session
+   * Body param: Override merchant default 3DS behaviour for this session
    */
   force_3ds?: boolean | null;
 
   /**
-   * Override the merchant-level mandate floor (in INR paise) for INR e-mandates on
-   * Indian-card recurring payments. The mandate amount sent to the processor is
-   * `max(this_floor, actual_billing_amount)`, so this is effectively the
-   * customer-facing authorization ceiling whenever billing is lower. When unset, the
-   * merchant setting applies; when that's also unset, the system default of ₹15,000
-   * applies.
+   * Body param: Override the merchant-level mandate floor (in INR paise) for INR
+   * e-mandates on Indian-card recurring payments. The mandate amount sent to the
+   * processor is `max(this_floor, actual_billing_amount)`, so this is effectively
+   * the customer-facing authorization ceiling whenever billing is lower. When unset,
+   * the merchant setting applies; when that's also unset, the system default of
+   * ₹15,000 applies.
    */
   mandate_min_amount_inr_paise?: number | null;
 
   /**
-   * Additional metadata associated with the payment. Defaults to empty if not
-   * provided.
+   * Body param: Additional metadata associated with the payment. Defaults to empty
+   * if not provided.
    */
   metadata?: MiscAPI.Metadata | null;
 
   /**
-   * If true, only zipcode is required when confirm is true; other address fields
-   * remain optional
+   * Body param: If true, only zipcode is required when confirm is true; other
+   * address fields remain optional
    *
-   * Default is true when `feature_flags.single_page` is true. Otherwise, default is
-   * false.
+   * Default is true when the session uses the single-page flow. Otherwise, default
+   * is false.
    */
   minimal_address?: boolean | null;
 
   /**
-   * Optional payment method ID to use for this checkout session. Only allowed when
-   * `confirm` is true. If provided, existing customer id must also be provided.
+   * Body param: Optional payment method ID to use for this checkout session. Only
+   * allowed when `confirm` is true. If provided, existing customer id must also be
+   * provided.
    */
   payment_method_id?: string | null;
 
   /**
-   * Product collection ID for collection-based checkout flow
+   * Body param: Product collection ID for collection-based checkout flow
    */
   product_collection_id?: string | null;
 
   /**
-   * The url to redirect after payment failure or success.
+   * Body param: The url to redirect after payment failure or success.
    */
   return_url?: string | null;
 
   /**
-   * If true, returns a shortened checkout URL. Defaults to false if not specified.
+   * Body param: If true, returns a shortened checkout URL. Defaults to false if not
+   * specified.
    */
   short_link?: boolean;
 
   /**
-   * Display saved payment methods of a returning customer False by default
+   * Body param: Display saved payment methods of a returning customer False by
+   * default
    */
   show_saved_payment_methods?: boolean;
 
+  /**
+   * Body param
+   */
   subscription_data?: SubscriptionData | null;
 
   /**
-   * Tax ID for the customer (e.g. VAT number). Requires billing_address with
-   * country.
+   * Body param: Tax ID for the customer (e.g. VAT number). Requires billing_address
+   * with country.
    */
   tax_id?: string | null;
 }
