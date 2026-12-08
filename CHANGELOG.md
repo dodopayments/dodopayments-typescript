@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.64.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.63.1...v2.64.0) (2026-12-08)
+
+
+### Features
+
+* **client:** send an X-Idempotency-Key with each call that is not a GET ([efb14b6](https://github.com/dodopayments/dodopayments-typescript/commit/efb14b6586d6be8f7825a1211c97e825bbd4d8ab))
+* **client:** send an X-Idempotency-Key with each call that is not a GET ([c864d6f](https://github.com/dodopayments/dodopayments-typescript/commit/c864d6fde93ea6fc5fd0d97a5581f5bd1301ec2c))
+
 ## [2.63.1](https://github.com/dodopayments/dodopayments-typescript/compare/v2.63.0...v2.63.1) (2026-11-19)
 
 
