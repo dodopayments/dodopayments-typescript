@@ -5,6 +5,7 @@ import * as SubscriptionsAPI from './subscriptions';
 import * as DiscountsAPI from './discounts';
 import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
+import * as AddonsAPI from './addons/addons';
 import * as CreditEntitlementsAPI from './credit-entitlements/credit-entitlements';
 import * as InvoicesAPI from './invoices/invoices';
 import { APIPromise } from '../core/api-promise';
@@ -52,8 +53,12 @@ export class Subscriptions extends APIResource {
    * );
    * ```
    */
-  retrieve(subscriptionID: string, options?: RequestOptions): APIPromise<Subscription> {
-    return this._client.get(path`/subscriptions/${subscriptionID}`, options);
+  retrieve(
+    subscriptionID: string,
+    query: SubscriptionRetrieveParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<Subscription> {
+    return this._client.get(path`/subscriptions/${subscriptionID}`, { query, ...options });
   }
 
   /**
@@ -278,8 +283,10 @@ export class Subscriptions extends APIResource {
   }
 
   /**
-   * Creates an invoice-led subscription and a paid $0 invoice for the trial. The
-   * first invoice after the trial bills at `trial_ends_at`.
+   * Creates an invoice-led subscription and a first invoice for the trial. A free
+   * trial gets a paid $0 invoice. A paid trial gets an open invoice for the trial
+   * fee, and the subscription starts when the customer pays it. The first invoice
+   * after the trial bills the full price at `trial_ends_at`.
    *
    * @example
    * ```ts
@@ -1057,6 +1064,11 @@ export namespace SubscriptionCreateResponse {
     product_id: string;
 
     quantity: number;
+
+    /**
+     * The add-ons of this product line. Empty when the line has no add-ons.
+     */
+    addons?: Array<SubscriptionsAPI.AddonCartResponseItem>;
   }
 }
 
@@ -1370,6 +1382,11 @@ export namespace SubscriptionPreviewChangePlanResponse {
 
       name: string;
 
+      /**
+       * The pricing model of the addon line.
+       */
+      pricing_model: AddonsAPI.AddonPricingModel;
+
       proration_factor: number;
 
       quantity: number;
@@ -1389,6 +1406,12 @@ export namespace SubscriptionPreviewChangePlanResponse {
       unit_price: number;
 
       description?: string | null;
+
+      /**
+       * The tiers that set the line price, in the addon currency. Absent for a flat
+       * addon. `unit_price` of a graduated addon is an average.
+       */
+      price_breakdown?: AddonsAPI.PriceBreakdown | null;
 
       tax?: number | null;
     }
@@ -1577,7 +1600,7 @@ export namespace SubscriptionRetrieveUsageHistoryResponse {
 
 export interface SubscriptionStartTrialResponse {
   /**
-   * The paid $0 invoice of the trial.
+   * The first invoice. It covers the trial.
    */
   invoice_id: string;
 
@@ -1624,6 +1647,16 @@ export interface SubscriptionListParams extends DefaultPageNumberPaginationParam
    * Filter by customer id
    */
   customer_id?: string;
+
+  /**
+   * Shows the translated name, description and unit of the catalog entities in this
+   * locale. The value must be a code from `GET /locales`, for example `fr`. A field
+   * with no translation, an unknown code, or no code shows the base text.
+   *
+   * Do not send a text from a localized response back in a create or update request.
+   * The base text then changes to the translated text.
+   */
+  locale?: string;
 
   /**
    * Filter by product id
@@ -1775,6 +1808,18 @@ export interface SubscriptionCreateParams {
    * period set in the product's price Must be between 0 and 10000 days
    */
   trial_period_days?: number | null;
+}
+
+export interface SubscriptionRetrieveParams {
+  /**
+   * Shows the translated name, description and unit of the catalog entities in this
+   * locale. The value must be a code from `GET /locales`, for example `fr`. A field
+   * with no translation, an unknown code, or no code shows the base text.
+   *
+   * Do not send a text from a localized response back in a create or update request.
+   * The base text then changes to the translated text.
+   */
+  locale?: string;
 }
 
 export interface SubscriptionUpdateParams {
@@ -2396,7 +2441,8 @@ export interface SubscriptionStartTrialParams {
   payment_method_id?: string | null;
 
   /**
-   * Body param: The terms of the invoices after the trial.
+   * Body param: The terms of the trial fee invoice and of the invoices after the
+   * trial.
    */
   payment_terms?: SubscriptionStartTrialParams.DueOnReceipt | SubscriptionStartTrialParams.Net | null;
 
@@ -2486,6 +2532,7 @@ export declare namespace Subscriptions {
     type SubscriptionRetrieveUsageHistoryResponsesDefaultPageNumberPagination as SubscriptionRetrieveUsageHistoryResponsesDefaultPageNumberPagination,
     type SubscriptionListParams as SubscriptionListParams,
     type SubscriptionCreateParams as SubscriptionCreateParams,
+    type SubscriptionRetrieveParams as SubscriptionRetrieveParams,
     type SubscriptionUpdateParams as SubscriptionUpdateParams,
     type SubscriptionChargeParams as SubscriptionChargeParams,
     type SubscriptionChangePlanParams as SubscriptionChangePlanParams,
