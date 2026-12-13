@@ -12597,6 +12597,66 @@ const EMBEDDED_METHODS: MethodEntry[] = [
       },
     },
   },
+  {
+    name: 'retrieve',
+    endpoint: '/me',
+    httpMethod: 'get',
+    summary: 'Retrieve the credential of the request',
+    description:
+      'Gives the business, the mode and the credential of the API key or OAuth token that\nmakes the request. It needs no scope.',
+    stainlessPath: '(resource) me > (method) retrieve',
+    qualified: 'client.me.retrieve',
+    response:
+      '{ business_id: string; credential: { allowed_cidrs: string[]; scopes: string[]; type: credential_kind; id?: string; created_at?: string; expires_at?: string; name?: string; never_expires?: boolean; }; live_mode: boolean; business_name?: string; }',
+    markdown:
+      "## retrieve\n\n`client.me.retrieve(): { business_id: string; credential: me_credential; live_mode: boolean; business_name?: string; }`\n\n**get** `/me`\n\nGives the business, the mode and the credential of the API key or OAuth token that\nmakes the request. It needs no scope.\n\n### Returns\n\n- `{ business_id: string; credential: { allowed_cidrs: string[]; scopes: string[]; type: credential_kind; id?: string; created_at?: string; expires_at?: string; name?: string; never_expires?: boolean; }; live_mode: boolean; business_name?: string; }`\n\n  - `business_id: string`\n  - `credential: { allowed_cidrs: string[]; scopes: string[]; type: 'api_key' | 'oauth' | 'workload'; id?: string; created_at?: string; expires_at?: string; name?: string; never_expires?: boolean; }`\n  - `live_mode: boolean`\n  - `business_name?: string`\n\n### Example\n\n```typescript\nimport DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments();\n\nconst meResponse = await client.me.retrieve();\n\nconsole.log(meResponse);\n```",
+    perLanguage: {
+      typescript: {
+        method: 'client.me.retrieve',
+        example:
+          "import DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments({\n  bearerToken: process.env['DODO_PAYMENTS_API_KEY'], // This is the default and can be omitted\n});\n\nconst meResponse = await client.me.retrieve();\n\nconsole.log(meResponse.business_id);",
+      },
+      http: {
+        example:
+          'curl https://live.dodopayments.com/me \\\n    -H "Authorization: Bearer $DODO_PAYMENTS_API_KEY"',
+      },
+      python: {
+        method: 'me.retrieve',
+        example:
+          'import os\nfrom dodopayments import DodoPayments\n\nclient = DodoPayments(\n    bearer_token=os.environ.get("DODO_PAYMENTS_API_KEY"),  # This is the default and can be omitted\n)\nme_response = client.me.retrieve()\nprint(me_response.business_id)',
+      },
+      java: {
+        method: 'me().retrieve',
+        example:
+          'package com.dodopayments.api.example;\n\nimport com.dodopayments.api.client.DodoPaymentsClient;\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient;\nimport com.dodopayments.api.models.me.MeResponse;\nimport com.dodopayments.api.models.me.MeRetrieveParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        DodoPaymentsClient client = DodoPaymentsOkHttpClient.fromEnv();\n\n        MeResponse meResponse = client.me().retrieve();\n    }\n}',
+      },
+      kotlin: {
+        method: 'me().retrieve',
+        example:
+          'package com.dodopayments.api.example\n\nimport com.dodopayments.api.client.DodoPaymentsClient\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient\nimport com.dodopayments.api.models.me.MeResponse\nimport com.dodopayments.api.models.me.MeRetrieveParams\n\nfun main() {\n    val client: DodoPaymentsClient = DodoPaymentsOkHttpClient.fromEnv()\n\n    val meResponse: MeResponse = client.me().retrieve()\n}',
+      },
+      go: {
+        method: 'client.Me.Get',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/dodopayments/dodopayments-go"\n\t"github.com/dodopayments/dodopayments-go/option"\n)\n\nfunc main() {\n\tclient := dodopayments.NewClient(\n\t\toption.WithBearerToken("My Bearer Token"),\n\t)\n\tmeResponse, err := client.Me.Get(context.TODO())\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", meResponse.BusinessID)\n}\n',
+      },
+      ruby: {
+        method: 'me.retrieve',
+        example:
+          'require "dodopayments"\n\ndodo_payments = Dodopayments::Client.new(\n  bearer_token: "My Bearer Token",\n  environment: "test_mode" # defaults to "live_mode"\n)\n\nme_response = dodo_payments.me.retrieve\n\nputs(me_response)',
+      },
+      php: {
+        method: 'me->retrieve',
+        example:
+          "<?php\n\nrequire_once dirname(__DIR__) . '/vendor/autoload.php';\n\n$client = new Client(bearerToken: 'My Bearer Token', environment: 'test_mode');\n\n$meResponse = $client->me->retrieve();\n\nvar_dump($meResponse);",
+      },
+      csharp: {
+        method: 'Me.Retrieve',
+        example:
+          'MeRetrieveParams parameters = new();\n\nvar meResponse = await client.Me.Retrieve(parameters);\n\nConsole.WriteLine(meResponse);',
+      },
+    },
+  },
 ];
 
 const EMBEDDED_READMES: { language: string; content: string }[] = [
