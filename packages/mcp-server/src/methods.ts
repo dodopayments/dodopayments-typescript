@@ -1194,6 +1194,12 @@ export const sdkMethods: SdkMethod[] = [
     httpMethod: 'get',
     httpPath: '/security-history',
   },
+  {
+    clientCallName: 'client.me.retrieve',
+    fullyQualifiedName: 'me.retrieve',
+    httpMethod: 'get',
+    httpPath: '/me',
+  },
 ];
 
 function allowedMethodsForCodeTool(options: McpOptions | undefined): SdkMethod[] | undefined {
