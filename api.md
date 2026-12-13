@@ -918,3 +918,15 @@ Methods:
 Methods:
 
 - <code title="get /security-history">client.securityHistory.<a href="./src/resources/security-history.ts">list</a>({ ...params }) -> AuditEntriesItemsCursorPagination</code>
+
+# Me
+
+Types:
+
+- <code><a href="./src/resources/me.ts">CredentialKind</a></code>
+- <code><a href="./src/resources/me.ts">MeCredential</a></code>
+- <code><a href="./src/resources/me.ts">MeResponse</a></code>
+
+Methods:
+
+- <code title="get /me">client.me.<a href="./src/resources/me.ts">retrieve</a>() -> MeResponse</code>
