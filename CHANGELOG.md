@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.66.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.65.0...v2.66.0) (2026-12-13)
+
+
+### Features
+
+* expose GET /me as client.me.retrieve() ([a937b5c](https://github.com/dodopayments/dodopayments-typescript/commit/a937b5c398b526b0f838bef07cbc62625a5ac10f))
+* expose GET /me as client.me.retrieve() ([a8e2acf](https://github.com/dodopayments/dodopayments-typescript/commit/a8e2acf0877aaab89350a2c712a8f030398cf71b))
+
 ## [2.65.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.64.0...v2.65.0) (2026-12-08)
 
 
