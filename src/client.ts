@@ -103,6 +103,7 @@ import {
   LicenseValidateResponse,
   Licenses,
 } from './resources/licenses';
+import { CredentialKind, Me, MeCredential, MeResponse } from './resources/me';
 import {
   CountryCode,
   Currency,
@@ -1264,6 +1265,7 @@ export class DodoPayments {
   appInstallation: API.AppInstallation = new API.AppInstallation(this);
   auditLogs: API.AuditLogs = new API.AuditLogs(this);
   securityHistory: API.SecurityHistory = new API.SecurityHistory(this);
+  me: API.Me = new API.Me(this);
 }
 
 DodoPayments.CheckoutSessions = CheckoutSessions;
@@ -1295,6 +1297,7 @@ DodoPayments.Moderation = Moderation;
 DodoPayments.AppInstallation = AppInstallation;
 DodoPayments.AuditLogs = AuditLogs;
 DodoPayments.SecurityHistory = SecurityHistory;
+DodoPayments.Me = Me;
 
 export declare namespace DodoPayments {
   export type RequestOptions = Opts.RequestOptions;
@@ -1750,4 +1753,11 @@ export declare namespace DodoPayments {
   };
 
   export { SecurityHistory as SecurityHistory, type SecurityHistoryListParams as SecurityHistoryListParams };
+
+  export {
+    Me as Me,
+    type CredentialKind as CredentialKind,
+    type MeCredential as MeCredential,
+    type MeResponse as MeResponse,
+  };
 }

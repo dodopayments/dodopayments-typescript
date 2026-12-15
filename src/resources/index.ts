@@ -165,6 +165,7 @@ export {
   type LicenseDeactivateParams,
   type LicenseValidateParams,
 } from './licenses';
+export { Me, type CredentialKind, type MeCredential, type MeResponse } from './me';
 export {
   Meters,
   type Conjunction,

@@ -307,6 +307,7 @@ const fuse = new Fuse(
     'client.auditLogs.list',
     'client.auditLogs.retrieve',
     'client.securityHistory.list',
+    'client.me.retrieve',
   ],
   { threshold: 1, shouldSort: true },
 );
