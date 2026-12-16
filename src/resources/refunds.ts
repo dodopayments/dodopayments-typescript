@@ -85,6 +85,12 @@ export interface Refund {
   is_partial: boolean;
 
   /**
+   * True when Dodo Payments made this refund automatically because of an Ethoca
+   * alert on the payment. An Ethoca alert refund is always a full refund.
+   */
+  is_refunded_by_ethoca: boolean;
+
+  /**
    * Additional metadata stored with the refund.
    */
   metadata: MiscAPI.Metadata;
@@ -211,7 +217,9 @@ export namespace RefundCreateParams {
     item_id: string;
 
     /**
-     * The amount to refund. if None the whole item is refunded
+     * The amount to refund, in the smallest unit of the request `currency`. Without
+     * `currency`, the amount is in the settlement currency. If null, the whole item is
+     * refunded.
      */
     amount?: number | null;
 

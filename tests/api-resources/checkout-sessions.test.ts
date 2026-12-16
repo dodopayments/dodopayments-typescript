@@ -27,7 +27,14 @@ describe('resource checkoutSessions', () => {
         {
           product_id: 'product_id',
           quantity: 0,
-          addons: [{ addon_id: 'addon_id', quantity: 0 }],
+          addons: [
+            {
+              addon_id: 'addon_id',
+              quantity: 0,
+              max_quantity: 1,
+              min_quantity: 0,
+            },
+          ],
           amount: 0,
           credit_entitlements: [
             { credit_entitlement_id: 'credit_entitlement_id', credits_amount: 'credits_amount' },
@@ -58,8 +65,11 @@ describe('resource checkoutSessions', () => {
       customer: { customer_id: 'customer_id' },
       customer_business_name: 'customer_business_name',
       customization: {
+        checkout_variant: 'standard',
         force_language: 'force_language',
         payment_method_layout: 'accordion',
+        show_inline_discount_input: true,
+        show_non_express_payment_methods: true,
         show_on_demand_tag: true,
         show_order_details: true,
         theme: 'dark',
@@ -130,6 +140,7 @@ describe('resource checkoutSessions', () => {
         require_cardholder_name: true,
         require_phone_number: true,
         require_tax_id: true,
+        require_terms_acceptance: true,
         single_page: true,
       },
       force_3ds: true,
@@ -185,13 +196,21 @@ describe('resource checkoutSessions', () => {
         {
           product_id: 'product_id',
           quantity: 0,
-          addons: [{ addon_id: 'addon_id', quantity: 0 }],
+          addons: [
+            {
+              addon_id: 'addon_id',
+              quantity: 0,
+              max_quantity: 1,
+              min_quantity: 0,
+            },
+          ],
           amount: 0,
           credit_entitlements: [
             { credit_entitlement_id: 'credit_entitlement_id', credits_amount: 'credits_amount' },
           ],
         },
       ],
+      locale: 'locale',
       allowed_payment_method_types: ['ach'],
       billing_address: {
         country: 'AF',
@@ -216,8 +235,11 @@ describe('resource checkoutSessions', () => {
       customer: { customer_id: 'customer_id' },
       customer_business_name: 'customer_business_name',
       customization: {
+        checkout_variant: 'standard',
         force_language: 'force_language',
         payment_method_layout: 'accordion',
+        show_inline_discount_input: true,
+        show_non_express_payment_methods: true,
         show_on_demand_tag: true,
         show_order_details: true,
         theme: 'dark',
@@ -288,6 +310,7 @@ describe('resource checkoutSessions', () => {
         require_cardholder_name: true,
         require_phone_number: true,
         require_tax_id: true,
+        require_terms_acceptance: true,
         single_page: true,
       },
       force_3ds: true,

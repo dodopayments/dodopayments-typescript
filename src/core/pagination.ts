@@ -212,3 +212,55 @@ export class CursorPagePagination<Item>
     };
   }
 }
+
+export interface ItemsCursorPaginationResponse<Item> {
+  items: Array<Item>;
+
+  next_cursor: string;
+}
+
+export interface ItemsCursorPaginationParams {
+  cursor?: string;
+
+  page_size?: number;
+}
+
+export class ItemsCursorPagination<Item>
+  extends AbstractPage<Item>
+  implements ItemsCursorPaginationResponse<Item>
+{
+  items: Array<Item>;
+
+  next_cursor: string;
+
+  constructor(
+    client: DodoPayments,
+    response: Response,
+    body: ItemsCursorPaginationResponse<Item>,
+    options: FinalRequestOptions,
+  ) {
+    super(client, response, body, options);
+
+    this.items = body.items || [];
+    this.next_cursor = body.next_cursor || '';
+  }
+
+  getPaginatedItems(): Item[] {
+    return this.items ?? [];
+  }
+
+  nextPageRequestOptions(): PageRequestOptions | null {
+    const cursor = this.next_cursor;
+    if (!cursor) {
+      return null;
+    }
+
+    return {
+      ...this.options,
+      query: {
+        ...maybeObj(this.options.query),
+        cursor,
+      },
+    };
+  }
+}

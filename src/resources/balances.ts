@@ -63,12 +63,14 @@ export interface BalanceLedgerEntry {
     | 'dispute_fees_reversal'
     | 'deflection_fees'
     | 'deflection_fees_reversal'
-    | 'moderation_fees'
     | 'reserve_hold'
     | 'reserve_release'
+    | 'moderation_fees'
     | 'dodo_fixed_fee'
     | 'interchange_fee'
-    | 'scheme_fee';
+    | 'scheme_fee'
+    | 'opening_balance'
+    | 'fee_credit';
 
   is_credit: boolean;
 
@@ -278,12 +280,14 @@ export interface BalanceRetrieveLedgerParams extends DefaultPageNumberPagination
     | 'dispute_fees_reversal'
     | 'deflection_fees'
     | 'deflection_fees_reversal'
-    | 'moderation_fees'
     | 'reserve_hold'
     | 'reserve_release'
+    | 'moderation_fees'
     | 'dodo_fixed_fee'
     | 'interchange_fee'
-    | 'scheme_fee';
+    | 'scheme_fee'
+    | 'opening_balance'
+    | 'fee_credit';
 
   /**
    * Min : 1, Max : 100, default 10

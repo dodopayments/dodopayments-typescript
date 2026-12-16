@@ -69,6 +69,7 @@ describe('resource payments', () => {
         {
           product_id: 'product_id',
           quantity: 0,
+          addons: [{ addon_id: 'addon_id', quantity: 0 }],
           amount: 0,
         },
       ],

@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.66.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.65.0...v2.66.0) (2026-12-13)
+
+
+### Features
+
+* expose GET /me as client.me.retrieve() ([a937b5c](https://github.com/dodopayments/dodopayments-typescript/commit/a937b5c398b526b0f838bef07cbc62625a5ac10f))
+* expose GET /me as client.me.retrieve() ([a8e2acf](https://github.com/dodopayments/dodopayments-typescript/commit/a8e2acf0877aaab89350a2c712a8f030398cf71b))
+
+## [2.65.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.64.0...v2.65.0) (2026-12-08)
+
+
+### Features
+
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([890eaf1](https://github.com/dodopayments/dodopayments-typescript/commit/890eaf1e54b61c4dc7fe91634ac0e3e4946314e6))
+* **api:** audit logs, catalog translations, brand policies and Ethoca refunds; sync spec to prod 1.127.24 ([045e1b8](https://github.com/dodopayments/dodopayments-typescript/commit/045e1b809a553936757e332299b066730e63a6f4))
+
+
+### Bug Fixes
+
+* seal php/csharp/terraform review fixes; send list query filters as repeated keys ([#27](https://github.com/dodopayments/dodopayments-typescript/issues/27)) ([cdbe9ce](https://github.com/dodopayments/dodopayments-typescript/commit/cdbe9ce965aeb1d3b971c6905c173b832c1cc237))
+* seal php/csharp/terraform review fixes; send list query filters as repeated keys ([#27](https://github.com/dodopayments/dodopayments-typescript/issues/27)) ([14a5c7a](https://github.com/dodopayments/dodopayments-typescript/commit/14a5c7a667fc5327ad77cfee1b00e038a22e69a2))
+
+## [2.64.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.63.1...v2.64.0) (2026-12-08)
+
+
+### Features
+
+* **client:** send an X-Idempotency-Key with each call that is not a GET ([efb14b6](https://github.com/dodopayments/dodopayments-typescript/commit/efb14b6586d6be8f7825a1211c97e825bbd4d8ab))
+* **client:** send an X-Idempotency-Key with each call that is not a GET ([c864d6f](https://github.com/dodopayments/dodopayments-typescript/commit/c864d6fde93ea6fc5fd0d97a5581f5bd1301ec2c))
+
 ## [2.63.1](https://github.com/dodopayments/dodopayments-typescript/compare/v2.63.0...v2.63.1) (2026-11-19)
 
 

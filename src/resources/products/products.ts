@@ -28,6 +28,15 @@ import {
   ShortLinkListResponsesDefaultPageNumberPagination,
   ShortLinks,
 } from './short-links';
+import * as TranslationsAPI from './translations';
+import {
+  ProductTranslation,
+  ProductTranslationsListResponse,
+  TranslationDeleteParams,
+  TranslationListParams,
+  TranslationUpdateParams,
+  Translations,
+} from './translations';
 import { APIPromise } from '../../core/api-promise';
 import {
   DefaultPageNumberPagination,
@@ -39,6 +48,7 @@ import { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 export class Products extends APIResource {
+  translations: TranslationsAPI.Translations = new TranslationsAPI.Translations(this._client);
   images: ImagesAPI.Images = new ImagesAPI.Images(this._client);
   shortLinks: ShortLinksAPI.ShortLinks = new ShortLinksAPI.ShortLinks(this._client);
   localizedPrices: LocalizedPricesAPI.LocalizedPrices = new LocalizedPricesAPI.LocalizedPrices(this._client);
@@ -88,8 +98,12 @@ export class Products extends APIResource {
    * );
    * ```
    */
-  retrieve(id: string, options?: RequestOptions): APIPromise<Product> {
-    return this._client.get(path`/products/${id}`, options);
+  retrieve(
+    id: string,
+    query: ProductRetrieveParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<Product> {
+    return this._client.get(path`/products/${id}`, { query, ...options });
   }
 
   /**
@@ -857,6 +871,12 @@ export interface Product {
    * The product collection ID this product belongs to, if any
    */
   product_collection_id?: string | null;
+
+  /**
+   * The note that the receipt email and the receipt PDF of a purchase show for this
+   * product. `null` shows that the product has no note.
+   */
+  receipt_note?: string | null;
 }
 
 /**
@@ -995,6 +1015,16 @@ export interface ProductListParams extends DefaultPageNumberPaginationParams {
   brand_id?: string;
 
   /**
+   * Shows the translated name, description and unit of the catalog entities in this
+   * locale. The value must be a code from `GET /locales`, for example `fr`. A field
+   * with no translation, an unknown code, or no code shows the base text.
+   *
+   * Do not send a text from a localized response back in a create or update request.
+   * The base text then changes to the translated text.
+   */
+  locale?: string;
+
+  /**
    * Filter products by pricing type:
    *
    * - `true`: Show only recurring pricing products (e.g. subscriptions)
@@ -1091,6 +1121,12 @@ export interface ProductCreateParams {
    * (existing behavior).
    */
   pricing_mode?: LocalizedPricesAPI.PricingMode | null;
+
+  /**
+   * The note that the receipt email and the receipt PDF of a purchase show for this
+   * product, 1 to 1000 characters, not only white space.
+   */
+  receipt_note?: string | null;
 }
 
 export namespace ProductCreateParams {
@@ -1110,6 +1146,18 @@ export namespace ProductCreateParams {
      */
     instructions?: string | null;
   }
+}
+
+export interface ProductRetrieveParams {
+  /**
+   * Shows the translated name, description and unit of the catalog entities in this
+   * locale. The value must be a code from `GET /locales`, for example `fr`. A field
+   * with no translation, an unknown code, or no code shows the base text.
+   *
+   * Do not send a text from a localized response back in a create or update request.
+   * The base text then changes to the translated text.
+   */
+  locale?: string;
 }
 
 export interface ProductUpdateParams {
@@ -1200,6 +1248,13 @@ export interface ProductUpdateParams {
   pricing_mode?: LocalizedPricesAPI.PricingMode | null;
 
   /**
+   * The note that the receipt email and the receipt PDF of a purchase show for this
+   * product, 1 to 1000 characters, not only white space. Send `null` to remove the
+   * note. Omit the field to keep the note.
+   */
+  receipt_note?: string | null;
+
+  /**
    * Tax category of the product.
    */
   tax_category?: MiscAPI.TaxCategory | null;
@@ -1233,6 +1288,7 @@ export interface ProductUpdateFilesParams {
   file_name: string;
 }
 
+Products.Translations = Translations;
 Products.Images = Images;
 Products.ShortLinks = ShortLinks;
 Products.LocalizedPrices = LocalizedPrices;
@@ -1255,8 +1311,18 @@ export declare namespace Products {
     type ProductListResponsesDefaultPageNumberPagination as ProductListResponsesDefaultPageNumberPagination,
     type ProductListParams as ProductListParams,
     type ProductCreateParams as ProductCreateParams,
+    type ProductRetrieveParams as ProductRetrieveParams,
     type ProductUpdateParams as ProductUpdateParams,
     type ProductUpdateFilesParams as ProductUpdateFilesParams,
+  };
+
+  export {
+    Translations as Translations,
+    type ProductTranslation as ProductTranslation,
+    type ProductTranslationsListResponse as ProductTranslationsListResponse,
+    type TranslationListParams as TranslationListParams,
+    type TranslationUpdateParams as TranslationUpdateParams,
+    type TranslationDeleteParams as TranslationDeleteParams,
   };
 
   export {

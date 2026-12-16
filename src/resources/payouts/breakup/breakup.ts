@@ -19,7 +19,13 @@ export class Breakup extends APIResource {
    * Returns the breakdown of a payout by event type (payments, refunds, disputes,
    * fees, etc.) in the payout's currency. Each amount is proportionally allocated
    * based on USD equivalent values, ensuring the total sums exactly to the payout
-   * amount.
+   * amount. A settlement batch payout shows a row in the payout currency at its
+   * native amount, and a row in a different currency at the mid-market rate of the
+   * payout's conversion. The `currency_conversion` line holds only the conversion
+   * fee. The `carried_over` line holds the opening balance from the switch to
+   * settlement batches and the older rows that the last earlier payout already
+   * covered. The `unattributed` line shows the payout amount that the rows do not
+   * account for.
    *
    * @example
    * ```ts
@@ -58,7 +64,8 @@ export namespace BreakupRetrieveResponse {
     /**
      * The type of balance ledger event (e.g., "payment", "refund", "dispute",
      * "payment_fees"), or `unattributed` for the payout amount the entries do not
-     * account for.
+     * account for. A settlement batch payout shows `carried_over` for its opening
+     * balance and the older entries up to the last earlier payout.
      */
     event_type: string;
 

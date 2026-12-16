@@ -73,6 +73,12 @@ export interface Dispute {
   payment_id: string;
 
   /**
+   * The time by which the merchant must respond to the dispute, in UTC. An open
+   * dispute that has no response by this time is accepted.
+   */
+  respond_by: string;
+
+  /**
    * Whether the dispute was resolved by Rapid Dispute Resolution
    */
   is_resolved_by_rdr?: boolean | null;
@@ -95,6 +101,11 @@ export type DisputeStatus =
   | 'dispute_lost';
 
 export interface GetDispute {
+  /**
+   * The policy links that the customer accepted, one item for each brand.
+   */
+  accepted_policies: Array<PaymentsAPI.AcceptedPolicy>;
+
   /**
    * The amount involved in the dispute, represented as a string to accommodate
    * precision.
@@ -148,10 +159,16 @@ export interface GetDispute {
 
   /**
    * Which processor handled the underlying payment. `stripe` / `adyen` for BYOP
-   * routes (the merchant's own Hyperswitch connector); `dodo` for everything Dodo
+   * routes (the merchant's own payment connector); `dodo` for everything Dodo
    * processed itself.
    */
   payment_provider: 'stripe' | 'adyen' | 'dodo';
+
+  /**
+   * The time by which the merchant must respond to the dispute, in UTC. An open
+   * dispute that has no response by this time is accepted.
+   */
+  respond_by: string;
 
   /**
    * Whether the dispute was resolved by Rapid Dispute Resolution
@@ -167,6 +184,13 @@ export interface GetDispute {
    * Remarks
    */
   remarks?: string | null;
+
+  /**
+   * The time when the customer accepted the policy links of the merchant at
+   * checkout. For a payment of a subscription, this is the acceptance of the first
+   * payment. Null when the customer accepted no policy links.
+   */
+  terms_accepted_at?: string | null;
 }
 
 export interface DisputeListResponse {
@@ -217,6 +241,12 @@ export interface DisputeListResponse {
    * processed itself.
    */
   payment_provider: 'stripe' | 'adyen' | 'dodo';
+
+  /**
+   * The time by which the merchant must respond to the dispute, in UTC. An open
+   * dispute that has no response by this time is accepted.
+   */
+  respond_by: string;
 
   /**
    * Whether the dispute was resolved by Rapid Dispute Resolution

@@ -8,6 +8,13 @@ export class Misc extends APIResource {
   listSupportedCountries(options?: RequestOptions): APIPromise<MiscListSupportedCountriesResponse> {
     return this._client.get('/checkout/supported_countries', options);
   }
+
+  /**
+   * Lists the locales that a translation can have.
+   */
+  listLocales(options?: RequestOptions): APIPromise<MiscListLocalesResponse> {
+    return this._client.get('/locales', options);
+  }
 }
 
 /**
@@ -412,6 +419,57 @@ export type Currency =
   | 'ZMW';
 
 /**
+ * A locale that the checkout and the customer portal can show.
+ *
+ * The codes are a copy of the checkout locales. `GET /locales` lists them.
+ */
+export type Locale =
+  | 'ar'
+  | 'ca'
+  | 'zh'
+  | 'hr'
+  | 'nl'
+  | 'en'
+  | 'fr'
+  | 'de'
+  | 'he'
+  | 'id'
+  | 'it'
+  | 'ja'
+  | 'ka'
+  | 'ko'
+  | 'ms'
+  | 'pl'
+  | 'pt'
+  | 'ro'
+  | 'ru'
+  | 'sr'
+  | 'es'
+  | 'sv'
+  | 'th'
+  | 'tr';
+
+/**
+ * A locale that the checkout and the customer portal can show.
+ */
+export interface LocaleInfo {
+  /**
+   * The code to send in the `locale` parameter.
+   */
+  code: Locale;
+
+  /**
+   * The English name of the language.
+   */
+  name: string;
+
+  /**
+   * The name of the language in that language.
+   */
+  native_name: string;
+}
+
+/**
  * Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
  */
 export type Metadata = { [key: string]: string | number | boolean };
@@ -422,14 +480,54 @@ export type Metadata = { [key: string]: string | number | boolean };
  */
 export type TaxCategory = 'digital_products' | 'saas' | 'e_book' | 'edtech' | 'live_tutoring';
 
+/**
+ * The translation of an add-on, a product collection or a meter in one locale.
+ */
+export interface Translation {
+  /**
+   * The locale of the translation.
+   */
+  locale: Locale;
+
+  /**
+   * The time of the last change.
+   */
+  updated_at: string;
+
+  /**
+   * The translated description. `null` shows that the description has no
+   * translation.
+   */
+  description?: string | null;
+
+  /**
+   * The translated name. `null` shows that the name has no translation.
+   */
+  name?: string | null;
+}
+
+/**
+ * The translations of an add-on, a product collection or a meter.
+ */
+export interface TranslationsListResponse {
+  items: Array<Translation>;
+}
+
+export type MiscListLocalesResponse = Array<LocaleInfo>;
+
 export type MiscListSupportedCountriesResponse = Array<CountryCode>;
 
 export declare namespace Misc {
   export {
     type CountryCode as CountryCode,
     type Currency as Currency,
+    type Locale as Locale,
+    type LocaleInfo as LocaleInfo,
     type Metadata as Metadata,
     type TaxCategory as TaxCategory,
+    type Translation as Translation,
+    type TranslationsListResponse as TranslationsListResponse,
+    type MiscListLocalesResponse as MiscListLocalesResponse,
     type MiscListSupportedCountriesResponse as MiscListSupportedCountriesResponse,
   };
 }
