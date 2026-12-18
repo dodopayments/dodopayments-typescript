@@ -738,6 +738,43 @@
     },
     {
       "base": "entitlements.grants",
+      "name": "update",
+      "params": [
+        {
+          "type": "param",
+          "key": "grant_id",
+          "location": "path"
+        },
+        {
+          "type": "params",
+          "maybeOverload": false
+        },
+        {
+          "type": "options"
+        }
+      ],
+      "oldParams": [
+        {
+          "type": "param",
+          "key": "id",
+          "location": "path"
+        },
+        {
+          "type": "param",
+          "key": "grant_id",
+          "location": "path"
+        },
+        {
+          "type": "params",
+          "maybeOverload": false
+        },
+        {
+          "type": "options"
+        }
+      ]
+    },
+    {
+      "base": "entitlements.grants",
       "name": "revoke",
       "params": [
         {

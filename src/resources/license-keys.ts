@@ -118,6 +118,12 @@ export interface LicenseKey {
   expires_at?: string | null;
 
   /**
+   * The ID of the license key on the platform that you used before Dodo, if you gave
+   * one.
+   */
+  external_license_id?: string | null;
+
+  /**
    * The unique identifier of the payment associated with the license key, if any.
    */
   payment_id?: string | null;
@@ -208,6 +214,19 @@ export interface LicenseKeyCreateParams {
    * Expiration timestamp. Null means the key never expires.
    */
   expires_at?: string | null;
+
+  /**
+   * The ID of the license key on the platform that you used before Dodo. It must be
+   * unique in your business. The product must have a license key entitlement.
+   */
+  external_license_id?: string | null;
+
+  /**
+   * Links the key to a subscription of the same customer. The key then gets the
+   * status of the subscription, and Dodo makes no second key for it. You cannot send
+   * `expires_at` together with this field.
+   */
+  subscription_id?: string | null;
 }
 
 export declare namespace LicenseKeys {

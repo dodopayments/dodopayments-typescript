@@ -155,7 +155,8 @@ export interface Discount {
   preserve_on_plan_change: boolean;
 
   /**
-   * List of product IDs to which this discount is restricted.
+   * The product IDs and the add-on IDs that this discount covers. Empty covers all
+   * items.
    */
   restricted_to: Array<string>;
 
@@ -284,7 +285,7 @@ export interface DiscountDetail {
   preserve_on_plan_change: boolean;
 
   /**
-   * List of product IDs to which this discount is restricted
+   * The product IDs and the add-on IDs to which this discount is restricted
    */
   restricted_to: Array<string>;
 
@@ -346,7 +347,7 @@ export interface DiscountListParams extends DefaultPageNumberPaginationParams {
   discount_type?: DiscountType;
 
   /**
-   * Filter by product restriction (only discounts that apply to this product)
+   * Filter by restriction: only the discounts that list this product ID or add-on ID
    */
   product_id?: string;
 }
@@ -415,7 +416,9 @@ export interface DiscountCreateParams {
   preserve_on_plan_change?: boolean;
 
   /**
-   * List of product IDs to restrict usage (if any).
+   * The product IDs and the add-on IDs that the code covers. An ID that starts with
+   * `adn_` is an add-on. The code covers only the listed items. No list covers all
+   * items.
    */
   restricted_to?: Array<string> | null;
 
@@ -523,8 +526,11 @@ export interface DiscountUpdateParams {
   preserve_on_plan_change?: boolean | null;
 
   /**
-   * If present, replaces all restricted product IDs with this new set. To remove all
-   * restrictions, send empty array
+   * If present, replaces the full list with these product IDs and add-on IDs. Omit
+   * it to keep the list. Send an empty array to remove all restrictions. A code made
+   * before add-on discounts covers the add-ons of its listed products while the list
+   * holds no add-on ID. A running subscription keeps its coverage until its next
+   * plan change.
    */
   restricted_to?: Array<string> | null;
 
