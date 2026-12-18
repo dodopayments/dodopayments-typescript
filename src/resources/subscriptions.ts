@@ -352,6 +352,11 @@ export type CancellationFeedback =
  * Response struct representing credit entitlement cart details for a subscription
  */
 export interface CreditEntitlementCartResponse {
+  /**
+   * Auto top-up settings of this credit entitlement on the subscription.
+   */
+  auto_top_up: CreditEntitlementsAPI.AutoTopUpResponse;
+
   credit_entitlement_id: string;
 
   credit_entitlement_name: string;
@@ -391,6 +396,18 @@ export interface CreditEntitlementCartResponse {
    */
   unit: string;
 
+  /**
+   * True after 3 failed auto top-up refills in sequence. A new payment method or a
+   * turn on ends the pause. Only `GET /subscriptions/{subscription_id}` returns it.
+   */
+  auto_top_up_paused?: boolean | null;
+
+  /**
+   * The auto top-up refills of the current billing period that count toward the cap.
+   * Only `GET /subscriptions/{subscription_id}` returns it.
+   */
+  auto_top_up_refills_this_period?: number | null;
+
   expires_after_days?: number | null;
 
   low_balance_threshold_percent?: number | null;
@@ -407,6 +424,34 @@ export interface CreditEntitlementCartResponse {
    * Unit of a duration count (e.g. license-key validity period).
    */
   rollover_timeframe_interval?: TimeInterval | null;
+}
+
+/**
+ * One block of renewals at the same amount. A new block starts each time a code
+ * ends.
+ */
+export interface FuturePayment {
+  /**
+   * The amount of each renewal, including tax, in the response currency. A block
+   * after a code ends is an estimate: that renewal can round the price again, for
+   * example to a charm price.
+   */
+  amount: number;
+
+  /**
+   * The date of the first renewal of the block.
+   */
+  starts_at: string;
+
+  /**
+   * The tax in `amount`. It is an estimate when `amount` is an estimate.
+   */
+  tax: number;
+
+  /**
+   * The number of renewals at this amount. `None` has no end.
+   */
+  cycles?: number | null;
 }
 
 /**
@@ -500,6 +545,17 @@ export interface ScheduledPlanChange {
   effective_at: string;
 
   /**
+   * The number of `payment_frequency_interval` units in one billing period of the
+   * new plan.
+   */
+  payment_frequency_count: number;
+
+  /**
+   * The time unit of one billing period of the new plan.
+   */
+  payment_frequency_interval: TimeInterval;
+
+  /**
    * The product ID the subscription will change to
    */
   product_id: string;
@@ -508,6 +564,21 @@ export interface ScheduledPlanChange {
    * Quantity for the new plan
    */
   quantity: number;
+
+  /**
+   * The recurring amount of the new plan for one billing period, in the lowest
+   * denomination of the subscription `currency`. It includes the quantity, the
+   * addons and the discounts at the time of the schedule. It does not include usage
+   * charges. When `tax_inclusive` is true, this amount includes the tax. Dodo
+   * Payments converts the amount again at the exchange rate on `effective_at`. Thus
+   * the charged amount can be different.
+   */
+  recurring_pre_tax_amount: number;
+
+  /**
+   * True when `recurring_pre_tax_amount` includes the tax.
+   */
+  tax_inclusive: boolean;
 
   /**
    * Description of the product being changed to
@@ -770,6 +841,19 @@ export interface Subscription {
    * trial.
    */
   trial_amount?: number | null;
+
+  /**
+   * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
+   * usage at once. Represented in the lowest denomination of the subscription
+   * currency. `null` when the subscription has no usage threshold.
+   */
+  usage_threshold_amount?: number | null;
+
+  /**
+   * The subscription status after a failed threshold payment. `null` when the
+   * subscription has no usage threshold.
+   */
+  usage_threshold_failure_action?: UsageThresholdFailureAction | null;
 }
 
 /**
@@ -982,6 +1066,12 @@ export namespace UpdateSubscriptionPlanReq {
     }
   }
 }
+
+/**
+ * The subscription status after a failed threshold payment. Both values use the
+ * current retries and dunning.
+ */
+export type UsageThresholdFailureAction = 'hold' | 'continue';
 
 export interface SubscriptionCreateResponse {
   /**
@@ -1263,6 +1353,19 @@ export interface SubscriptionListResponse {
    * trial.
    */
   trial_amount?: number | null;
+
+  /**
+   * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
+   * usage at once. Represented in the lowest denomination of the subscription
+   * currency. `null` when the subscription has no usage threshold.
+   */
+  usage_threshold_amount?: number | null;
+
+  /**
+   * The subscription status after a failed threshold payment. `null` when the
+   * subscription has no usage threshold.
+   */
+  usage_threshold_failure_action?: UsageThresholdFailureAction | null;
 }
 
 export namespace SubscriptionListResponse {
@@ -1334,6 +1437,12 @@ export interface SubscriptionPreviewChangePlanResponse {
    * Response struct representing subscription details
    */
   new_plan: Subscription;
+
+  /**
+   * The renewals of the new plan, one item each time a code ends. Absent when the
+   * add-on discounts are off.
+   */
+  future_payments?: Array<FuturePayment> | null;
 }
 
 export namespace SubscriptionPreviewChangePlanResponse {
@@ -1406,6 +1515,14 @@ export namespace SubscriptionPreviewChangePlanResponse {
       unit_price: number;
 
       description?: string | null;
+
+      /**
+       * The amount of the line in `currency` minor units, before `proration_factor`.
+       * Like `unit_price`, it includes the tax when `tax_inclusive` is true. `tax` holds
+       * the tax of the line. `unit_price` is rounded, so `unit_price` times `quantity`
+       * can differ from this value.
+       */
+      line_total?: number | null;
 
       /**
        * The tiers that set the line price, in the addon currency. Absent for a flat
@@ -1912,11 +2029,30 @@ export interface SubscriptionUpdateParams {
   subscription_period_interval?: TimeInterval | null;
 
   tax_id?: string | null;
+
+  /**
+   * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
+   * usage at once. Represented in the lowest denomination of the subscription
+   * currency. `null` removes the usage threshold. No field keeps the current value.
+   */
+  usage_threshold_amount?: number | null;
+
+  /**
+   * The subscription status after a failed threshold payment. The subscription must
+   * have a usage threshold. No field keeps the current value.
+   */
+  usage_threshold_failure_action?: UsageThresholdFailureAction | null;
 }
 
 export namespace SubscriptionUpdateParams {
   export interface CreditEntitlementCart {
     credit_entitlement_id: string;
+
+    /**
+     * Auto top-up settings of this credit entitlement on the subscription. The object
+     * replaces all 4 settings.
+     */
+    auto_top_up?: CreditEntitlementsAPI.AutoTopUpRequest | null;
 
     credits_amount?: string | null;
 
@@ -2510,6 +2646,7 @@ export declare namespace Subscriptions {
     type AttachAddon as AttachAddon,
     type CancellationFeedback as CancellationFeedback,
     type CreditEntitlementCartResponse as CreditEntitlementCartResponse,
+    type FuturePayment as FuturePayment,
     type MeterCartResponseItem as MeterCartResponseItem,
     type MeterCreditEntitlementCartResponse as MeterCreditEntitlementCartResponse,
     type OnDemandSubscription as OnDemandSubscription,
@@ -2519,6 +2656,7 @@ export declare namespace Subscriptions {
     type SubscriptionStatus as SubscriptionStatus,
     type TimeInterval as TimeInterval,
     type UpdateSubscriptionPlanReq as UpdateSubscriptionPlanReq,
+    type UsageThresholdFailureAction as UsageThresholdFailureAction,
     type SubscriptionCreateResponse as SubscriptionCreateResponse,
     type SubscriptionListResponse as SubscriptionListResponse,
     type SubscriptionChangePlanResponse as SubscriptionChangePlanResponse,

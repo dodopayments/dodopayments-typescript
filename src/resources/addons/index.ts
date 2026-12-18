@@ -5,6 +5,7 @@ export {
   type AddonPriceTier,
   type AddonPricingModel,
   type AddonResponse,
+  type AddonTrialBilling,
   type PriceBreakdown,
   type AddonUpdateImagesResponse,
   type AddonListParams,
