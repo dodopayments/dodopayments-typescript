@@ -82,6 +82,8 @@ describe('resource licenseKeys', () => {
       product_id: 'product_id',
       activations_limit: 0,
       expires_at: '2019-12-27T18:11:19.117Z',
+      external_license_id: 'external_license_id',
+      subscription_id: 'subscription_id',
     });
   });
 });
