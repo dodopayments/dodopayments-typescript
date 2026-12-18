@@ -72,8 +72,9 @@ export class Brands extends APIResource {
   }
 
   /**
-   * Archive a brand. Its products, live subscriptions, and product collections move
-   * to the `move_products_to` brand. Archive is permanent.
+   * Archive a brand. Its products, live subscriptions, product collections, and
+   * active website domains move to the `move_products_to` brand. Archive is
+   * permanent.
    *
    * @example
    * ```ts
@@ -126,6 +127,94 @@ export interface BrandListResponse {
    * List of brands for this business
    */
   items: Array<Brand>;
+
+  /**
+   * The active website domains of the business, the oldest first. The `brand_id` of
+   * each domain is its brand, and the business id is the primary brand. The response
+   * does not have this field while website approval is not available.
+   */
+  website_domains?: Array<BrandListResponse.WebsiteDomain>;
+}
+
+export namespace BrandListResponse {
+  export interface WebsiteDomain {
+    /**
+     * False when the reviewer failed the domain with no appeal.
+     */
+    appeal_allowed: boolean;
+
+    /**
+     * The brand of the domain. The business id is the primary brand.
+     */
+    brand_id: string;
+
+    /**
+     * True when the merchant can send an appeal now. A domain gets one appeal.
+     */
+    can_appeal: boolean;
+
+    created_at: string;
+
+    /**
+     * The normalized name, for example `cakecoco.com`.
+     */
+    domain_name: string;
+
+    /**
+     * True when a shared host, for example `vercel.app`, gives the domain. The
+     * approval applies only to this host.
+     */
+    shared_host: boolean;
+
+    /**
+     * The review state of a website domain. The order matches the Postgres enum.
+     */
+    status: 'draft' | 'under_review' | 'on_hold' | 'approved' | 'failed';
+
+    website_domain_id: string;
+
+    /**
+     * The last appeal of the domain. Null when the domain has no appeal.
+     */
+    appeal?: WebsiteDomain.Appeal | null;
+
+    /**
+     * The reason of a failed review.
+     */
+    failure_reason?: string | null;
+
+    /**
+     * The reason of an on hold domain. The merchant answers the request for
+     * information.
+     */
+    hold_reason?: string | null;
+  }
+
+  export namespace WebsiteDomain {
+    /**
+     * The last appeal of the domain. Null when the domain has no appeal.
+     */
+    export interface Appeal {
+      /**
+       * What the merchant changed after the failed review.
+       */
+      note: string;
+
+      sent_at: string;
+
+      status: 'pending' | 'approved' | 'rejected';
+
+      /**
+       * Null while the appeal waits for a review.
+       */
+      decided_at?: string | null;
+
+      /**
+       * A page of the domain that shows the change.
+       */
+      url?: string | null;
+    }
+  }
 }
 
 export interface BrandArchiveResponse {
@@ -153,6 +242,11 @@ export interface BrandArchiveResponse {
    * Count of live subscriptions moved to the target brand.
    */
   subscriptions_moved: number;
+
+  /**
+   * The number of active website domains that moved to the target brand.
+   */
+  website_domains_moved: number;
 
   /**
    * Brand that received the moved records. Null when no target was given.
@@ -210,10 +304,11 @@ export interface BrandUpdateParams {
 
 export interface BrandArchiveParams {
   /**
-   * Brand that takes over the products and the live subscriptions of the brand you
-   * archive. It must be a brand of the same business, and it must not be archived.
-   * The primary brand (its brand id is the business id) is a valid target. Omit this
-   * field only when the brand holds no products and no live subscriptions.
+   * The brand that gets the products, the live subscriptions, the product
+   * collections and the active website domains of the brand that you archive. It
+   * must be a brand of the same business, and it must not be archived. The primary
+   * brand (its brand id is the business id) is a valid target. Omit this field only
+   * when the brand has none of these records.
    */
   move_products_to?: string | null;
 }

@@ -66,8 +66,11 @@ export type WebhookEventType =
   | 'credit.overage_reset'
   | 'credit.manual_adjustment'
   | 'credit.balance_low'
+  | 'credit.auto_top_up.succeeded'
+  | 'credit.auto_top_up.failed'
   | 'abandoned_checkout.detected'
   | 'abandoned_checkout.recovered'
+  | 'checkout_session.blocked'
   | 'dunning.started'
   | 'dunning.recovered'
   | 'entitlement_grant.created'
@@ -90,10 +93,12 @@ export interface WebhookPayload {
     | WebhookPayload.Payout
     | WebhookPayload.CreditLedgerEntry
     | WebhookPayload.CreditBalanceLow
+    | WebhookPayload.CreditAutoTopUp
     | WebhookPayload.AbandonedCheckout
     | WebhookPayload.DunningAttempt
     | WebhookPayload.EntitlementGrant
-    | WebhookPayload.Invoice;
+    | WebhookPayload.Invoice
+    | WebhookPayload.CheckoutSessionBlocked;
 
   /**
    * The timestamp of when the event occurred (not necessarily the same of when it
@@ -262,6 +267,44 @@ export namespace WebhookPayload {
     threshold_percent: number;
   }
 
+  export interface CreditAutoTopUp {
+    /**
+     * Brand id of the subscription
+     */
+    brand_id: string;
+
+    credit_entitlement_id: string;
+
+    credit_entitlement_name: string;
+
+    customer_id: string;
+
+    payload_type: 'CreditAutoTopUp';
+
+    subscription_id: string;
+
+    /**
+     * The charged amount in minor units of `currency`.
+     */
+    amount?: number | null;
+
+    /**
+     * The credits of the refill. Null when no charge was written.
+     */
+    credits?: string | null;
+
+    currency?: MiscAPI.Currency | null;
+
+    /**
+     * The reason of the processor for a failed charge.
+     */
+    failure_reason?: string | null;
+
+    invoice_id?: string | null;
+
+    payment_id?: string | null;
+  }
+
   export interface AbandonedCheckout {
     abandoned_at: string;
 
@@ -318,6 +361,27 @@ export namespace WebhookPayload {
    */
   export interface Invoice extends InvoicesAPI.Invoice {
     payload_type: 'Invoice';
+  }
+
+  export interface CheckoutSessionBlocked {
+    checkout_session_id: string;
+
+    /**
+     * The reason that the checkout cannot start a live payment.
+     */
+    message: string;
+
+    payload_type: 'CheckoutSessionBlocked';
+
+    /**
+     * The origin host that the session has when Dodo Payments sends the webhook. When
+     * the host of `return_url` is the reason, it is that host, and `message` tells
+     * this. Null when the checkout has no host, or has a host of Dodo Payments, a host
+     * of a site for links (for example `l.instagram.com`) or a private address. After
+     * the refusal, a page load from a different site can set the host, if the session
+     * had no host or a host of Dodo Payments.
+     */
+    domain?: string | null;
   }
 }
 

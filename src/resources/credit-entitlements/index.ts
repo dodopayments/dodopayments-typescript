@@ -18,6 +18,8 @@ export {
 } from './balances';
 export {
   CreditEntitlements,
+  type AutoTopUpRequest,
+  type AutoTopUpResponse,
   type CbbOverageBehavior,
   type CreditEntitlement,
   type CreditEntitlementListParams,

@@ -21,7 +21,10 @@ export {
   type EntitlementGrant,
   type LicenseKeyGrant,
   type GrantListParams,
+  type GrantCreateParams,
+  type GrantUpdateParams,
   type GrantRevokeParams,
+  type GrantListAllParams,
   type GrantFulfillLicenseKeyParams,
   type EntitlementGrantsDefaultPageNumberPagination,
 } from './grants';

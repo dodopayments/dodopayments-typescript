@@ -222,6 +222,12 @@ export interface AttachCreditEntitlement {
   credits_amount: string;
 
   /**
+   * Auto top-up defaults. A new subscription copies them. Null turns auto top-up
+   * off.
+   */
+  auto_top_up?: CreditEntitlementsAPI.AutoTopUpRequest | null;
+
+  /**
    * Currency for credit-related pricing
    */
   currency?: MiscAPI.Currency | null;
@@ -321,6 +327,11 @@ export interface CreditEntitlementMappingResponse {
    * Unique ID of this mapping
    */
   id: string;
+
+  /**
+   * Auto top-up defaults of the credit entitlement.
+   */
+  auto_top_up: CreditEntitlementsAPI.AutoTopUpResponse;
 
   /**
    * ID of the credit entitlement
@@ -756,6 +767,21 @@ export namespace Price {
      * Indicates if the price is tax inclusive
      */
     tax_inclusive?: boolean | null;
+
+    /**
+     * When the unbilled usage of a subscription reaches this amount, Dodo Payments
+     * charges the unbilled usage at once. Represented in the lowest denomination of
+     * the currency. A new subscription copies this value. Null turns it off. In a
+     * `PATCH`, no field keeps the current value.
+     */
+    usage_threshold_amount?: number | null;
+
+    /**
+     * The subscription status after a failed threshold payment. A new subscription
+     * copies this value. Defaults to `continue`. In a `PATCH`, no field keeps the
+     * current value.
+     */
+    usage_threshold_failure_action?: SubscriptionsAPI.UsageThresholdFailureAction | null;
   }
 }
 

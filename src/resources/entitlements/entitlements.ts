@@ -10,9 +10,12 @@ import * as GrantsAPI from './grants';
 import {
   EntitlementGrant,
   EntitlementGrantsDefaultPageNumberPagination,
+  GrantCreateParams,
   GrantFulfillLicenseKeyParams,
+  GrantListAllParams,
   GrantListParams,
   GrantRevokeParams,
+  GrantUpdateParams,
   Grants,
   LicenseKeyGrant,
 } from './grants';
@@ -692,7 +695,10 @@ export declare namespace Entitlements {
     type LicenseKeyGrant as LicenseKeyGrant,
     type EntitlementGrantsDefaultPageNumberPagination as EntitlementGrantsDefaultPageNumberPagination,
     type GrantListParams as GrantListParams,
+    type GrantCreateParams as GrantCreateParams,
+    type GrantUpdateParams as GrantUpdateParams,
     type GrantRevokeParams as GrantRevokeParams,
+    type GrantListAllParams as GrantListAllParams,
     type GrantFulfillLicenseKeyParams as GrantFulfillLicenseKeyParams,
   };
 }
