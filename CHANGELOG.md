@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.67.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.66.0...v2.67.0) (2026-12-18)
+
+
+### Features
+
+* **api:** credit auto top-up, manual entitlement grants and usage thresholds; sync spec to prod 1.128.8 ([4691004](https://github.com/dodopayments/dodopayments-typescript/commit/4691004d3ab5f3211d513b3317f0ed9ad4ac1896))
+
+
+### Bug Fixes
+
+* **deps:** bump proxy-addr to 2.0.8 in pnpm-lock.yaml (CVE-2026-90711) ([115de0d](https://github.com/dodopayments/dodopayments-typescript/commit/115de0de83e7bd9e9160b9b9de4b1e05b0fcb5d1))
+* **deps:** cross-spawn 7.1.x (CVE-2026-137199, Windows command injection) ([546227e](https://github.com/dodopayments/dodopayments-typescript/commit/546227e5ba31eaa645d2b37db16c152d351b26e2))
+
+
+### Chores
+
+* **mcp:** point the feedback tool at sentinel.dodopayments.com ([7161c72](https://github.com/dodopayments/dodopayments-typescript/commit/7161c726af2d03f95e2aacfa799a6d899ec79366))
+* **mcp:** point the feedback tool at sentinel.dodopayments.com ([c22a4f9](https://github.com/dodopayments/dodopayments-typescript/commit/c22a4f9ac207ab92b8f77471a0b9de6503a40612))
+
 ## [2.66.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.65.0...v2.66.0) (2026-12-13)
 
 
