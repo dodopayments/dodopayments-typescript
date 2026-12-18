@@ -76,6 +76,12 @@ describe('resource products', () => {
         {
           credit_entitlement_id: 'credit_entitlement_id',
           credits_amount: 'credits_amount',
+          auto_top_up: {
+            enabled: true,
+            credits: 'credits',
+            max_refills_per_period: 0,
+            threshold: 'threshold',
+          },
           currency: 'AED',
           expires_after_days: 0,
           low_balance_threshold_percent: 0,

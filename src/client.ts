@@ -42,6 +42,7 @@ import {
   Balances,
 } from './resources/balances';
 import {
+  AppliedDiscount,
   CheckoutAddon,
   CheckoutSessionBillingAddress,
   CheckoutSessionCreateParams,
@@ -54,6 +55,7 @@ import {
   CheckoutSessionStatus,
   CheckoutSessions,
   CustomField,
+  DiscountCoverage,
   ProductItemReq,
   SubscriptionData,
   ThemeConfig,
@@ -172,6 +174,7 @@ import {
   AttachAddon,
   CancellationFeedback,
   CreditEntitlementCartResponse,
+  FuturePayment,
   MeterCartResponseItem,
   MeterCreditEntitlementCartResponse,
   OnDemandSubscription,
@@ -203,6 +206,7 @@ import {
   Subscriptions,
   TimeInterval,
   UpdateSubscriptionPlanReq,
+  UsageThresholdFailureAction,
 } from './resources/subscriptions';
 import {
   Event,
@@ -222,6 +226,7 @@ import {
   AddonResponse,
   AddonResponsesDefaultPageNumberPagination,
   AddonRetrieveParams,
+  AddonTrialBilling,
   AddonUpdateImagesResponse,
   AddonUpdateParams,
   Addons,
@@ -240,6 +245,8 @@ import {
   Brands,
 } from './resources/brands/brands';
 import {
+  AutoTopUpRequest,
+  AutoTopUpResponse,
   CbbOverageBehavior,
   CreditEntitlement,
   CreditEntitlementCreateParams,
@@ -362,7 +369,10 @@ import {
 import {
   AbandonedCheckoutDetectedWebhookEvent,
   AbandonedCheckoutRecoveredWebhookEvent,
+  CheckoutSessionBlockedWebhookEvent,
   CreditAddedWebhookEvent,
+  CreditAutoTopUpFailedWebhookEvent,
+  CreditAutoTopUpSucceededWebhookEvent,
   CreditBalanceLowWebhookEvent,
   CreditDeductedWebhookEvent,
   CreditExpiredWebhookEvent,
@@ -1322,6 +1332,7 @@ export declare namespace DodoPayments {
 
   export {
     CheckoutSessions as CheckoutSessions,
+    type AppliedDiscount as AppliedDiscount,
     type CheckoutAddon as CheckoutAddon,
     type CheckoutSessionBillingAddress as CheckoutSessionBillingAddress,
     type CheckoutSessionCustomization as CheckoutSessionCustomization,
@@ -1330,6 +1341,7 @@ export declare namespace DodoPayments {
     type CheckoutSessionResponse as CheckoutSessionResponse,
     type CheckoutSessionStatus as CheckoutSessionStatus,
     type CustomField as CustomField,
+    type DiscountCoverage as DiscountCoverage,
     type ProductItemReq as ProductItemReq,
     type SubscriptionData as SubscriptionData,
     type ThemeConfig as ThemeConfig,
@@ -1376,6 +1388,7 @@ export declare namespace DodoPayments {
     type AttachAddon as AttachAddon,
     type CancellationFeedback as CancellationFeedback,
     type CreditEntitlementCartResponse as CreditEntitlementCartResponse,
+    type FuturePayment as FuturePayment,
     type MeterCartResponseItem as MeterCartResponseItem,
     type MeterCreditEntitlementCartResponse as MeterCreditEntitlementCartResponse,
     type OnDemandSubscription as OnDemandSubscription,
@@ -1385,6 +1398,7 @@ export declare namespace DodoPayments {
     type SubscriptionStatus as SubscriptionStatus,
     type TimeInterval as TimeInterval,
     type UpdateSubscriptionPlanReq as UpdateSubscriptionPlanReq,
+    type UsageThresholdFailureAction as UsageThresholdFailureAction,
     type SubscriptionCreateResponse as SubscriptionCreateResponse,
     type SubscriptionListResponse as SubscriptionListResponse,
     type SubscriptionChangePlanResponse as SubscriptionChangePlanResponse,
@@ -1559,6 +1573,7 @@ export declare namespace DodoPayments {
     type AddonPriceTier as AddonPriceTier,
     type AddonPricingModel as AddonPricingModel,
     type AddonResponse as AddonResponse,
+    type AddonTrialBilling as AddonTrialBilling,
     type PriceBreakdown as PriceBreakdown,
     type AddonUpdateImagesResponse as AddonUpdateImagesResponse,
     type AddonResponsesDefaultPageNumberPagination as AddonResponsesDefaultPageNumberPagination,
@@ -1586,7 +1601,10 @@ export declare namespace DodoPayments {
     type WebhookRetrieveSecretResponse as WebhookRetrieveSecretResponse,
     type AbandonedCheckoutDetectedWebhookEvent as AbandonedCheckoutDetectedWebhookEvent,
     type AbandonedCheckoutRecoveredWebhookEvent as AbandonedCheckoutRecoveredWebhookEvent,
+    type CheckoutSessionBlockedWebhookEvent as CheckoutSessionBlockedWebhookEvent,
     type CreditAddedWebhookEvent as CreditAddedWebhookEvent,
+    type CreditAutoTopUpFailedWebhookEvent as CreditAutoTopUpFailedWebhookEvent,
+    type CreditAutoTopUpSucceededWebhookEvent as CreditAutoTopUpSucceededWebhookEvent,
     type CreditBalanceLowWebhookEvent as CreditBalanceLowWebhookEvent,
     type CreditDeductedWebhookEvent as CreditDeductedWebhookEvent,
     type CreditExpiredWebhookEvent as CreditExpiredWebhookEvent,
@@ -1689,6 +1707,8 @@ export declare namespace DodoPayments {
 
   export {
     CreditEntitlements as CreditEntitlements,
+    type AutoTopUpRequest as AutoTopUpRequest,
+    type AutoTopUpResponse as AutoTopUpResponse,
     type CbbOverageBehavior as CbbOverageBehavior,
     type CreditEntitlement as CreditEntitlement,
     type CreditEntitlementsDefaultPageNumberPagination as CreditEntitlementsDefaultPageNumberPagination,

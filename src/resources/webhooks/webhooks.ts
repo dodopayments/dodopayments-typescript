@@ -283,6 +283,52 @@ export namespace AbandonedCheckoutRecoveredWebhookEvent {
   }
 }
 
+export interface CheckoutSessionBlockedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The payload of a `checkout_session.blocked` webhook.
+   */
+  data: CheckoutSessionBlockedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.blocked';
+}
+
+export namespace CheckoutSessionBlockedWebhookEvent {
+  /**
+   * The payload of a `checkout_session.blocked` webhook.
+   */
+  export interface Data {
+    checkout_session_id: string;
+
+    /**
+     * The reason that the checkout cannot start a live payment.
+     */
+    message: string;
+
+    /**
+     * The origin host that the session has when Dodo Payments sends the webhook. When
+     * the host of `return_url` is the reason, it is that host, and `message` tells
+     * this. Null when the checkout has no host, or has a host of Dodo Payments, a host
+     * of a site for links (for example `l.instagram.com`) or a private address. After
+     * the refusal, a page load from a different site can set the host, if the session
+     * had no host or a host of Dodo Payments.
+     */
+    domain?: string | null;
+  }
+}
+
 export interface CreditAddedWebhookEvent {
   /**
    * The business identifier
@@ -303,6 +349,136 @@ export interface CreditAddedWebhookEvent {
    * The event type
    */
   type: 'credit.added';
+}
+
+export interface CreditAutoTopUpFailedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  data: CreditAutoTopUpFailedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'credit.auto_top_up.failed';
+}
+
+export namespace CreditAutoTopUpFailedWebhookEvent {
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  export interface Data {
+    /**
+     * Brand id of the subscription
+     */
+    brand_id: string;
+
+    credit_entitlement_id: string;
+
+    credit_entitlement_name: string;
+
+    customer_id: string;
+
+    subscription_id: string;
+
+    /**
+     * The charged amount in minor units of `currency`.
+     */
+    amount?: number | null;
+
+    /**
+     * The credits of the refill. Null when no charge was written.
+     */
+    credits?: string | null;
+
+    currency?: MiscAPI.Currency | null;
+
+    /**
+     * The reason of the processor for a failed charge.
+     */
+    failure_reason?: string | null;
+
+    invoice_id?: string | null;
+
+    payment_id?: string | null;
+  }
+}
+
+export interface CreditAutoTopUpSucceededWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  data: CreditAutoTopUpSucceededWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'credit.auto_top_up.succeeded';
+}
+
+export namespace CreditAutoTopUpSucceededWebhookEvent {
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  export interface Data {
+    /**
+     * Brand id of the subscription
+     */
+    brand_id: string;
+
+    credit_entitlement_id: string;
+
+    credit_entitlement_name: string;
+
+    customer_id: string;
+
+    subscription_id: string;
+
+    /**
+     * The charged amount in minor units of `currency`.
+     */
+    amount?: number | null;
+
+    /**
+     * The credits of the refill. Null when no charge was written.
+     */
+    credits?: string | null;
+
+    currency?: MiscAPI.Currency | null;
+
+    /**
+     * The reason of the processor for a failed charge.
+     */
+    failure_reason?: string | null;
+
+    invoice_id?: string | null;
+
+    payment_id?: string | null;
+  }
 }
 
 export interface CreditBalanceLowWebhookEvent {
@@ -2368,6 +2544,52 @@ export namespace AbandonedCheckoutRecoveredWebhookEvent {
   }
 }
 
+export interface CheckoutSessionBlockedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The payload of a `checkout_session.blocked` webhook.
+   */
+  data: CheckoutSessionBlockedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.blocked';
+}
+
+export namespace CheckoutSessionBlockedWebhookEvent {
+  /**
+   * The payload of a `checkout_session.blocked` webhook.
+   */
+  export interface Data {
+    checkout_session_id: string;
+
+    /**
+     * The reason that the checkout cannot start a live payment.
+     */
+    message: string;
+
+    /**
+     * The origin host that the session has when Dodo Payments sends the webhook. When
+     * the host of `return_url` is the reason, it is that host, and `message` tells
+     * this. Null when the checkout has no host, or has a host of Dodo Payments, a host
+     * of a site for links (for example `l.instagram.com`) or a private address. After
+     * the refusal, a page load from a different site can set the host, if the session
+     * had no host or a host of Dodo Payments.
+     */
+    domain?: string | null;
+  }
+}
+
 export interface CreditAddedWebhookEvent {
   /**
    * The business identifier
@@ -2388,6 +2610,136 @@ export interface CreditAddedWebhookEvent {
    * The event type
    */
   type: 'credit.added';
+}
+
+export interface CreditAutoTopUpFailedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  data: CreditAutoTopUpFailedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'credit.auto_top_up.failed';
+}
+
+export namespace CreditAutoTopUpFailedWebhookEvent {
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  export interface Data {
+    /**
+     * Brand id of the subscription
+     */
+    brand_id: string;
+
+    credit_entitlement_id: string;
+
+    credit_entitlement_name: string;
+
+    customer_id: string;
+
+    subscription_id: string;
+
+    /**
+     * The charged amount in minor units of `currency`.
+     */
+    amount?: number | null;
+
+    /**
+     * The credits of the refill. Null when no charge was written.
+     */
+    credits?: string | null;
+
+    currency?: MiscAPI.Currency | null;
+
+    /**
+     * The reason of the processor for a failed charge.
+     */
+    failure_reason?: string | null;
+
+    invoice_id?: string | null;
+
+    payment_id?: string | null;
+  }
+}
+
+export interface CreditAutoTopUpSucceededWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  data: CreditAutoTopUpSucceededWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'credit.auto_top_up.succeeded';
+}
+
+export namespace CreditAutoTopUpSucceededWebhookEvent {
+  /**
+   * Webhook payload for credit.auto_top_up.succeeded and credit.auto_top_up.failed
+   * events
+   */
+  export interface Data {
+    /**
+     * Brand id of the subscription
+     */
+    brand_id: string;
+
+    credit_entitlement_id: string;
+
+    credit_entitlement_name: string;
+
+    customer_id: string;
+
+    subscription_id: string;
+
+    /**
+     * The charged amount in minor units of `currency`.
+     */
+    amount?: number | null;
+
+    /**
+     * The credits of the refill. Null when no charge was written.
+     */
+    credits?: string | null;
+
+    currency?: MiscAPI.Currency | null;
+
+    /**
+     * The reason of the processor for a failed charge.
+     */
+    failure_reason?: string | null;
+
+    invoice_id?: string | null;
+
+    payment_id?: string | null;
+  }
 }
 
 export interface CreditBalanceLowWebhookEvent {
@@ -4360,7 +4712,10 @@ export namespace SubscriptionUpdatedWebhookEvent {
 export type UnsafeUnwrapWebhookEvent =
   | AbandonedCheckoutDetectedWebhookEvent
   | AbandonedCheckoutRecoveredWebhookEvent
+  | CheckoutSessionBlockedWebhookEvent
   | CreditAddedWebhookEvent
+  | CreditAutoTopUpFailedWebhookEvent
+  | CreditAutoTopUpSucceededWebhookEvent
   | CreditBalanceLowWebhookEvent
   | CreditDeductedWebhookEvent
   | CreditExpiredWebhookEvent
@@ -4419,7 +4774,10 @@ export type UnsafeUnwrapWebhookEvent =
 export type UnwrapWebhookEvent =
   | AbandonedCheckoutDetectedWebhookEvent
   | AbandonedCheckoutRecoveredWebhookEvent
+  | CheckoutSessionBlockedWebhookEvent
   | CreditAddedWebhookEvent
+  | CreditAutoTopUpFailedWebhookEvent
+  | CreditAutoTopUpSucceededWebhookEvent
   | CreditBalanceLowWebhookEvent
   | CreditDeductedWebhookEvent
   | CreditExpiredWebhookEvent
@@ -4559,7 +4917,10 @@ export declare namespace Webhooks {
     type WebhookRetrieveSecretResponse as WebhookRetrieveSecretResponse,
     type AbandonedCheckoutDetectedWebhookEvent as AbandonedCheckoutDetectedWebhookEvent,
     type AbandonedCheckoutRecoveredWebhookEvent as AbandonedCheckoutRecoveredWebhookEvent,
+    type CheckoutSessionBlockedWebhookEvent as CheckoutSessionBlockedWebhookEvent,
     type CreditAddedWebhookEvent as CreditAddedWebhookEvent,
+    type CreditAutoTopUpFailedWebhookEvent as CreditAutoTopUpFailedWebhookEvent,
+    type CreditAutoTopUpSucceededWebhookEvent as CreditAutoTopUpSucceededWebhookEvent,
     type CreditBalanceLowWebhookEvent as CreditBalanceLowWebhookEvent,
     type CreditDeductedWebhookEvent as CreditDeductedWebhookEvent,
     type CreditExpiredWebhookEvent as CreditExpiredWebhookEvent,
