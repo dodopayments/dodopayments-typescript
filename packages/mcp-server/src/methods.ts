@@ -1051,10 +1051,28 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/entitlements/{id}/grants',
   },
   {
+    clientCallName: 'client.entitlements.grants.create',
+    fullyQualifiedName: 'entitlements.grants.create',
+    httpMethod: 'post',
+    httpPath: '/entitlements/{id}/grants',
+  },
+  {
+    clientCallName: 'client.entitlements.grants.update',
+    fullyQualifiedName: 'entitlements.grants.update',
+    httpMethod: 'patch',
+    httpPath: '/entitlements/{id}/grants/{grant_id}',
+  },
+  {
     clientCallName: 'client.entitlements.grants.revoke',
     fullyQualifiedName: 'entitlements.grants.revoke',
     httpMethod: 'delete',
     httpPath: '/entitlements/{id}/grants/{grant_id}',
+  },
+  {
+    clientCallName: 'client.entitlements.grants.listAll',
+    fullyQualifiedName: 'entitlements.grants.listAll',
+    httpMethod: 'get',
+    httpPath: '/entitlements/grants',
   },
   {
     clientCallName: 'client.entitlements.grants.fulfillLicenseKey',

@@ -340,6 +340,56 @@ export class CreditEntitlements extends APIResource {
 export type CreditEntitlementsDefaultPageNumberPagination = DefaultPageNumberPagination<CreditEntitlement>;
 
 /**
+ * The auto top-up settings of one credit entitlement in a request.
+ */
+export interface AutoTopUpRequest {
+  /**
+   * Whether a debit below the threshold starts a refill.
+   */
+  enabled: boolean;
+
+  /**
+   * The credits of one refill. Null uses the credits of one billing period.
+   */
+  credits?: string | null;
+
+  /**
+   * The maximum number of refills in one billing period of the subscription.
+   */
+  max_refills_per_period?: number | null;
+
+  /**
+   * A refill starts when a debit takes the balance below this value.
+   */
+  threshold?: string | null;
+}
+
+/**
+ * The auto top-up settings of one credit entitlement in a response.
+ */
+export interface AutoTopUpResponse {
+  /**
+   * Whether a debit below the threshold starts a refill.
+   */
+  enabled: boolean;
+
+  /**
+   * The credits of one refill. Null uses the credits of one billing period.
+   */
+  credits?: string | null;
+
+  /**
+   * The maximum number of refills in one billing period of the subscription.
+   */
+  max_refills_per_period?: number | null;
+
+  /**
+   * A refill starts when a debit takes the balance below this value.
+   */
+  threshold?: string | null;
+}
+
+/**
  * Controls how overage is handled at the end of a billing cycle.
  *
  * | Preset                     | Charge at billing | Credits reduce overage | Preserve overage at reset |
@@ -585,6 +635,8 @@ CreditEntitlements.Balances = Balances;
 
 export declare namespace CreditEntitlements {
   export {
+    type AutoTopUpRequest as AutoTopUpRequest,
+    type AutoTopUpResponse as AutoTopUpResponse,
     type CbbOverageBehavior as CbbOverageBehavior,
     type CreditEntitlement as CreditEntitlement,
     type CreditEntitlementsDefaultPageNumberPagination as CreditEntitlementsDefaultPageNumberPagination,

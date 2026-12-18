@@ -66,6 +66,7 @@ describe('resource addons', () => {
         },
       ],
       pricing_model: 'flat',
+      trial_billing: 'at_trial_end',
     });
   });
 
