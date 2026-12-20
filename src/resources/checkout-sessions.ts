@@ -1,6 +1,8 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../core/resource';
+import * as CheckoutSessionsAPI from './checkout-sessions';
+import * as DiscountsAPI from './discounts';
 import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
 import * as SubscriptionsAPI from './subscriptions';
@@ -53,6 +55,37 @@ export class CheckoutSessions extends APIResource {
     const { locale, ...body } = params;
     return this._client.post('/checkouts/preview', { query: { locale }, body, ...options });
   }
+}
+
+/**
+ * One code that changed a line, for the quote.
+ */
+export interface AppliedDiscount {
+  /**
+   * The amount of the code: basis points for `percentage`, subunits for `flat`.
+   */
+  amount: number;
+
+  /**
+   * The deduction of this code on this line, in the response currency. The quote
+   * rounds each deduction alone. After a currency conversion or an adaptive fee, the
+   * sum can differ from the line discount by the rounding of the unit prices.
+   */
+  amount_saved: number;
+
+  code: string;
+
+  discount_id: string;
+
+  /**
+   * `percentage` or `flat`.
+   */
+  type: DiscountsAPI.DiscountType;
+
+  /**
+   * The number of cycles of the code. `None` applies to each renewal.
+   */
+  cycles?: number | null;
 }
 
 /**
@@ -564,6 +597,18 @@ export interface CustomField {
   required?: boolean;
 }
 
+/**
+ * The lines that one code of the cart covers.
+ */
+export interface DiscountCoverage {
+  code: string;
+
+  /**
+   * Whether a code covers all the lines of its scope.
+   */
+  covers: 'all' | 'some';
+}
+
 export interface ProductItemReq {
   /**
    * unique id of the product
@@ -816,6 +861,18 @@ export interface CheckoutSessionPreviewResponse {
   total_price: number;
 
   /**
+   * The lines that each code covers. Absent when the add-on discounts are off.
+   */
+  discount_coverage?: Array<DiscountCoverage> | null;
+
+  /**
+   * The renewals of the subscription, one item each time a code ends. Empty for a
+   * cart of more than one subscription: `subscriptions` gives the renewals of each
+   * one. Absent when the add-on discounts are off.
+   */
+  future_payments?: Array<SubscriptionsAPI.FuturePayment> | null;
+
+  /**
    * The upcoming billing date for subscriptions, computed relative to now: with a
    * trial it is `now + trial_period_days`, otherwise `now + payment frequency`.
    * `None` for one-time-only carts. This is a preview estimate; the authoritative
@@ -961,6 +1018,12 @@ export namespace CheckoutSessionPreviewResponse {
 
     addons?: Array<ProductCart.Addon> | null;
 
+    /**
+     * The codes that reduce the product line, with the deduction of each code on the
+     * line. Absent when the add-on discounts are off.
+     */
+    applied_discounts?: Array<CheckoutSessionsAPI.AppliedDiscount> | null;
+
     description?: string | null;
 
     /**
@@ -986,6 +1049,12 @@ export namespace CheckoutSessionPreviewResponse {
      * name of the product
      */
     name?: string | null;
+
+    /**
+     * The saving of all the applied discount codes together, in basis points of the
+     * unit price before the codes, rounded down. Null when no code changes the price.
+     */
+    stacked_discount_bps?: number | null;
 
     /**
      * total tax
@@ -1018,6 +1087,25 @@ export namespace CheckoutSessionPreviewResponse {
        * Number of credits granted
        */
       credits_amount: string;
+
+      /**
+       * Price of each credit used beyond the balance. Null when overage is not billed.
+       */
+      overage?: CreditEntitlement.Overage | null;
+    }
+
+    export namespace CreditEntitlement {
+      /**
+       * Price of each credit used beyond the balance. Null when overage is not billed.
+       */
+      export interface Overage {
+        currency: MiscAPI.Currency;
+
+        /**
+         * Price of one credit, in the lowest denomination of `currency`
+         */
+        price_per_unit: string;
+      }
     }
 
     export interface Meter {
@@ -1027,9 +1115,20 @@ export namespace CheckoutSessionPreviewResponse {
 
       price_per_unit: string;
 
+      /**
+       * The credit entitlement that the usage draws from. Null when the meter bills in
+       * money.
+       */
+      credit_entitlement_id?: string | null;
+
       description?: string | null;
 
       free_threshold?: number | null;
+
+      /**
+       * Number of meter units that use one credit
+       */
+      meter_units_per_credit?: string | null;
     }
 
     export interface Addon {
@@ -1075,6 +1174,18 @@ export namespace CheckoutSessionPreviewResponse {
       tax_inclusive: boolean;
 
       tax_rate: number;
+
+      /**
+       * The codes that reduce this add-on line, with the deduction of each code on the
+       * line. Absent when the add-on discounts are off.
+       */
+      applied_discounts?: Array<CheckoutSessionsAPI.AppliedDiscount> | null;
+
+      /**
+       * The trial end, when the add-on bills from the trial end: an At trial end add-on
+       * of a subscription in a trial. Absent in each other case.
+       */
+      billing_starts_at?: string | null;
 
       description?: string | null;
 
@@ -1137,6 +1248,18 @@ export namespace CheckoutSessionPreviewResponse {
      * The amount of each renewal, including tax.
      */
     recurring_amount: number;
+
+    /**
+     * The lines of this subscription that each code covers. Absent when the add-on
+     * discounts are off.
+     */
+    discount_coverage?: Array<CheckoutSessionsAPI.DiscountCoverage> | null;
+
+    /**
+     * The renewals of this subscription, one item each time a code ends. Absent when
+     * the add-on discounts are off.
+     */
+    future_payments?: Array<SubscriptionsAPI.FuturePayment> | null;
 
     /**
      * A preview of the first renewal date. The date is set when the subscription
@@ -1479,6 +1602,7 @@ export interface CheckoutSessionPreviewParams {
 
 export declare namespace CheckoutSessions {
   export {
+    type AppliedDiscount as AppliedDiscount,
     type CheckoutAddon as CheckoutAddon,
     type CheckoutSessionBillingAddress as CheckoutSessionBillingAddress,
     type CheckoutSessionCustomization as CheckoutSessionCustomization,
@@ -1487,6 +1611,7 @@ export declare namespace CheckoutSessions {
     type CheckoutSessionResponse as CheckoutSessionResponse,
     type CheckoutSessionStatus as CheckoutSessionStatus,
     type CustomField as CustomField,
+    type DiscountCoverage as DiscountCoverage,
     type ProductItemReq as ProductItemReq,
     type SubscriptionData as SubscriptionData,
     type ThemeConfig as ThemeConfig,

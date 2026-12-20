@@ -15,7 +15,7 @@ export class Moderation extends APIResource {
    * business with live mode and live payments enabled.
    *
    * **429.** Honour `Retry-After` and retry. A 429 is a throughput limit, not a
-   * verdict.
+   * verdict. A screen that the model does not answer in time is also a 429.
    *
    * **Test mode** returns mock verdicts and never calls the model. The default
    * verdict is `allow`. Put one of these strings in `text` to select another
