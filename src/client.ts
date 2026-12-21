@@ -109,6 +109,7 @@ import { CredentialKind, Me, MeCredential, MeResponse } from './resources/me';
 import {
   CountryCode,
   Currency,
+  FeeAmount,
   Locale,
   LocaleInfo,
   Metadata,
@@ -1547,6 +1548,7 @@ export declare namespace DodoPayments {
     Misc as Misc,
     type CountryCode as CountryCode,
     type Currency as Currency,
+    type FeeAmount as FeeAmount,
     type Locale as Locale,
     type LocaleInfo as LocaleInfo,
     type Metadata as Metadata,
