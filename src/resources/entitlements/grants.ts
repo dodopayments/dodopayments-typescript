@@ -41,6 +41,42 @@ export class Grants extends APIResource {
   }
 
   /**
+   * POST /entitlements/{id}/grants (public API). Gives a digital files or feature
+   * flag entitlement to a customer with no payment, for example to a customer that
+   * you imported.
+   *
+   * @example
+   * ```ts
+   * const entitlementGrant =
+   *   await client.entitlements.grants.create(
+   *     'ent_jt7jcvI79Xh8eehqgWdcm',
+   *     { customer_id: 'customer_id' },
+   *   );
+   * ```
+   */
+  create(id: string, body: GrantCreateParams, options?: RequestOptions): APIPromise<EntitlementGrant> {
+    return this._client.post(path`/entitlements/${id}/grants`, { body, ...options });
+  }
+
+  /**
+   * PATCH /entitlements/{id}/grants/{grant_id} (public API). Only a license key
+   * grant that has a key accepts it.
+   *
+   * @example
+   * ```ts
+   * const entitlementGrant =
+   *   await client.entitlements.grants.update(
+   *     'entg_w0ZCJZgNXuNDdMVzvja6p',
+   *     { id: 'ent_jt7jcvI79Xh8eehqgWdcm' },
+   *   );
+   * ```
+   */
+  update(grantID: string, params: GrantUpdateParams, options?: RequestOptions): APIPromise<EntitlementGrant> {
+    const { id, ...body } = params;
+    return this._client.patch(path`/entitlements/${id}/grants/${grantID}`, { body, ...options });
+  }
+
+  /**
    * Revoke a single grant. Idempotent: re-revoking an already-revoked grant returns
    * the grant in its current state.
    *
@@ -56,6 +92,27 @@ export class Grants extends APIResource {
   revoke(grantID: string, params: GrantRevokeParams, options?: RequestOptions): APIPromise<EntitlementGrant> {
     const { id } = params;
     return this._client.delete(path`/entitlements/${id}/grants/${grantID}`, options);
+  }
+
+  /**
+   * GET /entitlements/grants (public API)
+   *
+   * @example
+   * ```ts
+   * // Automatically fetches more pages as needed.
+   * for await (const entitlementGrant of client.entitlements.grants.listAll()) {
+   *   // ...
+   * }
+   * ```
+   */
+  listAll(
+    query: GrantListAllParams | null | undefined = {},
+    options?: RequestOptions,
+  ): PagePromise<EntitlementGrantsDefaultPageNumberPagination, EntitlementGrant> {
+    return this._client.getAPIList('/entitlements/grants', DefaultPageNumberPagination<EntitlementGrant>, {
+      query,
+      ...options,
+    });
   }
 
   /**
@@ -241,6 +298,12 @@ export interface LicenseKeyGrant {
    * When the license key expires, when applicable.
    */
   expires_at?: string | null;
+
+  /**
+   * The ID of the license key on the platform that the business used before Dodo, if
+   * it gave one. The customer portal always sends null.
+   */
+  external_license_id?: string | null;
 }
 
 export interface GrantListParams extends DefaultPageNumberPaginationParams {
@@ -250,9 +313,61 @@ export interface GrantListParams extends DefaultPageNumberPaginationParams {
   customer_id?: string;
 
   /**
+   * Filter by the ID of the license key on the platform that you used before Dodo
+   */
+  external_license_id?: string;
+
+  /**
    * Filter by grant status
    */
   status?: 'Pending' | 'Delivered' | 'Failed' | 'Revoked';
+}
+
+export interface GrantCreateParams {
+  /**
+   * The customer that gets the entitlement.
+   */
+  customer_id: string;
+
+  /**
+   * A subscription of the customer whose current product has the entitlement. The
+   * grant then follows the subscription: Dodo revokes it on hold and restores it on
+   * resume. Omit it for a grant that stays until you revoke it.
+   */
+  subscription_id?: string | null;
+}
+
+export interface GrantUpdateParams {
+  /**
+   * Path param: Entitlement ID
+   */
+  id: string;
+
+  /**
+   * Body param: The fields of the license key of the grant.
+   */
+  license_key?: GrantUpdateParams.LicenseKey | null;
+
+  /**
+   * Body param: Links the grant and its license key to a subscription of the same
+   * customer. The subscription then turns the key off and on, and Dodo makes no
+   * second key for it. You cannot send `null`.
+   */
+  subscription_id?: string | null;
+}
+
+export namespace GrantUpdateParams {
+  /**
+   * The fields of the license key of the grant.
+   */
+  export interface LicenseKey {
+    /**
+     * The ID of the license key on the platform that you used before Dodo. It must be
+     * unique in your business. Use `null` to remove the ID, or omit this field to
+     * leave it unchanged.
+     */
+    external_license_id?: string | null;
+  }
 }
 
 export interface GrantRevokeParams {
@@ -260,6 +375,14 @@ export interface GrantRevokeParams {
    * Entitlement ID
    */
   id: string;
+}
+
+export interface GrantListAllParams extends DefaultPageNumberPaginationParams {
+  /**
+   * Filter by the ID of the license key on the platform that you used before Dodo.
+   * The ID is unique in your business, thus the list has zero or one grant.
+   */
+  external_license_id?: string;
 }
 
 export interface GrantFulfillLicenseKeyParams {
@@ -287,7 +410,10 @@ export declare namespace Grants {
     type LicenseKeyGrant as LicenseKeyGrant,
     type EntitlementGrantsDefaultPageNumberPagination as EntitlementGrantsDefaultPageNumberPagination,
     type GrantListParams as GrantListParams,
+    type GrantCreateParams as GrantCreateParams,
+    type GrantUpdateParams as GrantUpdateParams,
     type GrantRevokeParams as GrantRevokeParams,
+    type GrantListAllParams as GrantListAllParams,
     type GrantFulfillLicenseKeyParams as GrantFulfillLicenseKeyParams,
   };
 }
