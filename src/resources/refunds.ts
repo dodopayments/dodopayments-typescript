@@ -622,7 +622,7 @@ export interface RefundListParams extends DefaultPageNumberPaginationParams {
    * Filter by more than one status. Each refund in the list has one of these
    * statuses. With `status`, each refund must also have that status.
    */
-  statuses?: Array<'succeeded' | 'failed' | 'pending' | 'review'>;
+  statuses?: Array<RefundStatus>;
 
   /**
    * Filter by subscription id

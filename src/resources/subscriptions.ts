@@ -2248,9 +2248,7 @@ export interface SubscriptionListParams extends DefaultPageNumberPaginationParam
    * Filter by more than one status. Each subscription in the list has one of these
    * statuses. With `status`, each subscription must also have that status.
    */
-  statuses?: Array<
-    'pending' | 'active' | 'on_hold' | 'paused' | 'cancelled' | 'failed' | 'expired' | 'past_due'
-  >;
+  statuses?: Array<SubscriptionStatus>;
 }
 
 export interface SubscriptionCreateParams {
