@@ -189,6 +189,7 @@ export {
   Misc,
   type CountryCode,
   type Currency,
+  type FeeAmount,
   type Locale,
   type LocaleInfo,
   type Metadata,

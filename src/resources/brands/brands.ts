@@ -153,6 +153,13 @@ export namespace BrandListResponse {
      */
     can_appeal: boolean;
 
+    /**
+     * True when the reviewer lets the merchant change this on hold or failed domain
+     * and submit it again. The merchant deletes it and adds the changed domain, which
+     * gets a new review.
+     */
+    can_resubmit: boolean;
+
     created_at: string;
 
     /**

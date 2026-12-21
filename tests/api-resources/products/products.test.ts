@@ -84,6 +84,7 @@ describe('resource products', () => {
           },
           currency: 'AED',
           expires_after_days: 0,
+          expires_at_renewal: true,
           low_balance_threshold_percent: 0,
           max_rollover_count: 0,
           overage_behavior: 'forgive_at_reset',
