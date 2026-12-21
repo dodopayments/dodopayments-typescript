@@ -2,6 +2,7 @@
 
 Types:
 
+- <code><a href="./src/resources/checkout-sessions.ts">AppliedDiscount</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutAddon</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutSessionBillingAddress</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutSessionCustomization</a></code>
@@ -10,6 +11,7 @@ Types:
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutSessionResponse</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CheckoutSessionStatus</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">CustomField</a></code>
+- <code><a href="./src/resources/checkout-sessions.ts">DiscountCoverage</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">ProductItemReq</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">SubscriptionData</a></code>
 - <code><a href="./src/resources/checkout-sessions.ts">ThemeConfig</a></code>
@@ -67,6 +69,7 @@ Types:
 - <code><a href="./src/resources/subscriptions.ts">AttachAddon</a></code>
 - <code><a href="./src/resources/subscriptions.ts">CancellationFeedback</a></code>
 - <code><a href="./src/resources/subscriptions.ts">CreditEntitlementCartResponse</a></code>
+- <code><a href="./src/resources/subscriptions.ts">FuturePayment</a></code>
 - <code><a href="./src/resources/subscriptions.ts">MeterCartResponseItem</a></code>
 - <code><a href="./src/resources/subscriptions.ts">MeterCreditEntitlementCartResponse</a></code>
 - <code><a href="./src/resources/subscriptions.ts">OnDemandSubscription</a></code>
@@ -76,6 +79,7 @@ Types:
 - <code><a href="./src/resources/subscriptions.ts">SubscriptionStatus</a></code>
 - <code><a href="./src/resources/subscriptions.ts">TimeInterval</a></code>
 - <code><a href="./src/resources/subscriptions.ts">UpdateSubscriptionPlanReq</a></code>
+- <code><a href="./src/resources/subscriptions.ts">UsageThresholdFailureAction</a></code>
 - <code><a href="./src/resources/subscriptions.ts">SubscriptionCreateResponse</a></code>
 - <code><a href="./src/resources/subscriptions.ts">SubscriptionListResponse</a></code>
 - <code><a href="./src/resources/subscriptions.ts">SubscriptionChangePlanResponse</a></code>
@@ -425,6 +429,7 @@ Types:
 
 - <code><a href="./src/resources/misc.ts">CountryCode</a></code>
 - <code><a href="./src/resources/misc.ts">Currency</a></code>
+- <code><a href="./src/resources/misc.ts">FeeAmount</a></code>
 - <code><a href="./src/resources/misc.ts">Locale</a></code>
 - <code><a href="./src/resources/misc.ts">LocaleInfo</a></code>
 - <code><a href="./src/resources/misc.ts">Metadata</a></code>
@@ -463,6 +468,7 @@ Types:
 - <code><a href="./src/resources/addons/addons.ts">AddonPriceTier</a></code>
 - <code><a href="./src/resources/addons/addons.ts">AddonPricingModel</a></code>
 - <code><a href="./src/resources/addons/addons.ts">AddonResponse</a></code>
+- <code><a href="./src/resources/addons/addons.ts">AddonTrialBilling</a></code>
 - <code><a href="./src/resources/addons/addons.ts">PriceBreakdown</a></code>
 - <code><a href="./src/resources/addons/addons.ts">AddonUpdateImagesResponse</a></code>
 
@@ -521,7 +527,10 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">WebhookRetrieveSecretResponse</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutDetectedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutRecoveredWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionBlockedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAddedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpFailedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpSucceededWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditBalanceLowWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditDeductedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditExpiredWebhookEvent</a></code>
@@ -578,7 +587,10 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutDetectedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutRecoveredWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionBlockedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAddedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpFailedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpSucceededWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditBalanceLowWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditDeductedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditExpiredWebhookEvent</a></code>
@@ -721,6 +733,8 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/credit-entitlements/credit-entitlements.ts">AutoTopUpRequest</a></code>
+- <code><a href="./src/resources/credit-entitlements/credit-entitlements.ts">AutoTopUpResponse</a></code>
 - <code><a href="./src/resources/credit-entitlements/credit-entitlements.ts">CbbOverageBehavior</a></code>
 - <code><a href="./src/resources/credit-entitlements/credit-entitlements.ts">CreditEntitlement</a></code>
 
@@ -818,7 +832,10 @@ Types:
 Methods:
 
 - <code title="get /entitlements/{id}/grants">client.entitlements.grants.<a href="./src/resources/entitlements/grants.ts">list</a>(id, { ...params }) -> EntitlementGrantsDefaultPageNumberPagination</code>
+- <code title="post /entitlements/{id}/grants">client.entitlements.grants.<a href="./src/resources/entitlements/grants.ts">create</a>(id, { ...params }) -> EntitlementGrant</code>
+- <code title="patch /entitlements/{id}/grants/{grant_id}">client.entitlements.grants.<a href="./src/resources/entitlements/grants.ts">update</a>(grantID, { ...params }) -> EntitlementGrant</code>
 - <code title="delete /entitlements/{id}/grants/{grant_id}">client.entitlements.grants.<a href="./src/resources/entitlements/grants.ts">revoke</a>(grantID, { ...params }) -> EntitlementGrant</code>
+- <code title="get /entitlements/grants">client.entitlements.grants.<a href="./src/resources/entitlements/grants.ts">listAll</a>({ ...params }) -> EntitlementGrantsDefaultPageNumberPagination</code>
 - <code title="post /grants/{grant_id}/license-key">client.entitlements.grants.<a href="./src/resources/entitlements/grants.ts">fulfillLicenseKey</a>(grantID, { ...params }) -> EntitlementGrant</code>
 
 # ProductCollections

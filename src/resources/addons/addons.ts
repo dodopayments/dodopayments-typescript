@@ -200,6 +200,11 @@ export interface AddonResponse {
   tax_category: MiscAPI.TaxCategory;
 
   /**
+   * When the addon bills in a trial of its subscription.
+   */
+  trial_billing: AddonTrialBilling;
+
+  /**
    * Updated time
    */
   updated_at: string;
@@ -225,6 +230,12 @@ export interface AddonResponse {
    */
   price_tiers?: Array<AddonPriceTier> | null;
 }
+
+/**
+ * When an add-on bills while its subscription is in a trial. Outside a trial, both
+ * settings bill as a normal add-on.
+ */
+export type AddonTrialBilling = 'at_trial_end' | 'upfront';
 
 /**
  * The tiers that set the price of a Volume or Graduated line, with the quantity
@@ -352,6 +363,13 @@ export interface AddonCreateParams {
    * The pricing model of the addon. The default is `flat`.
    */
   pricing_model?: AddonPricingModel;
+
+  /**
+   * When the addon bills in a trial of its subscription. `at_trial_end` (the
+   * default) bills it with the plan at the trial end. `upfront` charges it at signup
+   * and at each change in the trial, for the time until the trial end.
+   */
+  trial_billing?: AddonTrialBilling;
 }
 
 export interface AddonRetrieveParams {
@@ -424,6 +442,13 @@ export interface AddonUpdateParams {
    * Tax category of the Addon.
    */
   tax_category?: MiscAPI.TaxCategory | null;
+
+  /**
+   * When the addon bills in a trial of its subscription. Omit it to keep the current
+   * value. A change applies to new signups and later changes, not to complete
+   * charges.
+   */
+  trial_billing?: AddonTrialBilling | null;
 }
 
 Addons.Translations = Translations;
@@ -433,6 +458,7 @@ export declare namespace Addons {
     type AddonPriceTier as AddonPriceTier,
     type AddonPricingModel as AddonPricingModel,
     type AddonResponse as AddonResponse,
+    type AddonTrialBilling as AddonTrialBilling,
     type PriceBreakdown as PriceBreakdown,
     type AddonUpdateImagesResponse as AddonUpdateImagesResponse,
     type AddonResponsesDefaultPageNumberPagination as AddonResponsesDefaultPageNumberPagination,

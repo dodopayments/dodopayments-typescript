@@ -352,11 +352,21 @@ export type CancellationFeedback =
  * Response struct representing credit entitlement cart details for a subscription
  */
 export interface CreditEntitlementCartResponse {
+  /**
+   * Auto top-up settings of this credit entitlement on the subscription.
+   */
+  auto_top_up: CreditEntitlementsAPI.AutoTopUpResponse;
+
   credit_entitlement_id: string;
 
   credit_entitlement_name: string;
 
   credits_amount: string;
+
+  /**
+   * Whether the unused credits expire at the next renewal or plan change
+   */
+  expires_at_renewal: boolean;
 
   /**
    * Customer's current overage balance for this entitlement
@@ -391,6 +401,18 @@ export interface CreditEntitlementCartResponse {
    */
   unit: string;
 
+  /**
+   * True after 3 failed auto top-up refills in sequence. A new payment method or a
+   * turn on ends the pause. Only `GET /subscriptions/{subscription_id}` returns it.
+   */
+  auto_top_up_paused?: boolean | null;
+
+  /**
+   * The auto top-up refills of the current billing period that count toward the cap.
+   * Only `GET /subscriptions/{subscription_id}` returns it.
+   */
+  auto_top_up_refills_this_period?: number | null;
+
   expires_after_days?: number | null;
 
   low_balance_threshold_percent?: number | null;
@@ -407,6 +429,34 @@ export interface CreditEntitlementCartResponse {
    * Unit of a duration count (e.g. license-key validity period).
    */
   rollover_timeframe_interval?: TimeInterval | null;
+}
+
+/**
+ * One block of renewals at the same amount. A new block starts each time a code
+ * ends.
+ */
+export interface FuturePayment {
+  /**
+   * The amount of each renewal, including tax, in the response currency. A block
+   * after a code ends is an estimate: that renewal can round the price again, for
+   * example to a charm price.
+   */
+  amount: number;
+
+  /**
+   * The date of the first renewal of the block.
+   */
+  starts_at: string;
+
+  /**
+   * The tax in `amount`. It is an estimate when `amount` is an estimate.
+   */
+  tax: number;
+
+  /**
+   * The number of renewals at this amount. `None` has no end.
+   */
+  cycles?: number | null;
 }
 
 /**
@@ -500,6 +550,17 @@ export interface ScheduledPlanChange {
   effective_at: string;
 
   /**
+   * The number of `payment_frequency_interval` units in one billing period of the
+   * new plan.
+   */
+  payment_frequency_count: number;
+
+  /**
+   * The time unit of one billing period of the new plan.
+   */
+  payment_frequency_interval: TimeInterval;
+
+  /**
    * The product ID the subscription will change to
    */
   product_id: string;
@@ -508,6 +569,21 @@ export interface ScheduledPlanChange {
    * Quantity for the new plan
    */
   quantity: number;
+
+  /**
+   * The recurring amount of the new plan for one billing period, in the lowest
+   * denomination of the subscription `currency`. It includes the quantity, the
+   * addons and the discounts at the time of the schedule. It does not include usage
+   * charges. When `tax_inclusive` is true, this amount includes the tax. Dodo
+   * Payments converts the amount again at the exchange rate on `effective_at`. Thus
+   * the charged amount can be different.
+   */
+  recurring_pre_tax_amount: number;
+
+  /**
+   * True when `recurring_pre_tax_amount` includes the tax.
+   */
+  tax_inclusive: boolean;
 
   /**
    * Description of the product being changed to
@@ -770,6 +846,19 @@ export interface Subscription {
    * trial.
    */
   trial_amount?: number | null;
+
+  /**
+   * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
+   * usage at once. Represented in the lowest denomination of the subscription
+   * currency. `null` when the subscription has no usage threshold.
+   */
+  usage_threshold_amount?: number | null;
+
+  /**
+   * The subscription status after a failed threshold payment. `null` when the
+   * subscription has no usage threshold.
+   */
+  usage_threshold_failure_action?: UsageThresholdFailureAction | null;
 }
 
 /**
@@ -982,6 +1071,12 @@ export namespace UpdateSubscriptionPlanReq {
     }
   }
 }
+
+/**
+ * The subscription status after a failed threshold payment. Both values use the
+ * current retries and dunning.
+ */
+export type UsageThresholdFailureAction = 'hold' | 'continue';
 
 export interface SubscriptionCreateResponse {
   /**
@@ -1263,6 +1358,19 @@ export interface SubscriptionListResponse {
    * trial.
    */
   trial_amount?: number | null;
+
+  /**
+   * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
+   * usage at once. Represented in the lowest denomination of the subscription
+   * currency. `null` when the subscription has no usage threshold.
+   */
+  usage_threshold_amount?: number | null;
+
+  /**
+   * The subscription status after a failed threshold payment. `null` when the
+   * subscription has no usage threshold.
+   */
+  usage_threshold_failure_action?: UsageThresholdFailureAction | null;
 }
 
 export namespace SubscriptionListResponse {
@@ -1334,6 +1442,12 @@ export interface SubscriptionPreviewChangePlanResponse {
    * Response struct representing subscription details
    */
   new_plan: Subscription;
+
+  /**
+   * The renewals of the new plan, one item each time a code ends. Absent when the
+   * add-on discounts are off.
+   */
+  future_payments?: Array<FuturePayment> | null;
 }
 
 export namespace SubscriptionPreviewChangePlanResponse {
@@ -1406,6 +1520,14 @@ export namespace SubscriptionPreviewChangePlanResponse {
       unit_price: number;
 
       description?: string | null;
+
+      /**
+       * The amount of the line in `currency` minor units, before `proration_factor`.
+       * Like `unit_price`, it includes the tax when `tax_inclusive` is true. `tax` holds
+       * the tax of the line. `unit_price` is rounded, so `unit_price` times `quantity`
+       * can differ from this value.
+       */
+      line_total?: number | null;
 
       /**
        * The tiers that set the line price, in the addon currency. Absent for a flat
@@ -1624,6 +1746,262 @@ export interface SubscriptionUpdatePaymentMethodResponse {
 
 export interface SubscriptionListParams extends DefaultPageNumberPaginationParams {
   /**
+   * Filter by the billing country. Each subscription in the list has one of these
+   * countries.
+   */
+  billing_country?: Array<
+    | 'AF'
+    | 'AX'
+    | 'AL'
+    | 'DZ'
+    | 'AS'
+    | 'AD'
+    | 'AO'
+    | 'AI'
+    | 'AQ'
+    | 'AG'
+    | 'AR'
+    | 'AM'
+    | 'AW'
+    | 'AU'
+    | 'AT'
+    | 'AZ'
+    | 'BS'
+    | 'BH'
+    | 'BD'
+    | 'BB'
+    | 'BY'
+    | 'BE'
+    | 'BZ'
+    | 'BJ'
+    | 'BM'
+    | 'BT'
+    | 'BO'
+    | 'BQ'
+    | 'BA'
+    | 'BW'
+    | 'BV'
+    | 'BR'
+    | 'IO'
+    | 'BN'
+    | 'BG'
+    | 'BF'
+    | 'BI'
+    | 'KH'
+    | 'CM'
+    | 'CA'
+    | 'CV'
+    | 'KY'
+    | 'CF'
+    | 'TD'
+    | 'CL'
+    | 'CN'
+    | 'CX'
+    | 'CC'
+    | 'CO'
+    | 'KM'
+    | 'CG'
+    | 'CD'
+    | 'CK'
+    | 'CR'
+    | 'CI'
+    | 'HR'
+    | 'CU'
+    | 'CW'
+    | 'CY'
+    | 'CZ'
+    | 'DK'
+    | 'DJ'
+    | 'DM'
+    | 'DO'
+    | 'EC'
+    | 'EG'
+    | 'SV'
+    | 'GQ'
+    | 'ER'
+    | 'EE'
+    | 'ET'
+    | 'FK'
+    | 'FO'
+    | 'FJ'
+    | 'FI'
+    | 'FR'
+    | 'GF'
+    | 'PF'
+    | 'TF'
+    | 'GA'
+    | 'GM'
+    | 'GE'
+    | 'DE'
+    | 'GH'
+    | 'GI'
+    | 'GR'
+    | 'GL'
+    | 'GD'
+    | 'GP'
+    | 'GU'
+    | 'GT'
+    | 'GG'
+    | 'GN'
+    | 'GW'
+    | 'GY'
+    | 'HT'
+    | 'HM'
+    | 'VA'
+    | 'HN'
+    | 'HK'
+    | 'HU'
+    | 'IS'
+    | 'IN'
+    | 'ID'
+    | 'IR'
+    | 'IQ'
+    | 'IE'
+    | 'IM'
+    | 'IL'
+    | 'IT'
+    | 'JM'
+    | 'JP'
+    | 'JE'
+    | 'JO'
+    | 'KZ'
+    | 'KE'
+    | 'KI'
+    | 'KP'
+    | 'KR'
+    | 'KW'
+    | 'KG'
+    | 'LA'
+    | 'LV'
+    | 'LB'
+    | 'LS'
+    | 'LR'
+    | 'LY'
+    | 'LI'
+    | 'LT'
+    | 'LU'
+    | 'MO'
+    | 'MK'
+    | 'MG'
+    | 'MW'
+    | 'MY'
+    | 'MV'
+    | 'ML'
+    | 'MT'
+    | 'MH'
+    | 'MQ'
+    | 'MR'
+    | 'MU'
+    | 'YT'
+    | 'MX'
+    | 'FM'
+    | 'MD'
+    | 'MC'
+    | 'MN'
+    | 'ME'
+    | 'MS'
+    | 'MA'
+    | 'MZ'
+    | 'MM'
+    | 'NA'
+    | 'NR'
+    | 'NP'
+    | 'NL'
+    | 'NC'
+    | 'NZ'
+    | 'NI'
+    | 'NE'
+    | 'NG'
+    | 'NU'
+    | 'NF'
+    | 'MP'
+    | 'NO'
+    | 'OM'
+    | 'PK'
+    | 'PW'
+    | 'PS'
+    | 'PA'
+    | 'PG'
+    | 'PY'
+    | 'PE'
+    | 'PH'
+    | 'PN'
+    | 'PL'
+    | 'PT'
+    | 'PR'
+    | 'QA'
+    | 'RE'
+    | 'RO'
+    | 'RU'
+    | 'RW'
+    | 'BL'
+    | 'SH'
+    | 'KN'
+    | 'LC'
+    | 'MF'
+    | 'PM'
+    | 'VC'
+    | 'WS'
+    | 'SM'
+    | 'ST'
+    | 'SA'
+    | 'SN'
+    | 'RS'
+    | 'SC'
+    | 'SL'
+    | 'SG'
+    | 'SX'
+    | 'SK'
+    | 'SI'
+    | 'SB'
+    | 'SO'
+    | 'ZA'
+    | 'GS'
+    | 'SS'
+    | 'ES'
+    | 'LK'
+    | 'SD'
+    | 'SR'
+    | 'SJ'
+    | 'SZ'
+    | 'SE'
+    | 'CH'
+    | 'SY'
+    | 'TW'
+    | 'TJ'
+    | 'TZ'
+    | 'TH'
+    | 'TL'
+    | 'TG'
+    | 'TK'
+    | 'TO'
+    | 'TT'
+    | 'TN'
+    | 'TR'
+    | 'TM'
+    | 'TC'
+    | 'TV'
+    | 'UG'
+    | 'UA'
+    | 'AE'
+    | 'GB'
+    | 'UM'
+    | 'US'
+    | 'UY'
+    | 'UZ'
+    | 'VU'
+    | 'VE'
+    | 'VN'
+    | 'VG'
+    | 'VI'
+    | 'WF'
+    | 'EH'
+    | 'YE'
+    | 'ZM'
+    | 'ZW'
+  >;
+
+  /**
    * filter by Brand id
    */
   brand_id?: string;
@@ -1644,6 +2022,156 @@ export interface SubscriptionListParams extends DefaultPageNumberPaginationParam
   created_at_lte?: string;
 
   /**
+   * Filter by currency
+   */
+  currency?:
+    | 'AED'
+    | 'ALL'
+    | 'AMD'
+    | 'ANG'
+    | 'AOA'
+    | 'ARS'
+    | 'AUD'
+    | 'AWG'
+    | 'AZN'
+    | 'BAM'
+    | 'BBD'
+    | 'BDT'
+    | 'BGN'
+    | 'BHD'
+    | 'BIF'
+    | 'BMD'
+    | 'BND'
+    | 'BOB'
+    | 'BRL'
+    | 'BSD'
+    | 'BWP'
+    | 'BYN'
+    | 'BZD'
+    | 'CAD'
+    | 'CHF'
+    | 'CLP'
+    | 'CNY'
+    | 'COP'
+    | 'CRC'
+    | 'CUP'
+    | 'CVE'
+    | 'CZK'
+    | 'DJF'
+    | 'DKK'
+    | 'DOP'
+    | 'DZD'
+    | 'EGP'
+    | 'ETB'
+    | 'EUR'
+    | 'FJD'
+    | 'FKP'
+    | 'GBP'
+    | 'GEL'
+    | 'GHS'
+    | 'GIP'
+    | 'GMD'
+    | 'GNF'
+    | 'GTQ'
+    | 'GYD'
+    | 'HKD'
+    | 'HNL'
+    | 'HRK'
+    | 'HTG'
+    | 'HUF'
+    | 'IDR'
+    | 'ILS'
+    | 'INR'
+    | 'IQD'
+    | 'JMD'
+    | 'JOD'
+    | 'JPY'
+    | 'KES'
+    | 'KGS'
+    | 'KHR'
+    | 'KMF'
+    | 'KRW'
+    | 'KWD'
+    | 'KYD'
+    | 'KZT'
+    | 'LAK'
+    | 'LBP'
+    | 'LKR'
+    | 'LRD'
+    | 'LSL'
+    | 'LYD'
+    | 'MAD'
+    | 'MDL'
+    | 'MGA'
+    | 'MKD'
+    | 'MMK'
+    | 'MNT'
+    | 'MOP'
+    | 'MRU'
+    | 'MUR'
+    | 'MVR'
+    | 'MWK'
+    | 'MXN'
+    | 'MYR'
+    | 'MZN'
+    | 'NAD'
+    | 'NGN'
+    | 'NIO'
+    | 'NOK'
+    | 'NPR'
+    | 'NZD'
+    | 'OMR'
+    | 'PAB'
+    | 'PEN'
+    | 'PGK'
+    | 'PHP'
+    | 'PKR'
+    | 'PLN'
+    | 'PYG'
+    | 'QAR'
+    | 'RON'
+    | 'RSD'
+    | 'RUB'
+    | 'RWF'
+    | 'SAR'
+    | 'SBD'
+    | 'SCR'
+    | 'SEK'
+    | 'SGD'
+    | 'SHP'
+    | 'SLE'
+    | 'SLL'
+    | 'SOS'
+    | 'SRD'
+    | 'SSP'
+    | 'STN'
+    | 'SVC'
+    | 'SZL'
+    | 'THB'
+    | 'TND'
+    | 'TOP'
+    | 'TRY'
+    | 'TTD'
+    | 'TWD'
+    | 'TZS'
+    | 'UAH'
+    | 'UGX'
+    | 'USD'
+    | 'UYU'
+    | 'UZS'
+    | 'VES'
+    | 'VND'
+    | 'VUV'
+    | 'WST'
+    | 'XAF'
+    | 'XCD'
+    | 'XOF'
+    | 'XPF'
+    | 'YER'
+    | 'ZAR'
+    | 'ZMW';
+
+  /**
    * Filter by customer id
    */
   customer_id?: string;
@@ -1659,14 +2187,70 @@ export interface SubscriptionListParams extends DefaultPageNumberPaginationParam
   locale?: string;
 
   /**
+   * Get the subscriptions with a next billing date at or after this time
+   */
+  next_billing_date_gte?: string;
+
+  /**
+   * Get the subscriptions with a next billing date at or before this time
+   */
+  next_billing_date_lte?: string;
+
+  /**
+   * Filter by the payment interval, for example `Month` or `Year`. Each subscription
+   * in the list has one of these intervals.
+   */
+  payment_frequency_interval?: Array<'Day' | 'Week' | 'Month' | 'Year'>;
+
+  /**
    * Filter by product id
    */
   product_id?: string;
 
   /**
+   * Find the subscriptions that contain this text in the subscription id, the
+   * metadata, or the id, name or email of the customer. The text has 3 to 100
+   * characters.
+   */
+  q?: string;
+
+  /**
+   * Get the subscriptions with a `recurring_pre_tax_amount` that is equal to or more
+   * than this value, in the smallest unit of the subscription currency.
+   */
+  recurring_pre_tax_amount_gte?: number;
+
+  /**
+   * Get the subscriptions with a `recurring_pre_tax_amount` that is equal to or less
+   * than this value, in the smallest unit of the subscription currency.
+   */
+  recurring_pre_tax_amount_lte?: number;
+
+  /**
+   * The field that sets the order of the list. The default is `created_at`. `amount`
+   * compares `recurring_pre_tax_amount`, and it needs a `currency` filter.
+   * Subscriptions with the same value are in `created_at` order, then in
+   * `subscription_id` order. These orders also follow `sort_order`.
+   */
+  sort_by?: 'created_at' | 'next_billing_date' | 'amount';
+
+  /**
+   * The direction of the sort. The default is `desc`.
+   */
+  sort_order?: 'asc' | 'desc';
+
+  /**
    * Filter by status
    */
   status?: 'pending' | 'active' | 'on_hold' | 'paused' | 'cancelled' | 'failed' | 'expired' | 'past_due';
+
+  /**
+   * Filter by more than one status. Each subscription in the list has one of these
+   * statuses. With `status`, each subscription must also have that status.
+   */
+  statuses?: Array<
+    'pending' | 'active' | 'on_hold' | 'paused' | 'cancelled' | 'failed' | 'expired' | 'past_due'
+  >;
 }
 
 export interface SubscriptionCreateParams {
@@ -1912,14 +2496,38 @@ export interface SubscriptionUpdateParams {
   subscription_period_interval?: TimeInterval | null;
 
   tax_id?: string | null;
+
+  /**
+   * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
+   * usage at once. Represented in the lowest denomination of the subscription
+   * currency. `null` removes the usage threshold. No field keeps the current value.
+   */
+  usage_threshold_amount?: number | null;
+
+  /**
+   * The subscription status after a failed threshold payment. The subscription must
+   * have a usage threshold. No field keeps the current value.
+   */
+  usage_threshold_failure_action?: UsageThresholdFailureAction | null;
 }
 
 export namespace SubscriptionUpdateParams {
   export interface CreditEntitlementCart {
     credit_entitlement_id: string;
 
+    /**
+     * Auto top-up settings of this credit entitlement on the subscription. The object
+     * replaces all 4 settings.
+     */
+    auto_top_up?: CreditEntitlementsAPI.AutoTopUpRequest | null;
+
     credits_amount?: string | null;
 
+    /**
+     * The number of days until the credits of each new grant expire. On a row with
+     * `expires_at_renewal`, the credits also expire at the next renewal or plan
+     * change. The earlier time applies.
+     */
     expires_after_days?: number | null;
 
     low_balance_threshold_percent?: number | null;
@@ -2510,6 +3118,7 @@ export declare namespace Subscriptions {
     type AttachAddon as AttachAddon,
     type CancellationFeedback as CancellationFeedback,
     type CreditEntitlementCartResponse as CreditEntitlementCartResponse,
+    type FuturePayment as FuturePayment,
     type MeterCartResponseItem as MeterCartResponseItem,
     type MeterCreditEntitlementCartResponse as MeterCreditEntitlementCartResponse,
     type OnDemandSubscription as OnDemandSubscription,
@@ -2519,6 +3128,7 @@ export declare namespace Subscriptions {
     type SubscriptionStatus as SubscriptionStatus,
     type TimeInterval as TimeInterval,
     type UpdateSubscriptionPlanReq as UpdateSubscriptionPlanReq,
+    type UsageThresholdFailureAction as UsageThresholdFailureAction,
     type SubscriptionCreateResponse as SubscriptionCreateResponse,
     type SubscriptionListResponse as SubscriptionListResponse,
     type SubscriptionChangePlanResponse as SubscriptionChangePlanResponse,

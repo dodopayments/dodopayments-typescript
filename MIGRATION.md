@@ -77,6 +77,7 @@ client.parents.children.retrieve('c_456', { parent_id: 'p_123' });
 - `client.entitlements.translations.update()`
 - `client.entitlements.translations.delete()`
 - `client.entitlements.files.delete()`
+- `client.entitlements.grants.update()`
 - `client.entitlements.grants.revoke()`
 - `client.productCollections.translations.update()`
 - `client.productCollections.translations.delete()`
@@ -185,6 +186,7 @@ client.example.list(undefined, { headers: { ... } });
 - `client.entitlements.retrieve()`
 - `client.entitlements.translations.list()`
 - `client.entitlements.grants.list()`
+- `client.entitlements.grants.listAll()`
 - `client.productCollections.list()`
 - `client.productCollections.retrieve()`
 - `client.productCollections.updateImages()`
