@@ -419,6 +419,21 @@ export type Currency =
   | 'ZMW';
 
 /**
+ * A fee that Dodo takes, net of its reversals.
+ */
+export interface FeeAmount {
+  /**
+   * The fee in the smallest unit of `currency`, for example cents for USD.
+   */
+  amount: number;
+
+  /**
+   * The currency of the fee.
+   */
+  currency: Currency;
+}
+
+/**
  * A locale that the checkout and the customer portal can show.
  *
  * The codes are a copy of the checkout locales. `GET /locales` lists them.
@@ -521,6 +536,7 @@ export declare namespace Misc {
   export {
     type CountryCode as CountryCode,
     type Currency as Currency,
+    type FeeAmount as FeeAmount,
     type Locale as Locale,
     type LocaleInfo as LocaleInfo,
     type Metadata as Metadata,

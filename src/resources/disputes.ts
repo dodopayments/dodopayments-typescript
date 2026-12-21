@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../core/resource';
+import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
 import { APIPromise } from '../core/api-promise';
 import {
@@ -77,6 +78,12 @@ export interface Dispute {
    * dispute that has no response by this time is accepted.
    */
   respond_by: string;
+
+  /**
+   * Dodo's fee for this dispute, net of reversals. It changes when the dispute is
+   * resolved through Visa RDR. Null when no fee applies.
+   */
+  fee?: MiscAPI.FeeAmount | null;
 
   /**
    * Whether the dispute was resolved by Rapid Dispute Resolution
@@ -169,6 +176,12 @@ export interface GetDispute {
    * dispute that has no response by this time is accepted.
    */
   respond_by: string;
+
+  /**
+   * Dodo's fee for this dispute, net of reversals. It changes when the dispute is
+   * resolved through Visa RDR. Null when no fee applies.
+   */
+  fee?: MiscAPI.FeeAmount | null;
 
   /**
    * Whether the dispute was resolved by Rapid Dispute Resolution

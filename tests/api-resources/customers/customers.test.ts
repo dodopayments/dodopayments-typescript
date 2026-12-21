@@ -24,12 +24,18 @@ describe('resource customers', () => {
     await expect(
       client.customers.list(
         {
+          billing_country: ['AF'],
           created_at_gte: '2019-12-27T18:11:19.117Z',
           created_at_lte: '2019-12-27T18:11:19.117Z',
           email: 'email',
+          has_active_subscription: true,
+          has_succeeded_payment: true,
           name: 'name',
           page_number: 0,
           page_size: 0,
+          q: 'q',
+          sort_by: 'created_at',
+          sort_order: 'asc',
         },
         { path: '/_stainless_unknown_path' },
       ),

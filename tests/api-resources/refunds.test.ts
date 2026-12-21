@@ -24,12 +24,20 @@ describe('resource refunds', () => {
     await expect(
       client.refunds.list(
         {
+          amount_gte: 0,
+          amount_lte: 0,
+          billing_country: ['AF'],
           created_at_gte: '2019-12-27T18:11:19.117Z',
           created_at_lte: '2019-12-27T18:11:19.117Z',
+          currency: 'AED',
           customer_id: 'customer_id',
           page_number: 0,
           page_size: 0,
+          q: 'q',
+          sort_by: 'created_at',
+          sort_order: 'asc',
           status: 'succeeded',
+          statuses: ['succeeded'],
           subscription_id: 'subscription_id',
         },
         { path: '/_stainless_unknown_path' },
