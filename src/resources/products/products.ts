@@ -238,6 +238,16 @@ export interface AttachCreditEntitlement {
   expires_after_days?: number | null;
 
   /**
+   * When true, the unused subscription credits expire at the next renewal or plan
+   * change, in the same step that grants the new credits. Do not set it with
+   * `expires_after_days`. Only for a subscription product. With `trial_credits`,
+   * `trial_credits_expire_after_trial` must be true. A subscription copies this
+   * value when it starts. When the subscription ends, the unused credits of its last
+   * allocation stay.
+   */
+  expires_at_renewal?: boolean | null;
+
+  /**
    * Balance threshold percentage for low balance notifications (0-100)
    */
   low_balance_threshold_percent?: number | null;
@@ -352,6 +362,12 @@ export interface CreditEntitlementMappingResponse {
    * Number of credits granted
    */
   credits_amount: string;
+
+  /**
+   * Whether the unused subscription credits expire at the next renewal or plan
+   * change
+   */
+  expires_at_renewal: boolean;
 
   /**
    * Controls how overage is handled at billing cycle end.

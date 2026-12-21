@@ -429,6 +429,7 @@ Types:
 
 - <code><a href="./src/resources/misc.ts">CountryCode</a></code>
 - <code><a href="./src/resources/misc.ts">Currency</a></code>
+- <code><a href="./src/resources/misc.ts">FeeAmount</a></code>
 - <code><a href="./src/resources/misc.ts">Locale</a></code>
 - <code><a href="./src/resources/misc.ts">LocaleInfo</a></code>
 - <code><a href="./src/resources/misc.ts">Metadata</a></code>

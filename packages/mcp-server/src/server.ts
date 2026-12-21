@@ -29,7 +29,7 @@ export const newMcpServer = async ({
   new McpServer(
     {
       name: 'dodopayments_api',
-      version: '2.66.0',
+      version: '2.67.0',
     },
     {
       instructions: await getInstructions({ stainlessApiKey, customInstructionsPath }),
