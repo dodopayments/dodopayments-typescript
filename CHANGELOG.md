@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.68.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.67.0...v2.68.0) (2026-12-21)
+
+
+### Features
+
+* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([f4b5114](https://github.com/dodopayments/dodopayments-typescript/commit/f4b51142ef05722d72060673b4abdb5de71ea5cb))
+* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([8c6eff4](https://github.com/dodopayments/dodopayments-typescript/commit/8c6eff4042f35da29cc74aeaf120070fe3879b55))
+
 ## [2.67.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.66.0...v2.67.0) (2026-12-18)
 
 
