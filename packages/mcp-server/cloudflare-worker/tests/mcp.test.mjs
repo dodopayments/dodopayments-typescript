@@ -862,3 +862,58 @@ test('a request without a token and a body that is not JSON gets the parse error
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error.code, -32700);
 });
+
+/** A rate limiting binding that allows `allowed` calls, then refuses. */
+function fakeLimiter(allowed) {
+  const keys = [];
+  return {
+    keys,
+    limit: async ({ key }) => {
+      keys.push(key);
+      return { success: keys.length <= allowed };
+    },
+  };
+}
+
+const clientIp = { 'cf-connecting-ip': '203.0.113.7' };
+const limitedPost = (limiters, headers = clientIp) =>
+  worker.fetch(legacyPost(initialize, headers), { ...dodoEnv, ...limiters }, ctx);
+
+test('a client IP over a limit gets 429 with a JSON-RPC error and Retry-After', async () => {
+  for (const name of ['IP_LIMITER', 'UNSIGNED_LIMITER']) {
+    const limiter = fakeLimiter(1);
+    assert.equal((await limitedPost({ [name]: limiter })).status, 401, name);
+    const refused = await limitedPost({ [name]: limiter });
+    assert.equal(refused.status, 429, name);
+    assert.equal(refused.headers.get('retry-after'), '60');
+    assert.equal(refused.headers.get('access-control-allow-origin'), '*');
+    const body = await refused.json();
+    assert.equal(body.jsonrpc, '2.0');
+    assert.equal(body.id, null);
+    assert.equal(body.error.code, -32000);
+    assert.deepEqual(limiter.keys, ['203.0.113.7', '203.0.113.7']);
+  }
+});
+
+test('the unsigned limit does not count a request with an Authorization header', async () => {
+  globalThis.fetch = async () => Response.json({ active: false });
+  const limiter = fakeLimiter(0);
+  const response = await limitedPost(
+    { UNSIGNED_LIMITER: limiter },
+    { ...clientIp, authorization: 'Bearer rate-limit-test' },
+  );
+  assert.equal(response.status, 401);
+  assert.deepEqual(limiter.keys, []);
+});
+
+test('the IP limits fail open on a limiter error and without a client IP', async () => {
+  const broken = {
+    limit: async () => {
+      throw new Error('limiter down');
+    },
+  };
+  assert.equal((await limitedPost({ IP_LIMITER: broken, UNSIGNED_LIMITER: broken })).status, 401);
+  const refuse = fakeLimiter(0);
+  assert.equal((await limitedPost({ IP_LIMITER: refuse, UNSIGNED_LIMITER: refuse }, {})).status, 401);
+  assert.deepEqual(refuse.keys, []);
+});

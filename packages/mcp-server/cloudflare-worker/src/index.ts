@@ -1,7 +1,7 @@
 import { home } from './app';
 import { sentinelSink } from './feedback';
 import { apiTokenFor, dodoAuthConfig, type DodoAuthConfig } from './dodo-auth';
-import { serveMcp, signInChallenge, transportGate, type McpDeps } from './mcp';
+import { CORS_HEADERS, serveMcp, signInChallenge, transportGate, type McpDeps } from './mcp';
 import { authenticate, discoveryResponse } from './oauth';
 
 const DEFAULT_PROFILE_URL = 'https://app.dodopayments.com/settings?tab=connected-apps';
@@ -37,6 +37,36 @@ function mcpDeps(env: Env, config: DodoAuthConfig): McpDeps {
   };
 }
 
+/**
+ * True when this client IP is over the limit. It fails open: a missing binding, a missing IP or a
+ * limiter error lets the request through.
+ */
+async function overLimit(limiter: RateLimit | undefined, request: Request): Promise<boolean> {
+  const key = request.headers.get('cf-connecting-ip');
+  if (!limiter || !key) return false;
+  try {
+    return !(await limiter.limit({ key })).success;
+  } catch (error) {
+    console.error('rate limiter failed, request allowed', error);
+    return false;
+  }
+}
+
+/** A 429 that MCP clients can parse: a JSON-RPC error without a request id. */
+function tooManyRequests(): Response {
+  return Response.json(
+    {
+      jsonrpc: '2.0',
+      error: { code: -32000, message: 'Too many requests from this IP. Retry in 60 seconds.' },
+      id: null,
+    },
+    {
+      status: 429,
+      headers: { ...CORS_HEADERS, 'retry-after': '60', 'access-control-expose-headers': 'retry-after' },
+    },
+  );
+}
+
 function isRemovedSsePath(pathname: string): boolean {
   return (
     pathname === '/sse' ||
@@ -47,6 +77,7 @@ function isRemovedSsePath(pathname: string): boolean {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    if (await overLimit(env.IP_LIMITER, request)) return tooManyRequests();
     const url = new URL(request.url);
     const { pathname } = url;
     if (isRemovedSsePath(pathname)) {
@@ -66,6 +97,7 @@ export default {
         );
       }
       if (!request.headers.has('authorization')) {
+        if (await overLimit(env.UNSIGNED_LIMITER, request)) return tooManyRequests();
         // Sign-in is required by default: several clients (OpenCode, Cursor) only start OAuth when
         // connecting returns 401, and never after a 401 in the middle of a session.
         // `?auth=optional` opts in to the docs tools without sign-in, for clients that cannot do
