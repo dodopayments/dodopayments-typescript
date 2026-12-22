@@ -23,6 +23,7 @@ Methods:
 - <code title="post /checkouts">client.checkoutSessions.<a href="./src/resources/checkout-sessions.ts">create</a>({ ...params }) -> CheckoutSessionResponse</code>
 - <code title="get /checkouts/{id}">client.checkoutSessions.<a href="./src/resources/checkout-sessions.ts">retrieve</a>(id) -> CheckoutSessionStatus</code>
 - <code title="post /checkouts/preview">client.checkoutSessions.<a href="./src/resources/checkout-sessions.ts">preview</a>({ ...params }) -> CheckoutSessionPreviewResponse</code>
+- <code title="post /checkouts/{id}/expire">client.checkoutSessions.<a href="./src/resources/checkout-sessions.ts">expire</a>(id) -> CheckoutSessionStatus</code>
 
 # Payments
 
@@ -59,6 +60,7 @@ Methods:
 - <code title="get /payments/{payment_id}">client.payments.<a href="./src/resources/payments.ts">retrieve</a>(paymentID) -> Payment</code>
 - <code title="get /payments/{payment_id}/line-items">client.payments.<a href="./src/resources/payments.ts">retrieveLineItems</a>(paymentID, { ...params }) -> PaymentRetrieveLineItemsResponse</code>
 - <code title="post /payments/{payment_id}/retry">client.payments.<a href="./src/resources/payments.ts">retry</a>(paymentID) -> ManualRetry</code>
+- <code title="post /payments/{payment_id}/cancel">client.payments.<a href="./src/resources/payments.ts">cancel</a>(paymentID) -> Payment</code>
 - <code title="get /payments/{payment_id}/retry">client.payments.<a href="./src/resources/payments.ts">retrieveRetryState</a>(paymentID) -> ManualRetryState</code>
 
 # Subscriptions
@@ -451,6 +453,7 @@ Types:
 - <code><a href="./src/resources/discounts.ts">Discount</a></code>
 - <code><a href="./src/resources/discounts.ts">DiscountDetail</a></code>
 - <code><a href="./src/resources/discounts.ts">DiscountType</a></code>
+- <code><a href="./src/resources/discounts.ts">DiscountRetrieveReservationsResponse</a></code>
 
 Methods:
 
@@ -460,6 +463,7 @@ Methods:
 - <code title="delete /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts.ts">delete</a>(discountID) -> void</code>
 - <code title="patch /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts.ts">update</a>(discountID, { ...params }) -> Discount</code>
 - <code title="get /discounts/code/{code}">client.discounts.<a href="./src/resources/discounts.ts">retrieveByCode</a>(code) -> Discount</code>
+- <code title="get /discounts/{discount_id}/reservations">client.discounts.<a href="./src/resources/discounts.ts">retrieveReservations</a>(discountID) -> DiscountRetrieveReservationsResponse</code>
 
 # Addons
 
@@ -528,6 +532,9 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutDetectedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutRecoveredWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionBlockedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionExpiredWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpSucceededWebhookEvent</a></code>
@@ -539,6 +546,11 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditOverageResetWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditRolledOverWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditRolloverForfeitedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CustomerCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CustomerUpdatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">DiscountCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">DiscountDeletedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">DiscountUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">DisputeAcceptedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">DisputeCancelledWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">DisputeChallengedWebhookEvent</a></code>
@@ -570,6 +582,8 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">PayoutInProgressWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">PayoutOnHoldWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">PayoutSuccessWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">ProductCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">ProductUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">RefundFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">RefundSucceededWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionActiveWebhookEvent</a></code>
@@ -581,13 +595,18 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPausedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPaymentMethodInactiveWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPlanChangedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionReactivatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionRenewedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUnpausedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUpcomingResumeWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUpdatePaymentMethodWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutDetectedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">AbandonedCheckoutRecoveredWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionBlockedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionExpiredWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CheckoutSessionUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditAutoTopUpSucceededWebhookEvent</a></code>
@@ -599,6 +618,11 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditOverageResetWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditRolledOverWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">CreditRolloverForfeitedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CustomerCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">CustomerUpdatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">DiscountCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">DiscountDeletedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">DiscountUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">DisputeAcceptedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">DisputeCancelledWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">DisputeChallengedWebhookEvent</a></code>
@@ -630,6 +654,8 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">PayoutInProgressWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">PayoutOnHoldWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">PayoutSuccessWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">ProductCreatedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">ProductUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">RefundFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">RefundSucceededWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionActiveWebhookEvent</a></code>
@@ -641,8 +667,10 @@ Types:
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPausedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPaymentMethodInactiveWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionPlanChangedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionReactivatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionRenewedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUnpausedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUpcomingResumeWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUpdatePaymentMethodWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">SubscriptionUpdatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks/webhooks.ts">UnsafeUnwrapWebhookEvent</a></code>
