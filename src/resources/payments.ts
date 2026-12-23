@@ -85,6 +85,16 @@ export class Payments extends APIResource {
   /**
    * @example
    * ```ts
+   * const payment = await client.payments.cancel('payment_id');
+   * ```
+   */
+  cancel(paymentID: string, options?: RequestOptions): APIPromise<Payment> {
+    return this._client.post(path`/payments/${paymentID}/cancel`, options);
+  }
+
+  /**
+   * @example
+   * ```ts
    * const manualRetryState =
    *   await client.payments.retrieveRetryState('payment_id');
    * ```
@@ -810,7 +820,12 @@ export type PaymentMethodTypes =
   | 'payco'
   | 'satispay'
   | 'splitit'
-  | 'stripe_link';
+  | 'stripe_link'
+  | 'rabbit_line_pay'
+  | 'payu'
+  | 'mybank'
+  | 'skrill'
+  | 'spei';
 
 export type PaymentRefundStatus = 'partial' | 'full';
 
