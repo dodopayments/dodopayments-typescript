@@ -239,6 +239,11 @@ export interface ProductCollectionListResponse {
   id: string;
 
   /**
+   * Brand ID of the collection. For the Primary Brand, this is the business ID.
+   */
+  brand_id: string;
+
+  /**
    * Timestamp when created
    */
   created_at: string;
