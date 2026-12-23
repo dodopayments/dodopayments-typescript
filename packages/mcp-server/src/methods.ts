@@ -29,6 +29,12 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/checkouts/preview',
   },
   {
+    clientCallName: 'client.checkoutSessions.expire',
+    fullyQualifiedName: 'checkoutSessions.expire',
+    httpMethod: 'post',
+    httpPath: '/checkouts/{id}/expire',
+  },
+  {
     clientCallName: 'client.payments.list',
     fullyQualifiedName: 'payments.list',
     httpMethod: 'get',
@@ -57,6 +63,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'payments.retry',
     httpMethod: 'post',
     httpPath: '/payments/{payment_id}/retry',
+  },
+  {
+    clientCallName: 'client.payments.cancel',
+    fullyQualifiedName: 'payments.cancel',
+    httpMethod: 'post',
+    httpPath: '/payments/{payment_id}/cancel',
   },
   {
     clientCallName: 'client.payments.retrieveRetryState',
@@ -663,6 +675,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'discounts.retrieveByCode',
     httpMethod: 'get',
     httpPath: '/discounts/code/{code}',
+  },
+  {
+    clientCallName: 'client.discounts.retrieveReservations',
+    fullyQualifiedName: 'discounts.retrieveReservations',
+    httpMethod: 'get',
+    httpPath: '/discounts/{discount_id}/reservations',
   },
   {
     clientCallName: 'client.addons.list',

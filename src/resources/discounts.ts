@@ -2,6 +2,7 @@
 
 import { APIResource } from '../core/resource';
 import * as MiscAPI from './misc';
+import * as PaymentsAPI from './payments';
 import { APIPromise } from '../core/api-promise';
 import {
   DefaultPageNumberPagination,
@@ -108,6 +109,24 @@ export class Discounts extends APIResource {
   retrieveByCode(code: string, options?: RequestOptions): APIPromise<Discount> {
     return this._client.get(path`/discounts/code/${code}`, options);
   }
+
+  /**
+   * GET /discounts/{discount_id}/reservations
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.discounts.retrieveReservations(
+   *     'dsc_qxxEmg5PuM1uNTE0LgkP9',
+   *   );
+   * ```
+   */
+  retrieveReservations(
+    discountID: string,
+    options?: RequestOptions,
+  ): APIPromise<DiscountRetrieveReservationsResponse> {
+    return this._client.get(path`/discounts/${discountID}/reservations`, options);
+  }
 }
 
 export type DiscountsDefaultPageNumberPagination = DefaultPageNumberPagination<Discount>;
@@ -203,6 +222,13 @@ export interface Discount {
    * related to the subscription.
    */
   subscription_cycles?: number | null;
+
+  /**
+   * The number of uses that unpaid payments and open invoices hold now. A held use
+   * counts against `usage_limit` until its payment closes or the hold expires. The
+   * discount routes fill it.
+   */
+  times_reserved?: number | null;
 
   /**
    * Usage limit for this discount, if any.
@@ -327,6 +353,48 @@ export interface DiscountDetail {
 }
 
 export type DiscountType = 'flat' | 'percentage';
+
+/**
+ * The open holds of a discount code, newest first, a maximum of 100.
+ */
+export interface DiscountRetrieveReservationsResponse {
+  /**
+   * Unpaid payments that hold one use of the code each.
+   */
+  items: Array<DiscountRetrieveReservationsResponse.Item>;
+}
+
+export namespace DiscountRetrieveReservationsResponse {
+  /**
+   * One open reservation and the first subscription of its payment, if any.
+   */
+  export interface Item {
+    created_at: string;
+
+    customer_id: string;
+
+    /**
+     * The hold ends at this time if the payment is still open.
+     */
+    expires_at: string;
+
+    /**
+     * The payment that holds the use. Cancel it to free the use.
+     */
+    payment_id: string;
+
+    /**
+     * The status of the payment. `null` before the provider call.
+     */
+    payment_status?: PaymentsAPI.IntentStatus | null;
+
+    /**
+     * The subscription that has this payment as its first payment. Cancel the
+     * subscription to free the use.
+     */
+    subscription_id?: string | null;
+  }
+}
 
 export interface DiscountListParams extends DefaultPageNumberPaginationParams {
   /**
@@ -594,6 +662,7 @@ export declare namespace Discounts {
     type Discount as Discount,
     type DiscountDetail as DiscountDetail,
     type DiscountType as DiscountType,
+    type DiscountRetrieveReservationsResponse as DiscountRetrieveReservationsResponse,
     type DiscountsDefaultPageNumberPagination as DiscountsDefaultPageNumberPagination,
     type DiscountListParams as DiscountListParams,
     type DiscountCreateParams as DiscountCreateParams,
