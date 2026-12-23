@@ -109,8 +109,10 @@ function getTSDiagnostics(code: string): string[] {
 const fuse = new Fuse(
   [
     'client.checkoutSessions.create',
+    'client.checkoutSessions.expire',
     'client.checkoutSessions.preview',
     'client.checkoutSessions.retrieve',
+    'client.payments.cancel',
     'client.payments.create',
     'client.payments.list',
     'client.payments.retrieve',
@@ -216,6 +218,7 @@ const fuse = new Fuse(
     'client.discounts.list',
     'client.discounts.retrieve',
     'client.discounts.retrieveByCode',
+    'client.discounts.retrieveReservations',
     'client.discounts.update',
     'client.addons.create',
     'client.addons.delete',
