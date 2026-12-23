@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.69.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.68.0...v2.69.0) (2026-12-23)
+
+
+### Features
+
+* **api:** object change webhooks, payment cancel, discount reservations and session expire; sync spec to prod 1.128.19 ([17e64f9](https://github.com/dodopayments/dodopayments-typescript/commit/17e64f9464bae6526c52dc4c9cdc12d8b3bd9084))
+* **api:** object change webhooks, payment cancel, discount reservations and session expire; sync spec to prod 1.128.19 ([2cc462b](https://github.com/dodopayments/dodopayments-typescript/commit/2cc462b4da202264a083fd6c4508f3cfeb0b01e3))
+
+
+### Chores
+
+* **mcp:** rate limit the MCP Worker per client IP ([0530461](https://github.com/dodopayments/dodopayments-typescript/commit/05304618b83f6a03ec099d2722dd561461e699bc))
+* **mcp:** rate limit the MCP Worker per client IP ([227732e](https://github.com/dodopayments/dodopayments-typescript/commit/227732e3bd99bed965757439fb0e8298068dab5f))
+
 ## [2.68.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.67.0...v2.68.0) (2026-12-21)
 
 
