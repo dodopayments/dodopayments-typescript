@@ -697,6 +697,11 @@ export interface Subscription {
   on_demand: boolean;
 
   /**
+   * Indicates if the subscription will pause at the next billing date
+   */
+  pause_at_next_billing_date: boolean;
+
+  /**
    * Number of payment frequency intervals
    */
   payment_frequency_count: number;
@@ -829,6 +834,12 @@ export interface Subscription {
    * Days from the invoice date to the due date. `null` for `normal`.
    */
   payment_terms_days?: number | null;
+
+  /**
+   * The date of the automatic resume of a paused subscription, or of a scheduled
+   * pause. `null` when the subscription has no resume date.
+   */
+  resumes_at?: string | null;
 
   /**
    * Scheduled plan change details, if any
@@ -1229,6 +1240,11 @@ export interface SubscriptionListResponse {
   on_demand: boolean;
 
   /**
+   * Indicates if the subscription will pause at the next billing date
+   */
+  pause_at_next_billing_date: boolean;
+
+  /**
    * Number of payment frequency intervals
    */
   payment_frequency_count: number;
@@ -1341,6 +1357,12 @@ export interface SubscriptionListResponse {
    * Name of the product associated with this subscription
    */
   product_name?: string | null;
+
+  /**
+   * The date of the automatic resume of a paused subscription, or of a scheduled
+   * pause. `null` when the subscription has no resume date.
+   */
+  resumes_at?: string | null;
 
   /**
    * Scheduled plan change details, if any
@@ -2462,6 +2484,23 @@ export interface SubscriptionUpdateParams {
    * of a silent no-op.
    */
   pause?: boolean | null;
+
+  /**
+   * `true` pauses the subscription at `next_billing_date`, the end of the paid
+   * period. `false` removes the scheduled pause and its resume date. Send it alone,
+   * or with `resumes_at`.
+   */
+  pause_at_next_billing_date?: boolean | null;
+
+  /**
+   * The date of the automatic resume. On the resume date, the subscription becomes
+   * `active` again and starts a new period. `null` removes the date. No field keeps
+   * the current value.
+   *
+   * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone
+   * for a subscription that is paused or has a scheduled pause.
+   */
+  resumes_at?: string | null;
 
   /**
    * Set to `cancelled` to cancel the subscription. See `cancel_reason`,
