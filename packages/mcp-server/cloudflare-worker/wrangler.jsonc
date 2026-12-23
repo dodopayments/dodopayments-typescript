@@ -13,9 +13,13 @@
   "services": [{ "binding": "KNOWLEDGE", "service": "dodo-knowledge-mcp" }],
   // The `feedback` tool stores feedback in Sentinel. MCP_FEEDBACK_SECRET is a Worker secret.
   "vars": { "MCP_FEEDBACK_URL": "https://sentinel.dodopayments.com/api/public/mcp-feedback" },
-  // 10 `feedback` calls a minute per business and user.
+  // 10 `feedback` calls a minute per business and user. Per client IP: 300 requests a minute, and 120
+  // POST /mcp without an Authorization header. A namespace_id is account-wide: Workers that use the
+  // same one share counters.
   "ratelimits": [
     { "name": "FEEDBACK_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "IP_LIMITER", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } },
+    { "name": "UNSIGNED_LIMITER", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } },
   ],
   // The stateless Worker has no Durable Object. v2 deletes MyMCP and its session storage.
   "migrations": [
