@@ -105,8 +105,9 @@ export {
   type GetDispute,
   type DisputeListResponse,
   type DisputeListParams,
+  type DisputeChallengeParams,
   type DisputeListResponsesDefaultPageNumberPagination,
-} from './disputes';
+} from './disputes/disputes';
 export {
   Entitlements,
   type Entitlement,

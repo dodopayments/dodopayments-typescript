@@ -59,6 +59,7 @@ client.parents.children.retrieve('c_456', { parent_id: 'p_123' });
 - `client.customers.deletePaymentMethod()`
 - `client.customers.emails.retrieveBody()`
 - `client.blocklist.customers.notes.update()`
+- `client.disputes.evidences.retrieve()`
 - `client.products.translations.update()`
 - `client.products.translations.delete()`
 - `client.products.localizedPrices.retrieve()`
@@ -160,6 +161,7 @@ client.example.list(undefined, { headers: { ... } });
 - `client.blocklist.customers.list()`
 - `client.refunds.list()`
 - `client.disputes.list()`
+- `client.disputes.evidences.list()`
 - `client.payouts.list()`
 - `client.payouts.breakup.details.list()`
 - `client.products.list()`

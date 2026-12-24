@@ -303,16 +303,42 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/disputes.ts">Dispute</a></code>
-- <code><a href="./src/resources/disputes.ts">DisputeStage</a></code>
-- <code><a href="./src/resources/disputes.ts">DisputeStatus</a></code>
-- <code><a href="./src/resources/disputes.ts">GetDispute</a></code>
-- <code><a href="./src/resources/disputes.ts">DisputeListResponse</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">Dispute</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">DisputeStage</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">DisputeStatus</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">GetDispute</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">DisputeListResponse</a></code>
 
 Methods:
 
-- <code title="get /disputes">client.disputes.<a href="./src/resources/disputes.ts">list</a>({ ...params }) -> DisputeListResponsesDefaultPageNumberPagination</code>
-- <code title="get /disputes/{dispute_id}">client.disputes.<a href="./src/resources/disputes.ts">retrieve</a>(disputeID) -> GetDispute</code>
+- <code title="get /disputes">client.disputes.<a href="./src/resources/disputes/disputes.ts">list</a>({ ...params }) -> DisputeListResponsesDefaultPageNumberPagination</code>
+- <code title="get /disputes/{dispute_id}">client.disputes.<a href="./src/resources/disputes/disputes.ts">retrieve</a>(disputeID) -> GetDispute</code>
+- <code title="post /disputes/{dispute_id}/accept">client.disputes.<a href="./src/resources/disputes/disputes.ts">accept</a>(disputeID) -> GetDispute</code>
+- <code title="post /disputes/{dispute_id}/challenge">client.disputes.<a href="./src/resources/disputes/disputes.ts">challenge</a>(disputeID, { ...params }) -> GetDispute</code>
+
+## Evidences
+
+Types:
+
+- <code><a href="./src/resources/disputes/evidences.ts">DisputeEvidence</a></code>
+- <code><a href="./src/resources/disputes/evidences.ts">DisputeEvidenceFile</a></code>
+- <code><a href="./src/resources/disputes/evidences.ts">EvidenceFileInput</a></code>
+- <code><a href="./src/resources/disputes/evidences.ts">EvidenceFileType</a></code>
+
+Methods:
+
+- <code title="get /disputes/{dispute_id}/evidences">client.disputes.evidences.<a href="./src/resources/disputes/evidences.ts">list</a>(disputeID, { ...params }) -> DisputeEvidencesDefaultPageNumberPagination</code>
+- <code title="get /disputes/{dispute_id}/evidences/{evidence_id}">client.disputes.evidences.<a href="./src/resources/disputes/evidences.ts">retrieve</a>(evidenceID, { ...params }) -> DisputeEvidence</code>
+
+## EvidenceFiles
+
+Types:
+
+- <code><a href="./src/resources/disputes/evidence-files.ts">EvidenceFileUpload</a></code>
+
+Methods:
+
+- <code title="post /disputes/{dispute_id}/evidence-files">client.disputes.evidenceFiles.<a href="./src/resources/disputes/evidence-files.ts">create</a>(disputeID) -> EvidenceFileUpload</code>
 
 # Payouts
 

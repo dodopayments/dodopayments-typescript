@@ -491,6 +491,36 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/disputes/{dispute_id}',
   },
   {
+    clientCallName: 'client.disputes.accept',
+    fullyQualifiedName: 'disputes.accept',
+    httpMethod: 'post',
+    httpPath: '/disputes/{dispute_id}/accept',
+  },
+  {
+    clientCallName: 'client.disputes.challenge',
+    fullyQualifiedName: 'disputes.challenge',
+    httpMethod: 'post',
+    httpPath: '/disputes/{dispute_id}/challenge',
+  },
+  {
+    clientCallName: 'client.disputes.evidences.list',
+    fullyQualifiedName: 'disputes.evidences.list',
+    httpMethod: 'get',
+    httpPath: '/disputes/{dispute_id}/evidences',
+  },
+  {
+    clientCallName: 'client.disputes.evidences.retrieve',
+    fullyQualifiedName: 'disputes.evidences.retrieve',
+    httpMethod: 'get',
+    httpPath: '/disputes/{dispute_id}/evidences/{evidence_id}',
+  },
+  {
+    clientCallName: 'client.disputes.evidenceFiles.create',
+    fullyQualifiedName: 'disputes.evidenceFiles.create',
+    httpMethod: 'post',
+    httpPath: '/disputes/{dispute_id}/evidence-files',
+  },
+  {
     clientCallName: 'client.payouts.list',
     fullyQualifiedName: 'payouts.list',
     httpMethod: 'get',
