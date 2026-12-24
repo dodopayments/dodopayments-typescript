@@ -1,7 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../core/resource';
-import * as DisputesAPI from '../disputes';
+import * as DiscountsAPI from '../discounts';
 import * as LicenseKeysAPI from '../license-keys';
 import * as MiscAPI from '../misc';
 import * as PaymentsAPI from '../payments';
@@ -9,8 +9,11 @@ import * as RefundsAPI from '../refunds';
 import * as SubscriptionsAPI from '../subscriptions';
 import * as WebhookEventsAPI from '../webhook-events';
 import * as BalancesAPI from '../credit-entitlements/balances';
+import * as CustomersAPI from '../customers/customers';
+import * as DisputesAPI from '../disputes/disputes';
 import * as GrantsAPI from '../entitlements/grants';
 import * as InvoicesAPI from '../invoices/invoices';
+import * as ProductsAPI from '../products/products';
 import * as HeadersAPI from './headers';
 import { HeaderRetrieveResponse, HeaderUpdateParams, Headers } from './headers';
 import { Webhook } from 'standardwebhooks';
@@ -329,6 +332,336 @@ export namespace CheckoutSessionBlockedWebhookEvent {
   }
 }
 
+export interface CheckoutSessionCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  data: CheckoutSessionCreatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.created';
+}
+
+export namespace CheckoutSessionCreatedWebhookEvent {
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  export interface Data {
+    billing_address: Data.BillingAddress;
+
+    checkout_session_id: string;
+
+    created_at: string;
+
+    discount_codes: Array<string>;
+
+    expires_at: string;
+
+    /**
+     * The source of a checkout session.
+     */
+    origin: 'merchant' | 'recovery' | 'dunning';
+
+    product_cart: Array<Data.ProductCart>;
+
+    session_type: 'one_time' | 'subscription';
+
+    /**
+     * The state of a checkout session for a webhook.
+     */
+    status: 'open' | 'paid' | 'expired';
+
+    updated_at: string;
+
+    billing_currency?: MiscAPI.Currency | null;
+
+    /**
+     * The email that the buyer entered, else the email that the merchant set.
+     */
+    customer_email?: string | null;
+
+    customer_id?: string | null;
+
+    /**
+     * The name that the buyer entered, else the name that the merchant set.
+     */
+    customer_name?: string | null;
+
+    metadata?: unknown;
+
+    /**
+     * The payment that decides the outcome of the session: a succeeded payment, else
+     * the newest attempt.
+     */
+    payment_id?: string | null;
+
+    payment_status?: PaymentsAPI.IntentStatus | null;
+  }
+
+  export namespace Data {
+    export interface BillingAddress {
+      city?: string | null;
+
+      /**
+       * ISO country code alpha2 variant
+       */
+      country?: MiscAPI.CountryCode | null;
+
+      state?: string | null;
+
+      street?: string | null;
+
+      zipcode?: string | null;
+    }
+
+    /**
+     * One product line of a checkout session.
+     */
+    export interface ProductCart {
+      product_id: string;
+
+      quantity: number;
+
+      /**
+       * The amount that the merchant set for a pay-what-you-want product.
+       */
+      amount?: number | null;
+    }
+  }
+}
+
+export interface CheckoutSessionExpiredWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  data: CheckoutSessionExpiredWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.expired';
+}
+
+export namespace CheckoutSessionExpiredWebhookEvent {
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  export interface Data {
+    billing_address: Data.BillingAddress;
+
+    checkout_session_id: string;
+
+    created_at: string;
+
+    discount_codes: Array<string>;
+
+    expires_at: string;
+
+    /**
+     * The source of a checkout session.
+     */
+    origin: 'merchant' | 'recovery' | 'dunning';
+
+    product_cart: Array<Data.ProductCart>;
+
+    session_type: 'one_time' | 'subscription';
+
+    /**
+     * The state of a checkout session for a webhook.
+     */
+    status: 'open' | 'paid' | 'expired';
+
+    updated_at: string;
+
+    billing_currency?: MiscAPI.Currency | null;
+
+    /**
+     * The email that the buyer entered, else the email that the merchant set.
+     */
+    customer_email?: string | null;
+
+    customer_id?: string | null;
+
+    /**
+     * The name that the buyer entered, else the name that the merchant set.
+     */
+    customer_name?: string | null;
+
+    metadata?: unknown;
+
+    /**
+     * The payment that decides the outcome of the session: a succeeded payment, else
+     * the newest attempt.
+     */
+    payment_id?: string | null;
+
+    payment_status?: PaymentsAPI.IntentStatus | null;
+  }
+
+  export namespace Data {
+    export interface BillingAddress {
+      city?: string | null;
+
+      /**
+       * ISO country code alpha2 variant
+       */
+      country?: MiscAPI.CountryCode | null;
+
+      state?: string | null;
+
+      street?: string | null;
+
+      zipcode?: string | null;
+    }
+
+    /**
+     * One product line of a checkout session.
+     */
+    export interface ProductCart {
+      product_id: string;
+
+      quantity: number;
+
+      /**
+       * The amount that the merchant set for a pay-what-you-want product.
+       */
+      amount?: number | null;
+    }
+  }
+}
+
+export interface CheckoutSessionUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  data: CheckoutSessionUpdatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.updated';
+}
+
+export namespace CheckoutSessionUpdatedWebhookEvent {
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  export interface Data {
+    billing_address: Data.BillingAddress;
+
+    checkout_session_id: string;
+
+    created_at: string;
+
+    discount_codes: Array<string>;
+
+    expires_at: string;
+
+    /**
+     * The source of a checkout session.
+     */
+    origin: 'merchant' | 'recovery' | 'dunning';
+
+    product_cart: Array<Data.ProductCart>;
+
+    session_type: 'one_time' | 'subscription';
+
+    /**
+     * The state of a checkout session for a webhook.
+     */
+    status: 'open' | 'paid' | 'expired';
+
+    updated_at: string;
+
+    billing_currency?: MiscAPI.Currency | null;
+
+    /**
+     * The email that the buyer entered, else the email that the merchant set.
+     */
+    customer_email?: string | null;
+
+    customer_id?: string | null;
+
+    /**
+     * The name that the buyer entered, else the name that the merchant set.
+     */
+    customer_name?: string | null;
+
+    metadata?: unknown;
+
+    /**
+     * The payment that decides the outcome of the session: a succeeded payment, else
+     * the newest attempt.
+     */
+    payment_id?: string | null;
+
+    payment_status?: PaymentsAPI.IntentStatus | null;
+  }
+
+  export namespace Data {
+    export interface BillingAddress {
+      city?: string | null;
+
+      /**
+       * ISO country code alpha2 variant
+       */
+      country?: MiscAPI.CountryCode | null;
+
+      state?: string | null;
+
+      street?: string | null;
+
+      zipcode?: string | null;
+    }
+
+    /**
+     * One product line of a checkout session.
+     */
+    export interface ProductCart {
+      product_id: string;
+
+      quantity: number;
+
+      /**
+       * The amount that the merchant set for a pay-what-you-want product.
+       */
+      amount?: number | null;
+    }
+  }
+}
+
 export interface CreditAddedWebhookEvent {
   /**
    * The business identifier
@@ -683,6 +1016,146 @@ export interface CreditRolloverForfeitedWebhookEvent {
    * The event type
    */
   type: 'credit.rollover_forfeited';
+}
+
+export interface CustomerCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  data: CustomersAPI.Customer;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'customer.created';
+}
+
+export interface CustomerUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  data: CustomersAPI.Customer;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'customer.updated';
+}
+
+export interface DiscountCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  data: DiscountCreatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'discount.created';
+}
+
+export namespace DiscountCreatedWebhookEvent {
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  export interface Data extends DiscountsAPI.Discount {
+    /**
+     * The time when the merchant deleted the discount. Null for a live discount.
+     */
+    deleted_at?: string | null;
+  }
+}
+
+export interface DiscountDeletedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  data: DiscountDeletedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'discount.deleted';
+}
+
+export namespace DiscountDeletedWebhookEvent {
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  export interface Data extends DiscountsAPI.Discount {
+    /**
+     * The time when the merchant deleted the discount. Null for a live discount.
+     */
+    deleted_at?: string | null;
+  }
+}
+
+export interface DiscountUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  data: DiscountUpdatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'discount.updated';
+}
+
+export namespace DiscountUpdatedWebhookEvent {
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  export interface Data extends DiscountsAPI.Discount {
+    /**
+     * The time when the merchant deleted the discount. Null for a live discount.
+     */
+    deleted_at?: string | null;
+  }
 }
 
 export interface DisputeAcceptedWebhookEvent {
@@ -1786,6 +2259,74 @@ export namespace PayoutSuccessWebhookEvent {
   }
 }
 
+export interface ProductCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  data: ProductCreatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'product.created';
+}
+
+export namespace ProductCreatedWebhookEvent {
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  export interface Data extends ProductsAPI.Product {
+    /**
+     * `true` when the merchant archived the product.
+     */
+    is_archived: boolean;
+  }
+}
+
+export interface ProductUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  data: ProductUpdatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'product.updated';
+}
+
+export namespace ProductUpdatedWebhookEvent {
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  export interface Data extends ProductsAPI.Product {
+    /**
+     * `true` when the merchant archived the product.
+     */
+    is_archived: boolean;
+  }
+}
+
 export interface RefundFailedWebhookEvent {
   /**
    * The business identifier
@@ -2256,6 +2797,54 @@ export namespace SubscriptionPlanChangedWebhookEvent {
   }
 }
 
+export interface SubscriptionReactivatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  data: SubscriptionReactivatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'subscription.reactivated';
+}
+
+export namespace SubscriptionReactivatedWebhookEvent {
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  export interface Data extends SubscriptionsAPI.Subscription {
+    /**
+     * Time when the grace period ends. The subscription moves to `on_hold` or to
+     * `cancelled` at this time.
+     *
+     * Read in the same query as the rest of the payload, so it always comes from the
+     * row snapshot that produced `status`. It is set whenever the subscription sits in
+     * a window at that moment. A delayed event of another type therefore carries the
+     * deadline too, next to a `past_due` status.
+     */
+    past_due_ends_at?: string | null;
+
+    /**
+     * Identifier of the payment that caused this event. It is set only for
+     * `subscription.renewed`. It is null for all other subscription events.
+     */
+    payment_id?: string | null;
+  }
+}
+
 export interface SubscriptionRenewedWebhookEvent {
   /**
    * The business identifier
@@ -2328,6 +2917,54 @@ export interface SubscriptionUnpausedWebhookEvent {
 }
 
 export namespace SubscriptionUnpausedWebhookEvent {
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  export interface Data extends SubscriptionsAPI.Subscription {
+    /**
+     * Time when the grace period ends. The subscription moves to `on_hold` or to
+     * `cancelled` at this time.
+     *
+     * Read in the same query as the rest of the payload, so it always comes from the
+     * row snapshot that produced `status`. It is set whenever the subscription sits in
+     * a window at that moment. A delayed event of another type therefore carries the
+     * deadline too, next to a `past_due` status.
+     */
+    past_due_ends_at?: string | null;
+
+    /**
+     * Identifier of the payment that caused this event. It is set only for
+     * `subscription.renewed`. It is null for all other subscription events.
+     */
+    payment_id?: string | null;
+  }
+}
+
+export interface SubscriptionUpcomingResumeWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  data: SubscriptionUpcomingResumeWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'subscription.upcoming_resume';
+}
+
+export namespace SubscriptionUpcomingResumeWebhookEvent {
   /**
    * Subscription payload sent on a webhook. It carries every field of
    * `SubscriptionResponse`, plus the grace-period deadline.
@@ -2590,6 +3227,336 @@ export namespace CheckoutSessionBlockedWebhookEvent {
   }
 }
 
+export interface CheckoutSessionCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  data: CheckoutSessionCreatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.created';
+}
+
+export namespace CheckoutSessionCreatedWebhookEvent {
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  export interface Data {
+    billing_address: Data.BillingAddress;
+
+    checkout_session_id: string;
+
+    created_at: string;
+
+    discount_codes: Array<string>;
+
+    expires_at: string;
+
+    /**
+     * The source of a checkout session.
+     */
+    origin: 'merchant' | 'recovery' | 'dunning';
+
+    product_cart: Array<Data.ProductCart>;
+
+    session_type: 'one_time' | 'subscription';
+
+    /**
+     * The state of a checkout session for a webhook.
+     */
+    status: 'open' | 'paid' | 'expired';
+
+    updated_at: string;
+
+    billing_currency?: MiscAPI.Currency | null;
+
+    /**
+     * The email that the buyer entered, else the email that the merchant set.
+     */
+    customer_email?: string | null;
+
+    customer_id?: string | null;
+
+    /**
+     * The name that the buyer entered, else the name that the merchant set.
+     */
+    customer_name?: string | null;
+
+    metadata?: unknown;
+
+    /**
+     * The payment that decides the outcome of the session: a succeeded payment, else
+     * the newest attempt.
+     */
+    payment_id?: string | null;
+
+    payment_status?: PaymentsAPI.IntentStatus | null;
+  }
+
+  export namespace Data {
+    export interface BillingAddress {
+      city?: string | null;
+
+      /**
+       * ISO country code alpha2 variant
+       */
+      country?: MiscAPI.CountryCode | null;
+
+      state?: string | null;
+
+      street?: string | null;
+
+      zipcode?: string | null;
+    }
+
+    /**
+     * One product line of a checkout session.
+     */
+    export interface ProductCart {
+      product_id: string;
+
+      quantity: number;
+
+      /**
+       * The amount that the merchant set for a pay-what-you-want product.
+       */
+      amount?: number | null;
+    }
+  }
+}
+
+export interface CheckoutSessionExpiredWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  data: CheckoutSessionExpiredWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.expired';
+}
+
+export namespace CheckoutSessionExpiredWebhookEvent {
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  export interface Data {
+    billing_address: Data.BillingAddress;
+
+    checkout_session_id: string;
+
+    created_at: string;
+
+    discount_codes: Array<string>;
+
+    expires_at: string;
+
+    /**
+     * The source of a checkout session.
+     */
+    origin: 'merchant' | 'recovery' | 'dunning';
+
+    product_cart: Array<Data.ProductCart>;
+
+    session_type: 'one_time' | 'subscription';
+
+    /**
+     * The state of a checkout session for a webhook.
+     */
+    status: 'open' | 'paid' | 'expired';
+
+    updated_at: string;
+
+    billing_currency?: MiscAPI.Currency | null;
+
+    /**
+     * The email that the buyer entered, else the email that the merchant set.
+     */
+    customer_email?: string | null;
+
+    customer_id?: string | null;
+
+    /**
+     * The name that the buyer entered, else the name that the merchant set.
+     */
+    customer_name?: string | null;
+
+    metadata?: unknown;
+
+    /**
+     * The payment that decides the outcome of the session: a succeeded payment, else
+     * the newest attempt.
+     */
+    payment_id?: string | null;
+
+    payment_status?: PaymentsAPI.IntentStatus | null;
+  }
+
+  export namespace Data {
+    export interface BillingAddress {
+      city?: string | null;
+
+      /**
+       * ISO country code alpha2 variant
+       */
+      country?: MiscAPI.CountryCode | null;
+
+      state?: string | null;
+
+      street?: string | null;
+
+      zipcode?: string | null;
+    }
+
+    /**
+     * One product line of a checkout session.
+     */
+    export interface ProductCart {
+      product_id: string;
+
+      quantity: number;
+
+      /**
+       * The amount that the merchant set for a pay-what-you-want product.
+       */
+      amount?: number | null;
+    }
+  }
+}
+
+export interface CheckoutSessionUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  data: CheckoutSessionUpdatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'checkout_session.updated';
+}
+
+export namespace CheckoutSessionUpdatedWebhookEvent {
+  /**
+   * The webhook payload of a checkout session. It has no phone number and no tax ID.
+   */
+  export interface Data {
+    billing_address: Data.BillingAddress;
+
+    checkout_session_id: string;
+
+    created_at: string;
+
+    discount_codes: Array<string>;
+
+    expires_at: string;
+
+    /**
+     * The source of a checkout session.
+     */
+    origin: 'merchant' | 'recovery' | 'dunning';
+
+    product_cart: Array<Data.ProductCart>;
+
+    session_type: 'one_time' | 'subscription';
+
+    /**
+     * The state of a checkout session for a webhook.
+     */
+    status: 'open' | 'paid' | 'expired';
+
+    updated_at: string;
+
+    billing_currency?: MiscAPI.Currency | null;
+
+    /**
+     * The email that the buyer entered, else the email that the merchant set.
+     */
+    customer_email?: string | null;
+
+    customer_id?: string | null;
+
+    /**
+     * The name that the buyer entered, else the name that the merchant set.
+     */
+    customer_name?: string | null;
+
+    metadata?: unknown;
+
+    /**
+     * The payment that decides the outcome of the session: a succeeded payment, else
+     * the newest attempt.
+     */
+    payment_id?: string | null;
+
+    payment_status?: PaymentsAPI.IntentStatus | null;
+  }
+
+  export namespace Data {
+    export interface BillingAddress {
+      city?: string | null;
+
+      /**
+       * ISO country code alpha2 variant
+       */
+      country?: MiscAPI.CountryCode | null;
+
+      state?: string | null;
+
+      street?: string | null;
+
+      zipcode?: string | null;
+    }
+
+    /**
+     * One product line of a checkout session.
+     */
+    export interface ProductCart {
+      product_id: string;
+
+      quantity: number;
+
+      /**
+       * The amount that the merchant set for a pay-what-you-want product.
+       */
+      amount?: number | null;
+    }
+  }
+}
+
 export interface CreditAddedWebhookEvent {
   /**
    * The business identifier
@@ -2944,6 +3911,146 @@ export interface CreditRolloverForfeitedWebhookEvent {
    * The event type
    */
   type: 'credit.rollover_forfeited';
+}
+
+export interface CustomerCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  data: CustomersAPI.Customer;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'customer.created';
+}
+
+export interface CustomerUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  data: CustomersAPI.Customer;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'customer.updated';
+}
+
+export interface DiscountCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  data: DiscountCreatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'discount.created';
+}
+
+export namespace DiscountCreatedWebhookEvent {
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  export interface Data extends DiscountsAPI.Discount {
+    /**
+     * The time when the merchant deleted the discount. Null for a live discount.
+     */
+    deleted_at?: string | null;
+  }
+}
+
+export interface DiscountDeletedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  data: DiscountDeletedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'discount.deleted';
+}
+
+export namespace DiscountDeletedWebhookEvent {
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  export interface Data extends DiscountsAPI.Discount {
+    /**
+     * The time when the merchant deleted the discount. Null for a live discount.
+     */
+    deleted_at?: string | null;
+  }
+}
+
+export interface DiscountUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  data: DiscountUpdatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'discount.updated';
+}
+
+export namespace DiscountUpdatedWebhookEvent {
+  /**
+   * A discount, with `deleted_at`. A deleted discount still loads.
+   */
+  export interface Data extends DiscountsAPI.Discount {
+    /**
+     * The time when the merchant deleted the discount. Null for a live discount.
+     */
+    deleted_at?: string | null;
+  }
 }
 
 export interface DisputeAcceptedWebhookEvent {
@@ -4047,6 +5154,74 @@ export namespace PayoutSuccessWebhookEvent {
   }
 }
 
+export interface ProductCreatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  data: ProductCreatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'product.created';
+}
+
+export namespace ProductCreatedWebhookEvent {
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  export interface Data extends ProductsAPI.Product {
+    /**
+     * `true` when the merchant archived the product.
+     */
+    is_archived: boolean;
+  }
+}
+
+export interface ProductUpdatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  data: ProductUpdatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'product.updated';
+}
+
+export namespace ProductUpdatedWebhookEvent {
+  /**
+   * A product, with `is_archived`. An archived product still loads.
+   */
+  export interface Data extends ProductsAPI.Product {
+    /**
+     * `true` when the merchant archived the product.
+     */
+    is_archived: boolean;
+  }
+}
+
 export interface RefundFailedWebhookEvent {
   /**
    * The business identifier
@@ -4517,6 +5692,54 @@ export namespace SubscriptionPlanChangedWebhookEvent {
   }
 }
 
+export interface SubscriptionReactivatedWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  data: SubscriptionReactivatedWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'subscription.reactivated';
+}
+
+export namespace SubscriptionReactivatedWebhookEvent {
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  export interface Data extends SubscriptionsAPI.Subscription {
+    /**
+     * Time when the grace period ends. The subscription moves to `on_hold` or to
+     * `cancelled` at this time.
+     *
+     * Read in the same query as the rest of the payload, so it always comes from the
+     * row snapshot that produced `status`. It is set whenever the subscription sits in
+     * a window at that moment. A delayed event of another type therefore carries the
+     * deadline too, next to a `past_due` status.
+     */
+    past_due_ends_at?: string | null;
+
+    /**
+     * Identifier of the payment that caused this event. It is set only for
+     * `subscription.renewed`. It is null for all other subscription events.
+     */
+    payment_id?: string | null;
+  }
+}
+
 export interface SubscriptionRenewedWebhookEvent {
   /**
    * The business identifier
@@ -4589,6 +5812,54 @@ export interface SubscriptionUnpausedWebhookEvent {
 }
 
 export namespace SubscriptionUnpausedWebhookEvent {
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  export interface Data extends SubscriptionsAPI.Subscription {
+    /**
+     * Time when the grace period ends. The subscription moves to `on_hold` or to
+     * `cancelled` at this time.
+     *
+     * Read in the same query as the rest of the payload, so it always comes from the
+     * row snapshot that produced `status`. It is set whenever the subscription sits in
+     * a window at that moment. A delayed event of another type therefore carries the
+     * deadline too, next to a `past_due` status.
+     */
+    past_due_ends_at?: string | null;
+
+    /**
+     * Identifier of the payment that caused this event. It is set only for
+     * `subscription.renewed`. It is null for all other subscription events.
+     */
+    payment_id?: string | null;
+  }
+}
+
+export interface SubscriptionUpcomingResumeWebhookEvent {
+  /**
+   * The business identifier
+   */
+  business_id: string;
+
+  /**
+   * Subscription payload sent on a webhook. It carries every field of
+   * `SubscriptionResponse`, plus the grace-period deadline.
+   */
+  data: SubscriptionUpcomingResumeWebhookEvent.Data;
+
+  /**
+   * The timestamp of when the event occurred
+   */
+  timestamp: string;
+
+  /**
+   * The event type
+   */
+  type: 'subscription.upcoming_resume';
+}
+
+export namespace SubscriptionUpcomingResumeWebhookEvent {
   /**
    * Subscription payload sent on a webhook. It carries every field of
    * `SubscriptionResponse`, plus the grace-period deadline.
@@ -4713,6 +5984,9 @@ export type UnsafeUnwrapWebhookEvent =
   | AbandonedCheckoutDetectedWebhookEvent
   | AbandonedCheckoutRecoveredWebhookEvent
   | CheckoutSessionBlockedWebhookEvent
+  | CheckoutSessionCreatedWebhookEvent
+  | CheckoutSessionExpiredWebhookEvent
+  | CheckoutSessionUpdatedWebhookEvent
   | CreditAddedWebhookEvent
   | CreditAutoTopUpFailedWebhookEvent
   | CreditAutoTopUpSucceededWebhookEvent
@@ -4724,6 +5998,11 @@ export type UnsafeUnwrapWebhookEvent =
   | CreditOverageResetWebhookEvent
   | CreditRolledOverWebhookEvent
   | CreditRolloverForfeitedWebhookEvent
+  | CustomerCreatedWebhookEvent
+  | CustomerUpdatedWebhookEvent
+  | DiscountCreatedWebhookEvent
+  | DiscountDeletedWebhookEvent
+  | DiscountUpdatedWebhookEvent
   | DisputeAcceptedWebhookEvent
   | DisputeCancelledWebhookEvent
   | DisputeChallengedWebhookEvent
@@ -4755,6 +6034,8 @@ export type UnsafeUnwrapWebhookEvent =
   | PayoutInProgressWebhookEvent
   | PayoutOnHoldWebhookEvent
   | PayoutSuccessWebhookEvent
+  | ProductCreatedWebhookEvent
+  | ProductUpdatedWebhookEvent
   | RefundFailedWebhookEvent
   | RefundSucceededWebhookEvent
   | SubscriptionActiveWebhookEvent
@@ -4766,8 +6047,10 @@ export type UnsafeUnwrapWebhookEvent =
   | SubscriptionPausedWebhookEvent
   | SubscriptionPaymentMethodInactiveWebhookEvent
   | SubscriptionPlanChangedWebhookEvent
+  | SubscriptionReactivatedWebhookEvent
   | SubscriptionRenewedWebhookEvent
   | SubscriptionUnpausedWebhookEvent
+  | SubscriptionUpcomingResumeWebhookEvent
   | SubscriptionUpdatePaymentMethodWebhookEvent
   | SubscriptionUpdatedWebhookEvent;
 
@@ -4775,6 +6058,9 @@ export type UnwrapWebhookEvent =
   | AbandonedCheckoutDetectedWebhookEvent
   | AbandonedCheckoutRecoveredWebhookEvent
   | CheckoutSessionBlockedWebhookEvent
+  | CheckoutSessionCreatedWebhookEvent
+  | CheckoutSessionExpiredWebhookEvent
+  | CheckoutSessionUpdatedWebhookEvent
   | CreditAddedWebhookEvent
   | CreditAutoTopUpFailedWebhookEvent
   | CreditAutoTopUpSucceededWebhookEvent
@@ -4786,6 +6072,11 @@ export type UnwrapWebhookEvent =
   | CreditOverageResetWebhookEvent
   | CreditRolledOverWebhookEvent
   | CreditRolloverForfeitedWebhookEvent
+  | CustomerCreatedWebhookEvent
+  | CustomerUpdatedWebhookEvent
+  | DiscountCreatedWebhookEvent
+  | DiscountDeletedWebhookEvent
+  | DiscountUpdatedWebhookEvent
   | DisputeAcceptedWebhookEvent
   | DisputeCancelledWebhookEvent
   | DisputeChallengedWebhookEvent
@@ -4817,6 +6108,8 @@ export type UnwrapWebhookEvent =
   | PayoutInProgressWebhookEvent
   | PayoutOnHoldWebhookEvent
   | PayoutSuccessWebhookEvent
+  | ProductCreatedWebhookEvent
+  | ProductUpdatedWebhookEvent
   | RefundFailedWebhookEvent
   | RefundSucceededWebhookEvent
   | SubscriptionActiveWebhookEvent
@@ -4828,8 +6121,10 @@ export type UnwrapWebhookEvent =
   | SubscriptionPausedWebhookEvent
   | SubscriptionPaymentMethodInactiveWebhookEvent
   | SubscriptionPlanChangedWebhookEvent
+  | SubscriptionReactivatedWebhookEvent
   | SubscriptionRenewedWebhookEvent
   | SubscriptionUnpausedWebhookEvent
+  | SubscriptionUpcomingResumeWebhookEvent
   | SubscriptionUpdatePaymentMethodWebhookEvent
   | SubscriptionUpdatedWebhookEvent;
 
@@ -4918,6 +6213,9 @@ export declare namespace Webhooks {
     type AbandonedCheckoutDetectedWebhookEvent as AbandonedCheckoutDetectedWebhookEvent,
     type AbandonedCheckoutRecoveredWebhookEvent as AbandonedCheckoutRecoveredWebhookEvent,
     type CheckoutSessionBlockedWebhookEvent as CheckoutSessionBlockedWebhookEvent,
+    type CheckoutSessionCreatedWebhookEvent as CheckoutSessionCreatedWebhookEvent,
+    type CheckoutSessionExpiredWebhookEvent as CheckoutSessionExpiredWebhookEvent,
+    type CheckoutSessionUpdatedWebhookEvent as CheckoutSessionUpdatedWebhookEvent,
     type CreditAddedWebhookEvent as CreditAddedWebhookEvent,
     type CreditAutoTopUpFailedWebhookEvent as CreditAutoTopUpFailedWebhookEvent,
     type CreditAutoTopUpSucceededWebhookEvent as CreditAutoTopUpSucceededWebhookEvent,
@@ -4929,6 +6227,11 @@ export declare namespace Webhooks {
     type CreditOverageResetWebhookEvent as CreditOverageResetWebhookEvent,
     type CreditRolledOverWebhookEvent as CreditRolledOverWebhookEvent,
     type CreditRolloverForfeitedWebhookEvent as CreditRolloverForfeitedWebhookEvent,
+    type CustomerCreatedWebhookEvent as CustomerCreatedWebhookEvent,
+    type CustomerUpdatedWebhookEvent as CustomerUpdatedWebhookEvent,
+    type DiscountCreatedWebhookEvent as DiscountCreatedWebhookEvent,
+    type DiscountDeletedWebhookEvent as DiscountDeletedWebhookEvent,
+    type DiscountUpdatedWebhookEvent as DiscountUpdatedWebhookEvent,
     type DisputeAcceptedWebhookEvent as DisputeAcceptedWebhookEvent,
     type DisputeCancelledWebhookEvent as DisputeCancelledWebhookEvent,
     type DisputeChallengedWebhookEvent as DisputeChallengedWebhookEvent,
@@ -4960,6 +6263,8 @@ export declare namespace Webhooks {
     type PayoutInProgressWebhookEvent as PayoutInProgressWebhookEvent,
     type PayoutOnHoldWebhookEvent as PayoutOnHoldWebhookEvent,
     type PayoutSuccessWebhookEvent as PayoutSuccessWebhookEvent,
+    type ProductCreatedWebhookEvent as ProductCreatedWebhookEvent,
+    type ProductUpdatedWebhookEvent as ProductUpdatedWebhookEvent,
     type RefundFailedWebhookEvent as RefundFailedWebhookEvent,
     type RefundSucceededWebhookEvent as RefundSucceededWebhookEvent,
     type SubscriptionActiveWebhookEvent as SubscriptionActiveWebhookEvent,
@@ -4971,8 +6276,10 @@ export declare namespace Webhooks {
     type SubscriptionPausedWebhookEvent as SubscriptionPausedWebhookEvent,
     type SubscriptionPaymentMethodInactiveWebhookEvent as SubscriptionPaymentMethodInactiveWebhookEvent,
     type SubscriptionPlanChangedWebhookEvent as SubscriptionPlanChangedWebhookEvent,
+    type SubscriptionReactivatedWebhookEvent as SubscriptionReactivatedWebhookEvent,
     type SubscriptionRenewedWebhookEvent as SubscriptionRenewedWebhookEvent,
     type SubscriptionUnpausedWebhookEvent as SubscriptionUnpausedWebhookEvent,
+    type SubscriptionUpcomingResumeWebhookEvent as SubscriptionUpcomingResumeWebhookEvent,
     type SubscriptionUpdatePaymentMethodWebhookEvent as SubscriptionUpdatePaymentMethodWebhookEvent,
     type SubscriptionUpdatedWebhookEvent as SubscriptionUpdatedWebhookEvent,
     type UnsafeUnwrapWebhookEvent as UnsafeUnwrapWebhookEvent,

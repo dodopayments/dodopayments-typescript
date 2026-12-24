@@ -1,15 +1,18 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../core/resource';
-import * as DisputesAPI from './disputes';
+import * as DiscountsAPI from './discounts';
 import * as LicenseKeysAPI from './license-keys';
 import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
 import * as RefundsAPI from './refunds';
 import * as SubscriptionsAPI from './subscriptions';
 import * as BalancesAPI from './credit-entitlements/balances';
+import * as CustomersAPI from './customers/customers';
+import * as DisputesAPI from './disputes/disputes';
 import * as GrantsAPI from './entitlements/grants';
 import * as InvoicesAPI from './invoices/invoices';
+import * as ProductsAPI from './products/products';
 
 export class WebhookEvents extends APIResource {}
 
@@ -43,6 +46,7 @@ export type WebhookEventType =
   | 'subscription.updated'
   | 'subscription.update_payment_method'
   | 'subscription.payment_method_inactive'
+  | 'subscription.upcoming_resume'
   | 'invoice.finalized'
   | 'invoice.sent'
   | 'invoice.paid'
@@ -71,6 +75,17 @@ export type WebhookEventType =
   | 'abandoned_checkout.detected'
   | 'abandoned_checkout.recovered'
   | 'checkout_session.blocked'
+  | 'checkout_session.created'
+  | 'checkout_session.updated'
+  | 'checkout_session.expired'
+  | 'customer.created'
+  | 'customer.updated'
+  | 'product.created'
+  | 'product.updated'
+  | 'discount.created'
+  | 'discount.updated'
+  | 'discount.deleted'
+  | 'subscription.reactivated'
   | 'dunning.started'
   | 'dunning.recovered'
   | 'entitlement_grant.created'
@@ -98,7 +113,11 @@ export interface WebhookPayload {
     | WebhookPayload.DunningAttempt
     | WebhookPayload.EntitlementGrant
     | WebhookPayload.Invoice
-    | WebhookPayload.CheckoutSessionBlocked;
+    | WebhookPayload.CheckoutSessionBlocked
+    | WebhookPayload.CheckoutSession
+    | WebhookPayload.Customer
+    | WebhookPayload.Product
+    | WebhookPayload.Discount;
 
   /**
    * The timestamp of when the event occurred (not necessarily the same of when it
@@ -382,6 +401,113 @@ export namespace WebhookPayload {
      * had no host or a host of Dodo Payments.
      */
     domain?: string | null;
+  }
+
+  export interface CheckoutSession {
+    billing_address: CheckoutSession.BillingAddress;
+
+    checkout_session_id: string;
+
+    created_at: string;
+
+    discount_codes: Array<string>;
+
+    expires_at: string;
+
+    /**
+     * The source of a checkout session.
+     */
+    origin: 'merchant' | 'recovery' | 'dunning';
+
+    payload_type: 'CheckoutSession';
+
+    product_cart: Array<CheckoutSession.ProductCart>;
+
+    session_type: 'one_time' | 'subscription';
+
+    /**
+     * The state of a checkout session for a webhook.
+     */
+    status: 'open' | 'paid' | 'expired';
+
+    updated_at: string;
+
+    billing_currency?: MiscAPI.Currency | null;
+
+    /**
+     * The email that the buyer entered, else the email that the merchant set.
+     */
+    customer_email?: string | null;
+
+    customer_id?: string | null;
+
+    /**
+     * The name that the buyer entered, else the name that the merchant set.
+     */
+    customer_name?: string | null;
+
+    metadata?: unknown;
+
+    /**
+     * The payment that decides the outcome of the session: a succeeded payment, else
+     * the newest attempt.
+     */
+    payment_id?: string | null;
+
+    payment_status?: PaymentsAPI.IntentStatus | null;
+  }
+
+  export namespace CheckoutSession {
+    export interface BillingAddress {
+      city?: string | null;
+
+      /**
+       * ISO country code alpha2 variant
+       */
+      country?: MiscAPI.CountryCode | null;
+
+      state?: string | null;
+
+      street?: string | null;
+
+      zipcode?: string | null;
+    }
+
+    /**
+     * One product line of a checkout session.
+     */
+    export interface ProductCart {
+      product_id: string;
+
+      quantity: number;
+
+      /**
+       * The amount that the merchant set for a pay-what-you-want product.
+       */
+      amount?: number | null;
+    }
+  }
+
+  export interface Customer extends CustomersAPI.Customer {
+    payload_type: 'Customer';
+  }
+
+  export interface Product extends ProductsAPI.Product {
+    /**
+     * `true` when the merchant archived the product.
+     */
+    is_archived: boolean;
+
+    payload_type: 'Product';
+  }
+
+  export interface Discount extends DiscountsAPI.Discount {
+    payload_type: 'Discount';
+
+    /**
+     * The time when the merchant deleted the discount. Null for a live discount.
+     */
+    deleted_at?: string | null;
   }
 }
 

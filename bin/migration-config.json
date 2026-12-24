@@ -107,6 +107,39 @@
       ]
     },
     {
+      "base": "disputes.evidences",
+      "name": "retrieve",
+      "params": [
+        {
+          "type": "param",
+          "key": "evidence_id",
+          "location": "path"
+        },
+        {
+          "type": "params",
+          "maybeOverload": false
+        },
+        {
+          "type": "options"
+        }
+      ],
+      "oldParams": [
+        {
+          "type": "param",
+          "key": "dispute_id",
+          "location": "path"
+        },
+        {
+          "type": "param",
+          "key": "evidence_id",
+          "location": "path"
+        },
+        {
+          "type": "options"
+        }
+      ]
+    },
+    {
       "base": "products.translations",
       "name": "update",
       "params": [

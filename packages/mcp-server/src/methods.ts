@@ -29,6 +29,12 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/checkouts/preview',
   },
   {
+    clientCallName: 'client.checkoutSessions.expire',
+    fullyQualifiedName: 'checkoutSessions.expire',
+    httpMethod: 'post',
+    httpPath: '/checkouts/{id}/expire',
+  },
+  {
     clientCallName: 'client.payments.list',
     fullyQualifiedName: 'payments.list',
     httpMethod: 'get',
@@ -57,6 +63,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'payments.retry',
     httpMethod: 'post',
     httpPath: '/payments/{payment_id}/retry',
+  },
+  {
+    clientCallName: 'client.payments.cancel',
+    fullyQualifiedName: 'payments.cancel',
+    httpMethod: 'post',
+    httpPath: '/payments/{payment_id}/cancel',
   },
   {
     clientCallName: 'client.payments.retrieveRetryState',
@@ -479,6 +491,36 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/disputes/{dispute_id}',
   },
   {
+    clientCallName: 'client.disputes.accept',
+    fullyQualifiedName: 'disputes.accept',
+    httpMethod: 'post',
+    httpPath: '/disputes/{dispute_id}/accept',
+  },
+  {
+    clientCallName: 'client.disputes.challenge',
+    fullyQualifiedName: 'disputes.challenge',
+    httpMethod: 'post',
+    httpPath: '/disputes/{dispute_id}/challenge',
+  },
+  {
+    clientCallName: 'client.disputes.evidences.list',
+    fullyQualifiedName: 'disputes.evidences.list',
+    httpMethod: 'get',
+    httpPath: '/disputes/{dispute_id}/evidences',
+  },
+  {
+    clientCallName: 'client.disputes.evidences.retrieve',
+    fullyQualifiedName: 'disputes.evidences.retrieve',
+    httpMethod: 'get',
+    httpPath: '/disputes/{dispute_id}/evidences/{evidence_id}',
+  },
+  {
+    clientCallName: 'client.disputes.evidenceFiles.create',
+    fullyQualifiedName: 'disputes.evidenceFiles.create',
+    httpMethod: 'post',
+    httpPath: '/disputes/{dispute_id}/evidence-files',
+  },
+  {
     clientCallName: 'client.payouts.list',
     fullyQualifiedName: 'payouts.list',
     httpMethod: 'get',
@@ -663,6 +705,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'discounts.retrieveByCode',
     httpMethod: 'get',
     httpPath: '/discounts/code/{code}',
+  },
+  {
+    clientCallName: 'client.discounts.retrieveReservations',
+    fullyQualifiedName: 'discounts.retrieveReservations',
+    httpMethod: 'get',
+    httpPath: '/discounts/{discount_id}/reservations',
   },
   {
     clientCallName: 'client.addons.list',

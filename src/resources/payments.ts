@@ -2,10 +2,10 @@
 
 import { APIResource } from '../core/resource';
 import * as DiscountsAPI from './discounts';
-import * as DisputesAPI from './disputes';
 import * as MiscAPI from './misc';
 import * as RefundsAPI from './refunds';
 import * as SubscriptionsAPI from './subscriptions';
+import * as DisputesAPI from './disputes/disputes';
 import { APIPromise } from '../core/api-promise';
 import {
   DefaultPageNumberPagination,
@@ -80,6 +80,16 @@ export class Payments extends APIResource {
    */
   retry(paymentID: string, options?: RequestOptions): APIPromise<ManualRetry> {
     return this._client.post(path`/payments/${paymentID}/retry`, options);
+  }
+
+  /**
+   * @example
+   * ```ts
+   * const payment = await client.payments.cancel('payment_id');
+   * ```
+   */
+  cancel(paymentID: string, options?: RequestOptions): APIPromise<Payment> {
+    return this._client.post(path`/payments/${paymentID}/cancel`, options);
   }
 
   /**
@@ -810,7 +820,12 @@ export type PaymentMethodTypes =
   | 'payco'
   | 'satispay'
   | 'splitit'
-  | 'stripe_link';
+  | 'stripe_link'
+  | 'rabbit_line_pay'
+  | 'payu'
+  | 'mybank'
+  | 'skrill'
+  | 'spei';
 
 export type PaymentRefundStatus = 'partial' | 'full';
 
