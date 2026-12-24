@@ -5240,6 +5240,314 @@ const EMBEDDED_METHODS: MethodEntry[] = [
     },
   },
   {
+    name: 'accept',
+    endpoint: '/disputes/{dispute_id}/accept',
+    httpMethod: 'post',
+    summary: 'Accept an open dispute.',
+    description: 'Accept an open dispute.',
+    stainlessPath: '(resource) disputes > (method) accept',
+    qualified: 'client.disputes.accept',
+    params: ['dispute_id: string;'],
+    response:
+      "{ accepted_policies: { brand_id: string; terms_of_service: string; privacy_policy?: string; refund_policy?: string; }[]; amount: string; brand_id: string; business_id: string; created_at: string; currency: string; customer: { customer_id: string; email: string; name: string; metadata?: metadata; phone_number?: string; }; dispute_id: string; dispute_stage: 'pre_dispute' | 'dispute' | 'pre_arbitration'; dispute_status: string; payment_id: string; payment_provider: 'stripe' | 'adyen' | 'dodo'; respond_by: string; fee?: { amount: number; currency: currency; }; is_resolved_by_rdr?: boolean; reason?: string; remarks?: string; terms_accepted_at?: string; }",
+    markdown:
+      "## accept\n\n`client.disputes.accept(dispute_id: string): { accepted_policies: accepted_policy[]; amount: string; brand_id: string; business_id: string; created_at: string; currency: string; customer: customer_limited_details; dispute_id: string; dispute_stage: dispute_stage; dispute_status: dispute_status; payment_id: string; payment_provider: 'stripe' | 'adyen' | 'dodo'; respond_by: string; fee?: fee_amount; is_resolved_by_rdr?: boolean; reason?: string; remarks?: string; terms_accepted_at?: string; }`\n\n**post** `/disputes/{dispute_id}/accept`\n\nAccept an open dispute.\n\n### Parameters\n\n- `dispute_id: string`\n\n### Returns\n\n- `{ accepted_policies: { brand_id: string; terms_of_service: string; privacy_policy?: string; refund_policy?: string; }[]; amount: string; brand_id: string; business_id: string; created_at: string; currency: string; customer: { customer_id: string; email: string; name: string; metadata?: metadata; phone_number?: string; }; dispute_id: string; dispute_stage: 'pre_dispute' | 'dispute' | 'pre_arbitration'; dispute_status: string; payment_id: string; payment_provider: 'stripe' | 'adyen' | 'dodo'; respond_by: string; fee?: { amount: number; currency: currency; }; is_resolved_by_rdr?: boolean; reason?: string; remarks?: string; terms_accepted_at?: string; }`\n\n  - `accepted_policies: { brand_id: string; terms_of_service: string; privacy_policy?: string; refund_policy?: string; }[]`\n  - `amount: string`\n  - `brand_id: string`\n  - `business_id: string`\n  - `created_at: string`\n  - `currency: string`\n  - `customer: { customer_id: string; email: string; name: string; metadata?: object; phone_number?: string; }`\n  - `dispute_id: string`\n  - `dispute_stage: 'pre_dispute' | 'dispute' | 'pre_arbitration'`\n  - `dispute_status: string`\n  - `payment_id: string`\n  - `payment_provider: 'stripe' | 'adyen' | 'dodo'`\n  - `respond_by: string`\n  - `fee?: { amount: number; currency: string; }`\n  - `is_resolved_by_rdr?: boolean`\n  - `reason?: string`\n  - `remarks?: string`\n  - `terms_accepted_at?: string`\n\n### Example\n\n```typescript\nimport DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments();\n\nconst getDispute = await client.disputes.accept('dispute_id');\n\nconsole.log(getDispute);\n```",
+    perLanguage: {
+      typescript: {
+        method: 'client.disputes.accept',
+        example:
+          "import DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments({\n  bearerToken: process.env['DODO_PAYMENTS_API_KEY'], // This is the default and can be omitted\n});\n\nconst getDispute = await client.disputes.accept('dispute_id');\n\nconsole.log(getDispute.brand_id);",
+      },
+      http: {
+        example:
+          'curl https://live.dodopayments.com/disputes/$DISPUTE_ID/accept \\\n    -X POST \\\n    -H "Authorization: Bearer $DODO_PAYMENTS_API_KEY"',
+      },
+      python: {
+        method: 'disputes.accept',
+        example:
+          'import os\nfrom dodopayments import DodoPayments\n\nclient = DodoPayments(\n    bearer_token=os.environ.get("DODO_PAYMENTS_API_KEY"),  # This is the default and can be omitted\n)\nget_dispute = client.disputes.accept(\n    "dispute_id",\n)\nprint(get_dispute.brand_id)',
+      },
+      java: {
+        method: 'disputes().accept',
+        example:
+          'package com.dodopayments.api.example;\n\nimport com.dodopayments.api.client.DodoPaymentsClient;\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient;\nimport com.dodopayments.api.models.disputes.DisputeAcceptParams;\nimport com.dodopayments.api.models.disputes.GetDispute;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        DodoPaymentsClient client = DodoPaymentsOkHttpClient.fromEnv();\n\n        GetDispute getDispute = client.disputes().accept("dispute_id");\n    }\n}',
+      },
+      kotlin: {
+        method: 'disputes().accept',
+        example:
+          'package com.dodopayments.api.example\n\nimport com.dodopayments.api.client.DodoPaymentsClient\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient\nimport com.dodopayments.api.models.disputes.DisputeAcceptParams\nimport com.dodopayments.api.models.disputes.GetDispute\n\nfun main() {\n    val client: DodoPaymentsClient = DodoPaymentsOkHttpClient.fromEnv()\n\n    val getDispute: GetDispute = client.disputes().accept("dispute_id")\n}',
+      },
+      go: {
+        method: 'client.Disputes.Accept',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/dodopayments/dodopayments-go"\n\t"github.com/dodopayments/dodopayments-go/option"\n)\n\nfunc main() {\n\tclient := dodopayments.NewClient(\n\t\toption.WithBearerToken("My Bearer Token"),\n\t)\n\tgetDispute, err := client.Disputes.Accept(context.TODO(), "dispute_id")\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", getDispute.BrandID)\n}\n',
+      },
+      ruby: {
+        method: 'disputes.accept',
+        example:
+          'require "dodopayments"\n\ndodo_payments = Dodopayments::Client.new(\n  bearer_token: "My Bearer Token",\n  environment: "test_mode" # defaults to "live_mode"\n)\n\nget_dispute = dodo_payments.disputes.accept("dispute_id")\n\nputs(get_dispute)',
+      },
+      php: {
+        method: 'disputes->accept',
+        example:
+          "<?php\n\nrequire_once dirname(__DIR__) . '/vendor/autoload.php';\n\n$client = new Client(bearerToken: 'My Bearer Token', environment: 'test_mode');\n\n$getDispute = $client->disputes->accept('dispute_id');\n\nvar_dump($getDispute);",
+      },
+      csharp: {
+        method: 'Disputes.Accept',
+        example:
+          'DisputeAcceptParams parameters = new() { DisputeID = "dispute_id" };\n\nvar getDispute = await client.Disputes.Accept(parameters);\n\nConsole.WriteLine(getDispute);',
+      },
+    },
+  },
+  {
+    name: 'challenge',
+    endpoint: '/disputes/{dispute_id}/challenge',
+    httpMethod: 'post',
+    summary: 'Challenge an open dispute with evidence.',
+    description:
+      'If the dispute has a draft evidence from the dashboard, the draft becomes the evidence. Each\nfield that you send replaces the draft value. Each field that you do not send keeps the draft\nvalue. A `files` list replaces the draft files.',
+    stainlessPath: '(resource) disputes > (method) challenge',
+    qualified: 'client.disputes.challenge',
+    params: [
+      'dispute_id: string;',
+      'files?: { file_id: string; file_name: string; evidence_type?: string; }[];',
+      'product_service_details?: string;',
+      'product_type?: string;',
+      'reason_to_win?: string;',
+      'remarks?: string;',
+    ],
+    response:
+      "{ accepted_policies: { brand_id: string; terms_of_service: string; privacy_policy?: string; refund_policy?: string; }[]; amount: string; brand_id: string; business_id: string; created_at: string; currency: string; customer: { customer_id: string; email: string; name: string; metadata?: metadata; phone_number?: string; }; dispute_id: string; dispute_stage: 'pre_dispute' | 'dispute' | 'pre_arbitration'; dispute_status: string; payment_id: string; payment_provider: 'stripe' | 'adyen' | 'dodo'; respond_by: string; fee?: { amount: number; currency: currency; }; is_resolved_by_rdr?: boolean; reason?: string; remarks?: string; terms_accepted_at?: string; }",
+    markdown:
+      "## challenge\n\n`client.disputes.challenge(dispute_id: string, files?: { file_id: string; file_name: string; evidence_type?: evidence_file_type; }[], product_service_details?: string, product_type?: string, reason_to_win?: string, remarks?: string): { accepted_policies: accepted_policy[]; amount: string; brand_id: string; business_id: string; created_at: string; currency: string; customer: customer_limited_details; dispute_id: string; dispute_stage: dispute_stage; dispute_status: dispute_status; payment_id: string; payment_provider: 'stripe' | 'adyen' | 'dodo'; respond_by: string; fee?: fee_amount; is_resolved_by_rdr?: boolean; reason?: string; remarks?: string; terms_accepted_at?: string; }`\n\n**post** `/disputes/{dispute_id}/challenge`\n\nIf the dispute has a draft evidence from the dashboard, the draft becomes the evidence. Each\nfield that you send replaces the draft value. Each field that you do not send keeps the draft\nvalue. A `files` list replaces the draft files.\n\n### Parameters\n\n- `dispute_id: string`\n\n- `files?: { file_id: string; file_name: string; evidence_type?: string; }[]`\n  The files of the evidence, a maximum of 10. Each file must be a PDF, JPG, PNG or ZIP file\nof 5 MB or less. Get each `file_id` from `POST /disputes/{dispute_id}/evidence-files`.\n\n- `product_service_details?: string`\n  Details about the product or the service.\n\n- `product_type?: string`\n  The type of the product or of the service.\n\n- `reason_to_win?: string`\n  The reason that the merchant gives to win the dispute.\n\n- `remarks?: string`\n  Remarks about the evidence.\n\n### Returns\n\n- `{ accepted_policies: { brand_id: string; terms_of_service: string; privacy_policy?: string; refund_policy?: string; }[]; amount: string; brand_id: string; business_id: string; created_at: string; currency: string; customer: { customer_id: string; email: string; name: string; metadata?: metadata; phone_number?: string; }; dispute_id: string; dispute_stage: 'pre_dispute' | 'dispute' | 'pre_arbitration'; dispute_status: string; payment_id: string; payment_provider: 'stripe' | 'adyen' | 'dodo'; respond_by: string; fee?: { amount: number; currency: currency; }; is_resolved_by_rdr?: boolean; reason?: string; remarks?: string; terms_accepted_at?: string; }`\n\n  - `accepted_policies: { brand_id: string; terms_of_service: string; privacy_policy?: string; refund_policy?: string; }[]`\n  - `amount: string`\n  - `brand_id: string`\n  - `business_id: string`\n  - `created_at: string`\n  - `currency: string`\n  - `customer: { customer_id: string; email: string; name: string; metadata?: object; phone_number?: string; }`\n  - `dispute_id: string`\n  - `dispute_stage: 'pre_dispute' | 'dispute' | 'pre_arbitration'`\n  - `dispute_status: string`\n  - `payment_id: string`\n  - `payment_provider: 'stripe' | 'adyen' | 'dodo'`\n  - `respond_by: string`\n  - `fee?: { amount: number; currency: string; }`\n  - `is_resolved_by_rdr?: boolean`\n  - `reason?: string`\n  - `remarks?: string`\n  - `terms_accepted_at?: string`\n\n### Example\n\n```typescript\nimport DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments();\n\nconst getDispute = await client.disputes.challenge('dispute_id');\n\nconsole.log(getDispute);\n```",
+    perLanguage: {
+      typescript: {
+        method: 'client.disputes.challenge',
+        example:
+          "import DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments({\n  bearerToken: process.env['DODO_PAYMENTS_API_KEY'], // This is the default and can be omitted\n});\n\nconst getDispute = await client.disputes.challenge('dispute_id');\n\nconsole.log(getDispute.brand_id);",
+      },
+      http: {
+        example:
+          "curl https://live.dodopayments.com/disputes/$DISPUTE_ID/challenge \\\n    -H 'Content-Type: application/json' \\\n    -H \"Authorization: Bearer $DODO_PAYMENTS_API_KEY\" \\\n    -d '{}'",
+      },
+      python: {
+        method: 'disputes.challenge',
+        example:
+          'import os\nfrom dodopayments import DodoPayments\n\nclient = DodoPayments(\n    bearer_token=os.environ.get("DODO_PAYMENTS_API_KEY"),  # This is the default and can be omitted\n)\nget_dispute = client.disputes.challenge(\n    dispute_id="dispute_id",\n)\nprint(get_dispute.brand_id)',
+      },
+      java: {
+        method: 'disputes().challenge',
+        example:
+          'package com.dodopayments.api.example;\n\nimport com.dodopayments.api.client.DodoPaymentsClient;\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient;\nimport com.dodopayments.api.models.disputes.DisputeChallengeParams;\nimport com.dodopayments.api.models.disputes.GetDispute;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        DodoPaymentsClient client = DodoPaymentsOkHttpClient.fromEnv();\n\n        GetDispute getDispute = client.disputes().challenge("dispute_id");\n    }\n}',
+      },
+      kotlin: {
+        method: 'disputes().challenge',
+        example:
+          'package com.dodopayments.api.example\n\nimport com.dodopayments.api.client.DodoPaymentsClient\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient\nimport com.dodopayments.api.models.disputes.DisputeChallengeParams\nimport com.dodopayments.api.models.disputes.GetDispute\n\nfun main() {\n    val client: DodoPaymentsClient = DodoPaymentsOkHttpClient.fromEnv()\n\n    val getDispute: GetDispute = client.disputes().challenge("dispute_id")\n}',
+      },
+      go: {
+        method: 'client.Disputes.Challenge',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/dodopayments/dodopayments-go"\n\t"github.com/dodopayments/dodopayments-go/option"\n)\n\nfunc main() {\n\tclient := dodopayments.NewClient(\n\t\toption.WithBearerToken("My Bearer Token"),\n\t)\n\tgetDispute, err := client.Disputes.Challenge(\n\t\tcontext.TODO(),\n\t\t"dispute_id",\n\t\tdodopayments.DisputeChallengeParams{},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", getDispute.BrandID)\n}\n',
+      },
+      ruby: {
+        method: 'disputes.challenge',
+        example:
+          'require "dodopayments"\n\ndodo_payments = Dodopayments::Client.new(\n  bearer_token: "My Bearer Token",\n  environment: "test_mode" # defaults to "live_mode"\n)\n\nget_dispute = dodo_payments.disputes.challenge("dispute_id")\n\nputs(get_dispute)',
+      },
+      php: {
+        method: 'disputes->challenge',
+        example:
+          "<?php\n\nrequire_once dirname(__DIR__) . '/vendor/autoload.php';\n\n$client = new Client(bearerToken: 'My Bearer Token', environment: 'test_mode');\n\n$getDispute = $client->disputes->challenge(\n  'dispute_id',\n  files: [\n    [\n      'fileID' => '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',\n      'fileName' => 'file_name',\n      'evidenceType' => EvidenceFileType::RECEIPT,\n    ],\n  ],\n  productServiceDetails: 'product_service_details',\n  productType: 'product_type',\n  reasonToWin: 'reason_to_win',\n  remarks: 'remarks',\n);\n\nvar_dump($getDispute);",
+      },
+      csharp: {
+        method: 'Disputes.Challenge',
+        example:
+          'DisputeChallengeParams parameters = new() { DisputeID = "dispute_id" };\n\nvar getDispute = await client.Disputes.Challenge(parameters);\n\nConsole.WriteLine(getDispute);',
+      },
+    },
+  },
+  {
+    name: 'list',
+    endpoint: '/disputes/{dispute_id}/evidences',
+    httpMethod: 'get',
+    summary: 'List the evidences of a dispute, newest first.',
+    description: 'List the evidences of a dispute, newest first.',
+    stainlessPath: '(resource) disputes.evidences > (method) list',
+    qualified: 'client.disputes.evidences.list',
+    params: ['dispute_id: string;', 'page_number?: number;', 'page_size?: number;'],
+    response:
+      '{ id: string; created_at: string; files: { file_id: string; content_type?: string; evidence_type?: evidence_file_type; file_name?: string; size_bytes?: number; }[]; access_log_id?: string; dispute_id?: string; evidence_doc_id?: string; product_service_details?: string; product_type?: string; reason_to_win?: string; remarks?: string; }',
+    markdown:
+      "## list\n\n`client.disputes.evidences.list(dispute_id: string, page_number?: number, page_size?: number): { id: string; created_at: string; files: dispute_evidence_file[]; access_log_id?: string; dispute_id?: string; evidence_doc_id?: string; product_service_details?: string; product_type?: string; reason_to_win?: string; remarks?: string; }`\n\n**get** `/disputes/{dispute_id}/evidences`\n\nList the evidences of a dispute, newest first.\n\n### Parameters\n\n- `dispute_id: string`\n\n- `page_number?: number`\n  Page number default is 0\n\n- `page_size?: number`\n  Page size default is 10 max is 100\n\n### Returns\n\n- `{ id: string; created_at: string; files: { file_id: string; content_type?: string; evidence_type?: evidence_file_type; file_name?: string; size_bytes?: number; }[]; access_log_id?: string; dispute_id?: string; evidence_doc_id?: string; product_service_details?: string; product_type?: string; reason_to_win?: string; remarks?: string; }`\n\n  - `id: string`\n  - `created_at: string`\n  - `files: { file_id: string; content_type?: string; evidence_type?: string; file_name?: string; size_bytes?: number; }[]`\n  - `access_log_id?: string`\n  - `dispute_id?: string`\n  - `evidence_doc_id?: string`\n  - `product_service_details?: string`\n  - `product_type?: string`\n  - `reason_to_win?: string`\n  - `remarks?: string`\n\n### Example\n\n```typescript\nimport DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments();\n\n// Automatically fetches more pages as needed.\nfor await (const disputeEvidence of client.disputes.evidences.list('dispute_id')) {\n  console.log(disputeEvidence);\n}\n```",
+    perLanguage: {
+      typescript: {
+        method: 'client.disputes.evidences.list',
+        example:
+          "import DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments({\n  bearerToken: process.env['DODO_PAYMENTS_API_KEY'], // This is the default and can be omitted\n});\n\n// Automatically fetches more pages as needed.\nfor await (const disputeEvidence of client.disputes.evidences.list('dispute_id')) {\n  console.log(disputeEvidence.id);\n}",
+      },
+      http: {
+        example:
+          'curl https://live.dodopayments.com/disputes/$DISPUTE_ID/evidences \\\n    -H "Authorization: Bearer $DODO_PAYMENTS_API_KEY"',
+      },
+      python: {
+        method: 'disputes.evidences.list',
+        example:
+          'import os\nfrom dodopayments import DodoPayments\n\nclient = DodoPayments(\n    bearer_token=os.environ.get("DODO_PAYMENTS_API_KEY"),  # This is the default and can be omitted\n)\npage = client.disputes.evidences.list(\n    dispute_id="dispute_id",\n)\npage = page.items[0]\nprint(page.id)',
+      },
+      java: {
+        method: 'disputes().evidences().list',
+        example:
+          'package com.dodopayments.api.example;\n\nimport com.dodopayments.api.client.DodoPaymentsClient;\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient;\nimport com.dodopayments.api.models.disputes.evidences.EvidenceListPage;\nimport com.dodopayments.api.models.disputes.evidences.EvidenceListParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        DodoPaymentsClient client = DodoPaymentsOkHttpClient.fromEnv();\n\n        EvidenceListPage page = client.disputes().evidences().list("dispute_id");\n    }\n}',
+      },
+      kotlin: {
+        method: 'disputes().evidences().list',
+        example:
+          'package com.dodopayments.api.example\n\nimport com.dodopayments.api.client.DodoPaymentsClient\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient\nimport com.dodopayments.api.models.disputes.evidences.EvidenceListPage\nimport com.dodopayments.api.models.disputes.evidences.EvidenceListParams\n\nfun main() {\n    val client: DodoPaymentsClient = DodoPaymentsOkHttpClient.fromEnv()\n\n    val page: EvidenceListPage = client.disputes().evidences().list("dispute_id")\n}',
+      },
+      go: {
+        method: 'client.Disputes.Evidences.List',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/dodopayments/dodopayments-go"\n\t"github.com/dodopayments/dodopayments-go/option"\n)\n\nfunc main() {\n\tclient := dodopayments.NewClient(\n\t\toption.WithBearerToken("My Bearer Token"),\n\t)\n\tpage, err := client.Disputes.Evidences.List(\n\t\tcontext.TODO(),\n\t\t"dispute_id",\n\t\tdodopayments.DisputeEvidenceListParams{},\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", page)\n}\n',
+      },
+      ruby: {
+        method: 'disputes.evidences.list',
+        example:
+          'require "dodopayments"\n\ndodo_payments = Dodopayments::Client.new(\n  bearer_token: "My Bearer Token",\n  environment: "test_mode" # defaults to "live_mode"\n)\n\npage = dodo_payments.disputes.evidences.list("dispute_id")\n\nputs(page)',
+      },
+      php: {
+        method: 'disputes->evidences->list',
+        example:
+          "<?php\n\nrequire_once dirname(__DIR__) . '/vendor/autoload.php';\n\n$client = new Client(bearerToken: 'My Bearer Token', environment: 'test_mode');\n\n$page = $client->disputes->evidences->list(\n  'dispute_id', pageNumber: 0, pageSize: 0\n);\n\nvar_dump($page);",
+      },
+      csharp: {
+        method: 'Disputes.Evidences.List',
+        example:
+          'EvidenceListParams parameters = new() { DisputeID = "dispute_id" };\n\nvar page = await client.Disputes.Evidences.List(parameters);\nawait foreach (var item in page.Paginate())\n{\n    Console.WriteLine(item);\n}',
+      },
+    },
+  },
+  {
+    name: 'retrieve',
+    endpoint: '/disputes/{dispute_id}/evidences/{evidence_id}',
+    httpMethod: 'get',
+    summary: 'Get one evidence of a dispute.',
+    description: 'Get one evidence of a dispute.',
+    stainlessPath: '(resource) disputes.evidences > (method) retrieve',
+    qualified: 'client.disputes.evidences.retrieve',
+    params: ['dispute_id: string;', 'evidence_id: string;'],
+    response:
+      '{ id: string; created_at: string; files: { file_id: string; content_type?: string; evidence_type?: evidence_file_type; file_name?: string; size_bytes?: number; }[]; access_log_id?: string; dispute_id?: string; evidence_doc_id?: string; product_service_details?: string; product_type?: string; reason_to_win?: string; remarks?: string; }',
+    markdown:
+      "## retrieve\n\n`client.disputes.evidences.retrieve(dispute_id: string, evidence_id: string): { id: string; created_at: string; files: dispute_evidence_file[]; access_log_id?: string; dispute_id?: string; evidence_doc_id?: string; product_service_details?: string; product_type?: string; reason_to_win?: string; remarks?: string; }`\n\n**get** `/disputes/{dispute_id}/evidences/{evidence_id}`\n\nGet one evidence of a dispute.\n\n### Parameters\n\n- `dispute_id: string`\n\n- `evidence_id: string`\n\n### Returns\n\n- `{ id: string; created_at: string; files: { file_id: string; content_type?: string; evidence_type?: evidence_file_type; file_name?: string; size_bytes?: number; }[]; access_log_id?: string; dispute_id?: string; evidence_doc_id?: string; product_service_details?: string; product_type?: string; reason_to_win?: string; remarks?: string; }`\n\n  - `id: string`\n  - `created_at: string`\n  - `files: { file_id: string; content_type?: string; evidence_type?: string; file_name?: string; size_bytes?: number; }[]`\n  - `access_log_id?: string`\n  - `dispute_id?: string`\n  - `evidence_doc_id?: string`\n  - `product_service_details?: string`\n  - `product_type?: string`\n  - `reason_to_win?: string`\n  - `remarks?: string`\n\n### Example\n\n```typescript\nimport DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments();\n\nconst disputeEvidence = await client.disputes.evidences.retrieve('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', { dispute_id: 'dispute_id' });\n\nconsole.log(disputeEvidence);\n```",
+    perLanguage: {
+      typescript: {
+        method: 'client.disputes.evidences.retrieve',
+        example:
+          "import DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments({\n  bearerToken: process.env['DODO_PAYMENTS_API_KEY'], // This is the default and can be omitted\n});\n\nconst disputeEvidence = await client.disputes.evidences.retrieve(\n  '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',\n  { dispute_id: 'dispute_id' },\n);\n\nconsole.log(disputeEvidence.id);",
+      },
+      http: {
+        example:
+          'curl https://live.dodopayments.com/disputes/$DISPUTE_ID/evidences/$EVIDENCE_ID \\\n    -H "Authorization: Bearer $DODO_PAYMENTS_API_KEY"',
+      },
+      python: {
+        method: 'disputes.evidences.retrieve',
+        example:
+          'import os\nfrom dodopayments import DodoPayments\n\nclient = DodoPayments(\n    bearer_token=os.environ.get("DODO_PAYMENTS_API_KEY"),  # This is the default and can be omitted\n)\ndispute_evidence = client.disputes.evidences.retrieve(\n    evidence_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n    dispute_id="dispute_id",\n)\nprint(dispute_evidence.id)',
+      },
+      java: {
+        method: 'disputes().evidences().retrieve',
+        example:
+          'package com.dodopayments.api.example;\n\nimport com.dodopayments.api.client.DodoPaymentsClient;\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient;\nimport com.dodopayments.api.models.disputes.evidences.DisputeEvidence;\nimport com.dodopayments.api.models.disputes.evidences.EvidenceRetrieveParams;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        DodoPaymentsClient client = DodoPaymentsOkHttpClient.fromEnv();\n\n        EvidenceRetrieveParams params = EvidenceRetrieveParams.builder()\n            .disputeId("dispute_id")\n            .evidenceId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")\n            .build();\n        DisputeEvidence disputeEvidence = client.disputes().evidences().retrieve(params);\n    }\n}',
+      },
+      kotlin: {
+        method: 'disputes().evidences().retrieve',
+        example:
+          'package com.dodopayments.api.example\n\nimport com.dodopayments.api.client.DodoPaymentsClient\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient\nimport com.dodopayments.api.models.disputes.evidences.DisputeEvidence\nimport com.dodopayments.api.models.disputes.evidences.EvidenceRetrieveParams\n\nfun main() {\n    val client: DodoPaymentsClient = DodoPaymentsOkHttpClient.fromEnv()\n\n    val params: EvidenceRetrieveParams = EvidenceRetrieveParams.builder()\n        .disputeId("dispute_id")\n        .evidenceId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")\n        .build()\n    val disputeEvidence: DisputeEvidence = client.disputes().evidences().retrieve(params)\n}',
+      },
+      go: {
+        method: 'client.Disputes.Evidences.Get',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/dodopayments/dodopayments-go"\n\t"github.com/dodopayments/dodopayments-go/option"\n)\n\nfunc main() {\n\tclient := dodopayments.NewClient(\n\t\toption.WithBearerToken("My Bearer Token"),\n\t)\n\tdisputeEvidence, err := client.Disputes.Evidences.Get(\n\t\tcontext.TODO(),\n\t\t"dispute_id",\n\t\t"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n\t)\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", disputeEvidence.ID)\n}\n',
+      },
+      ruby: {
+        method: 'disputes.evidences.retrieve',
+        example:
+          'require "dodopayments"\n\ndodo_payments = Dodopayments::Client.new(\n  bearer_token: "My Bearer Token",\n  environment: "test_mode" # defaults to "live_mode"\n)\n\ndispute_evidence = dodo_payments.disputes.evidences.retrieve(\n  "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n  dispute_id: "dispute_id"\n)\n\nputs(dispute_evidence)',
+      },
+      php: {
+        method: 'disputes->evidences->retrieve',
+        example:
+          "<?php\n\nrequire_once dirname(__DIR__) . '/vendor/autoload.php';\n\n$client = new Client(bearerToken: 'My Bearer Token', environment: 'test_mode');\n\n$disputeEvidence = $client->disputes->evidences->retrieve(\n  '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', disputeID: 'dispute_id'\n);\n\nvar_dump($disputeEvidence);",
+      },
+      csharp: {
+        method: 'Disputes.Evidences.Retrieve',
+        example:
+          'EvidenceRetrieveParams parameters = new()\n{\n    DisputeID = "dispute_id",\n    EvidenceID = "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",\n};\n\nvar disputeEvidence = await client.Disputes.Evidences.Retrieve(parameters);\n\nConsole.WriteLine(disputeEvidence);',
+      },
+    },
+  },
+  {
+    name: 'create',
+    endpoint: '/disputes/{dispute_id}/evidence-files',
+    httpMethod: 'post',
+    summary: 'Create Dispute Evidence File',
+    description:
+      'Create an upload URL for one evidence file of the dispute. Upload the file to this URL.\nThen send its `file_id` in the challenge request.',
+    stainlessPath: '(resource) disputes.evidence_files > (method) create',
+    qualified: 'client.disputes.evidenceFiles.create',
+    params: ['dispute_id: string;'],
+    response: '{ expires_at: string; file_id: string; upload_url: string; }',
+    markdown:
+      "## create\n\n`client.disputes.evidenceFiles.create(dispute_id: string): { expires_at: string; file_id: string; upload_url: string; }`\n\n**post** `/disputes/{dispute_id}/evidence-files`\n\nCreate an upload URL for one evidence file of the dispute. Upload the file to this URL.\nThen send its `file_id` in the challenge request.\n\n### Parameters\n\n- `dispute_id: string`\n\n### Returns\n\n- `{ expires_at: string; file_id: string; upload_url: string; }`\n  The upload URL of one evidence file.\n\n  - `expires_at: string`\n  - `file_id: string`\n  - `upload_url: string`\n\n### Example\n\n```typescript\nimport DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments();\n\nconst evidenceFileUpload = await client.disputes.evidenceFiles.create('dispute_id');\n\nconsole.log(evidenceFileUpload);\n```",
+    perLanguage: {
+      typescript: {
+        method: 'client.disputes.evidenceFiles.create',
+        example:
+          "import DodoPayments from 'dodopayments';\n\nconst client = new DodoPayments({\n  bearerToken: process.env['DODO_PAYMENTS_API_KEY'], // This is the default and can be omitted\n});\n\nconst evidenceFileUpload = await client.disputes.evidenceFiles.create('dispute_id');\n\nconsole.log(evidenceFileUpload.file_id);",
+      },
+      http: {
+        example:
+          'curl https://live.dodopayments.com/disputes/$DISPUTE_ID/evidence-files \\\n    -X POST \\\n    -H "Authorization: Bearer $DODO_PAYMENTS_API_KEY"',
+      },
+      python: {
+        method: 'disputes.evidence_files.create',
+        example:
+          'import os\nfrom dodopayments import DodoPayments\n\nclient = DodoPayments(\n    bearer_token=os.environ.get("DODO_PAYMENTS_API_KEY"),  # This is the default and can be omitted\n)\nevidence_file_upload = client.disputes.evidence_files.create(\n    "dispute_id",\n)\nprint(evidence_file_upload.file_id)',
+      },
+      java: {
+        method: 'disputes().evidenceFiles().create',
+        example:
+          'package com.dodopayments.api.example;\n\nimport com.dodopayments.api.client.DodoPaymentsClient;\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient;\nimport com.dodopayments.api.models.disputes.evidencefiles.EvidenceFileCreateParams;\nimport com.dodopayments.api.models.disputes.evidencefiles.EvidenceFileUpload;\n\npublic final class Main {\n    private Main() {}\n\n    public static void main(String[] args) {\n        DodoPaymentsClient client = DodoPaymentsOkHttpClient.fromEnv();\n\n        EvidenceFileUpload evidenceFileUpload = client.disputes().evidenceFiles().create("dispute_id");\n    }\n}',
+      },
+      kotlin: {
+        method: 'disputes().evidenceFiles().create',
+        example:
+          'package com.dodopayments.api.example\n\nimport com.dodopayments.api.client.DodoPaymentsClient\nimport com.dodopayments.api.client.okhttp.DodoPaymentsOkHttpClient\nimport com.dodopayments.api.models.disputes.evidencefiles.EvidenceFileCreateParams\nimport com.dodopayments.api.models.disputes.evidencefiles.EvidenceFileUpload\n\nfun main() {\n    val client: DodoPaymentsClient = DodoPaymentsOkHttpClient.fromEnv()\n\n    val evidenceFileUpload: EvidenceFileUpload = client.disputes().evidenceFiles().create("dispute_id")\n}',
+      },
+      go: {
+        method: 'client.Disputes.EvidenceFiles.New',
+        example:
+          'package main\n\nimport (\n\t"context"\n\t"fmt"\n\n\t"github.com/dodopayments/dodopayments-go"\n\t"github.com/dodopayments/dodopayments-go/option"\n)\n\nfunc main() {\n\tclient := dodopayments.NewClient(\n\t\toption.WithBearerToken("My Bearer Token"),\n\t)\n\tevidenceFileUpload, err := client.Disputes.EvidenceFiles.New(context.TODO(), "dispute_id")\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\tfmt.Printf("%+v\\n", evidenceFileUpload.FileID)\n}\n',
+      },
+      ruby: {
+        method: 'disputes.evidence_files.create',
+        example:
+          'require "dodopayments"\n\ndodo_payments = Dodopayments::Client.new(\n  bearer_token: "My Bearer Token",\n  environment: "test_mode" # defaults to "live_mode"\n)\n\nevidence_file_upload = dodo_payments.disputes.evidence_files.create("dispute_id")\n\nputs(evidence_file_upload)',
+      },
+      php: {
+        method: 'disputes->evidenceFiles->create',
+        example:
+          "<?php\n\nrequire_once dirname(__DIR__) . '/vendor/autoload.php';\n\n$client = new Client(bearerToken: 'My Bearer Token', environment: 'test_mode');\n\n$evidenceFileUpload = $client->disputes->evidenceFiles->create('dispute_id');\n\nvar_dump($evidenceFileUpload);",
+      },
+      csharp: {
+        method: 'Disputes.EvidenceFiles.Create',
+        example:
+          'EvidenceFileCreateParams parameters = new() { DisputeID = "dispute_id" };\n\nvar evidenceFileUpload = await client.Disputes.EvidenceFiles.Create(parameters);\n\nConsole.WriteLine(evidenceFileUpload);',
+      },
+    },
+  },
+  {
     name: 'list',
     endpoint: '/payouts',
     httpMethod: 'get',
