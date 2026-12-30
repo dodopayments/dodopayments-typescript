@@ -150,6 +150,7 @@ describe('resource checkoutSessions', () => {
       payment_method_id: 'payment_method_id',
       product_collection_id: 'product_collection_id',
       return_url: 'return_url',
+      session_expires_in_minutes: 15,
       short_link: true,
       show_saved_payment_methods: true,
       subscription_data: {
@@ -320,6 +321,7 @@ describe('resource checkoutSessions', () => {
       payment_method_id: 'payment_method_id',
       product_collection_id: 'product_collection_id',
       return_url: 'return_url',
+      session_expires_in_minutes: 15,
       short_link: true,
       show_saved_payment_methods: true,
       subscription_data: {
@@ -334,5 +336,16 @@ describe('resource checkoutSessions', () => {
       },
       tax_id: 'tax_id',
     });
+  });
+
+  test('expire', async () => {
+    const responsePromise = client.checkoutSessions.expire('cks_n010SZaY4NXc7F1ck3Tq1');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
   });
 });

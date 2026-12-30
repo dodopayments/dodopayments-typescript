@@ -178,6 +178,14 @@ export namespace BrandListResponse {
      */
     status: 'draft' | 'under_review' | 'on_hold' | 'approved' | 'failed';
 
+    /**
+     * The pages that the merchant sent, the oldest first, for example
+     * `https://cakecoco.com/pricing`. The review is for the full host. Empty for a
+     * domain that Dodo Payments found in earlier payments, and for a domain that is
+     * older than this field.
+     */
+    submitted_urls: Array<string>;
+
     website_domain_id: string;
 
     /**
