@@ -84,16 +84,14 @@ export class Payments extends APIResource {
 
 export interface PaymentRetrieveParams {
   /**
-   * The signed link token. If the business asks for a credential on its invoice
-   * links, a valid token for this record replaces the credential.
+   * The signed link token. A valid token for this record replaces the credential.
    */
   token?: string;
 }
 
 export interface PaymentRetrieveRefundParams {
   /**
-   * The signed link token. If the business asks for a credential on its invoice
-   * links, a valid token for this record replaces the credential.
+   * The signed link token. A valid token for this record replaces the credential.
    */
   token?: string;
 }

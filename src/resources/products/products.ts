@@ -949,6 +949,11 @@ export interface ProductEntitlementSummary {
 
 export interface ProductListResponse {
   /**
+   * Brand ID of the product. For the Primary Brand, this is the business ID.
+   */
+  brand_id: string;
+
+  /**
    * Unique identifier for the business to which the product belongs.
    */
   business_id: string;
