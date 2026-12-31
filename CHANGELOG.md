@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.70.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.69.0...v2.70.0) (2026-12-31)
+
+
+### Features
+
+* **api:** trial dates on subscriptions, dispute list filters and network details, Google Pay button style; sync spec to prod 1.129.15 ([6ffe2c7](https://github.com/dodopayments/dodopayments-typescript/commit/6ffe2c76e2543ba0847b3c87a1f125a4d352f5f6))
+
+
+### Bug Fixes
+
+* **mcp:** run execute on dodopayments 2.69.0 so auto-pagination returns every page ([b83dada](https://github.com/dodopayments/dodopayments-typescript/commit/b83dadaafe4443eb018c93da179585b072b2b6cc))
+
 ## [2.69.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.68.0...v2.69.0) (2026-12-31)
 
 
