@@ -31,7 +31,6 @@ describe('resource subscriptions', () => {
           created_at_lte: '2019-12-27T18:11:19.117Z',
           currency: 'AED',
           customer_id: 'customer_id',
-          in_trial: true,
           locale: 'locale',
           next_billing_date_gte: '2019-12-27T18:11:19.117Z',
           next_billing_date_lte: '2019-12-27T18:11:19.117Z',

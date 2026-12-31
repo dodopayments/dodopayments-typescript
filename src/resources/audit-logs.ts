@@ -87,15 +87,7 @@ export interface AuditEntry {
   /**
    * The Surface of an Audit Entry.
    */
-  surface:
-    | 'dashboard'
-    | 'api'
-    | 'mcp'
-    | 'sentra'
-    | 'customer_portal'
-    | 'dodo_internal'
-    | 'system'
-    | 'connected_account_portal';
+  surface: 'dashboard' | 'api' | 'mcp' | 'sentra' | 'customer_portal' | 'dodo_internal' | 'system';
 
   /**
    * Null for an entry with no error.
@@ -113,14 +105,7 @@ export namespace AuditEntry {
     /**
      * The type of the Actor of an Audit Entry.
      */
-    type:
-      | 'merchant_user'
-      | 'api_key'
-      | 'oauth_client'
-      | 'customer'
-      | 'dodo_team'
-      | 'system'
-      | 'connected_account';
+    type: 'merchant_user' | 'api_key' | 'oauth_client' | 'customer' | 'dodo_team' | 'system';
 
     /**
      * The ID of the API key or of the OAuth client.
@@ -248,9 +233,7 @@ export interface AuditLogListParams extends ItemsCursorPaginationParams {
   /**
    * A maximum of 50 values.
    */
-  actor_type?: Array<
-    'merchant_user' | 'api_key' | 'oauth_client' | 'customer' | 'dodo_team' | 'system' | 'connected_account'
-  >;
+  actor_type?: Array<'merchant_user' | 'api_key' | 'oauth_client' | 'customer' | 'dodo_team' | 'system'>;
 
   /**
    * A maximum of 50 values, each with a maximum of 256 characters.
@@ -308,16 +291,7 @@ export interface AuditLogListParams extends ItemsCursorPaginationParams {
   /**
    * A maximum of 50 values.
    */
-  surface?: Array<
-    | 'dashboard'
-    | 'api'
-    | 'mcp'
-    | 'sentra'
-    | 'customer_portal'
-    | 'dodo_internal'
-    | 'system'
-    | 'connected_account_portal'
-  >;
+  surface?: Array<'dashboard' | 'api' | 'mcp' | 'sentra' | 'customer_portal' | 'dodo_internal' | 'system'>;
 }
 
 export declare namespace AuditLogs {

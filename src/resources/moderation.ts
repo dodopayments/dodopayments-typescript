@@ -17,16 +17,10 @@ export class Moderation extends APIResource {
    * **429.** Honour `Retry-After` and retry. A 429 is a throughput limit, not a
    * verdict. A screen that the model does not answer in time is also a 429.
    *
-   * **Test mode** gives your business 100 real screens each week, from the same
-   * model as live mode. Only a screen that returns a verdict counts. The week starts
-   * on Monday at 00:00 UTC. After the 100 screens, test mode returns the mock
-   * verdict `allow`. `mock` is true in each mock verdict. Test mode runs few screens
-   * at the same time, so parallel screens can get a 429.
-   *
-   * To select a mock outcome, put one of these strings in `text`: `dodo_mock_flag`
-   * (`flag`), `dodo_mock_deny` (`deny`), `dodo_mock_overloaded` (429) or
-   * `dodo_mock_not_ready` (503). These screens never call the model and do not use
-   * your 100 screens.
+   * **Test mode** returns mock verdicts and never calls the model. The default
+   * verdict is `allow`. Put one of these strings in `text` to select another
+   * outcome: `dodo_mock_flag` (`flag`), `dodo_mock_deny` (`deny`),
+   * `dodo_mock_overloaded` (429) or `dodo_mock_not_ready` (503).
    */
   screen(body: ModerationScreenParams, options?: RequestOptions): APIPromise<ModerationScreenResponse> {
     return this._client.post('/moderation/screen', { body, ...options });
@@ -41,9 +35,6 @@ export class Moderation extends APIResource {
    * debits the fee from your balance. Each full block is charged within one hour.
    * Screens that do not fill a block stay unbilled until they do. Errors and
    * test-mode screens are free and are not counted.
-   *
-   * **Test mode.** `test_screens` shows how many of your 100 real test-mode screens
-   * remain this week.
    */
   retrieveUsage(options?: RequestOptions): APIPromise<ModerationRetrieveUsageResponse> {
     return this._client.get('/moderation/usage', options);
@@ -285,12 +276,6 @@ export interface ModerationRetrieveUsageResponse {
   screens_to_next_block: number;
 
   /**
-   * Your real test-mode screens for this week. Null in live mode, and when test mode
-   * has no real screens at this time.
-   */
-  test_screens: ModerationRetrieveUsageResponse.TestScreens | null;
-
-  /**
    * Billable screens that Dodo Payments has not charged for yet.
    */
   unbilled_screens: number;
@@ -307,33 +292,6 @@ export namespace ModerationRetrieveUsageResponse {
      * Billable screens on that day.
      */
     screens: number;
-  }
-
-  /**
-   * Your real test-mode screens for this week. Null in live mode, and when test mode
-   * has no real screens at this time.
-   */
-  export interface TestScreens {
-    /**
-     * The real test-mode screens that remain this week.
-     */
-    remaining: number;
-
-    /**
-     * The start of the next week, Monday at 00:00 UTC. `used` then starts at 0 again.
-     */
-    resets_at: string;
-
-    /**
-     * The real test-mode screens that you used this week. A screen in progress also
-     * counts. A screen that returns an error does not count.
-     */
-    used: number;
-
-    /**
-     * The number of real test-mode screens for each week.
-     */
-    weekly_limit: number;
   }
 }
 
@@ -362,12 +320,6 @@ export interface ModerationScreenResponse {
    * The time the screen took, in milliseconds.
    */
   latency_ms: number;
-
-  /**
-   * True for a mock verdict of test mode, which does not come from the moderation
-   * model. It is always false in live mode.
-   */
-  mock: boolean;
 
   /**
    * True when the text was also screened in a normalized form, with obfuscation such

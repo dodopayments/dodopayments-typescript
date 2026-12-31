@@ -634,9 +634,6 @@ export interface EntitlementRetrieveParams {
 }
 
 export interface EntitlementUpdateParams {
-  /**
-   * Send `null` to clear the description. Leave the field out to keep it.
-   */
   description?: string | null;
 
   /**

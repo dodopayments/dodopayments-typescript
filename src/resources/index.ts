@@ -308,7 +308,6 @@ export {
   type SubscriptionCancelledBy,
   type SubscriptionStatus,
   type TimeInterval,
-  type TrialType,
   type UpdateSubscriptionPlanReq,
   type UsageThresholdFailureAction,
   type SubscriptionCreateResponse,

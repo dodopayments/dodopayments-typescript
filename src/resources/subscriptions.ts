@@ -763,12 +763,6 @@ export interface Subscription {
   trial_period_days: number;
 
   /**
-   * The type of the trial. `none` when the subscription has no trial. An imported
-   * subscription shows `none`.
-   */
-  trial_type: TrialType;
-
-  /**
    * Free-text cancellation comment, if any
    */
   cancellation_comment?: string | null;
@@ -865,20 +859,6 @@ export interface Subscription {
   trial_amount?: number | null;
 
   /**
-   * The time when the trial ends. While the trial runs, it is equal to
-   * `next_billing_date`. After the trial, it is the start of the first paid billing
-   * period, and it does not change. `null` when the subscription has no trial. A
-   * trial runs when `status` is `active` and `trial_end` is after the current time.
-   */
-  trial_end?: string | null;
-
-  /**
-   * The time when the trial started. This is the activation time of the
-   * subscription. `null` when the subscription has no trial.
-   */
-  trial_start?: string | null;
-
-  /**
    * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
    * usage at once. Represented in the lowest denomination of the subscription
    * currency. `null` when the subscription has no usage threshold.
@@ -921,11 +901,6 @@ export type SubscriptionStatus =
  * Unit of a duration count (e.g. license-key validity period).
  */
 export type TimeInterval = 'Day' | 'Week' | 'Month' | 'Year';
-
-/**
- * The type of a trial: no trial, a free trial or a paid trial.
- */
-export type TrialType = 'none' | 'free' | 'paid';
 
 export interface UpdateSubscriptionPlanReq {
   /**
@@ -1331,12 +1306,6 @@ export interface SubscriptionListResponse {
   trial_period_days: number;
 
   /**
-   * The type of the trial. `none` when the subscription has no trial. An imported
-   * subscription shows `none`.
-   */
-  trial_type: TrialType;
-
-  /**
    * Cancelled timestamp if the subscription is cancelled
    */
   cancelled_at?: string | null;
@@ -1411,20 +1380,6 @@ export interface SubscriptionListResponse {
    * trial.
    */
   trial_amount?: number | null;
-
-  /**
-   * The time when the trial ends. While the trial runs, it is equal to
-   * `next_billing_date`. After the trial, it is the start of the first paid billing
-   * period, and it does not change. `null` when the subscription has no trial. A
-   * trial runs when `status` is `active` and `trial_end` is after the current time.
-   */
-  trial_end?: string | null;
-
-  /**
-   * The time when the trial started. This is the activation time of the
-   * subscription. `null` when the subscription has no trial.
-   */
-  trial_start?: string | null;
 
   /**
    * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled
@@ -2244,15 +2199,6 @@ export interface SubscriptionListParams extends DefaultPageNumberPaginationParam
   customer_id?: string;
 
   /**
-   * Filter by the trial. `true` gives the subscriptions with a trial that runs now:
-   * `status` is `active` and `trial_end` is after the current time. `false` gives
-   * all other subscriptions. For a business with a very large number of
-   * subscriptions, `false` can use all of the time of a list query. Then add a
-   * filter, for example `created_at_gte`.
-   */
-  in_trial?: boolean;
-
-  /**
    * Shows the translated name, description and unit of the catalog entities in this
    * locale. The value must be a code from `GET /locales`, for example `fr`. A field
    * with no translation, an unknown code, or no code shows the base text.
@@ -2485,11 +2431,6 @@ export interface SubscriptionUpdateParams {
 
   /**
    * When set, the subscription will remain active until the end of billing period
-   *
-   * An on-demand subscription has no next billing date. For it, `true` fails with
-   * 400, unless the same request sends `disable_on_demand`. `false` removes a
-   * scheduled cancel. To cancel an on-demand subscription now, send
-   * `status: cancelled`.
    */
   cancel_at_next_billing_date?: boolean | null;
 
@@ -3223,7 +3164,6 @@ export declare namespace Subscriptions {
     type SubscriptionCancelledBy as SubscriptionCancelledBy,
     type SubscriptionStatus as SubscriptionStatus,
     type TimeInterval as TimeInterval,
-    type TrialType as TrialType,
     type UpdateSubscriptionPlanReq as UpdateSubscriptionPlanReq,
     type UsageThresholdFailureAction as UsageThresholdFailureAction,
     type SubscriptionCreateResponse as SubscriptionCreateResponse,
