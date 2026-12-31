@@ -189,7 +189,8 @@ export namespace BrandListResponse {
     website_domain_id: string;
 
     /**
-     * The last appeal of the domain. Null when the domain has no appeal.
+     * The last appeal of the domain. Null when the domain has no appeal, and after a
+     * reviewer reopened the domain.
      */
     appeal?: WebsiteDomain.Appeal | null;
 
@@ -207,7 +208,8 @@ export namespace BrandListResponse {
 
   export namespace WebsiteDomain {
     /**
-     * The last appeal of the domain. Null when the domain has no appeal.
+     * The last appeal of the domain. Null when the domain has no appeal, and after a
+     * reviewer reopened the domain.
      */
     export interface Appeal {
       /**
