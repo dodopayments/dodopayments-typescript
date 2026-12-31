@@ -55,6 +55,19 @@ export class CheckoutSessions extends APIResource {
     const { locale, ...body } = params;
     return this._client.post('/checkouts/preview', { query: { locale }, body, ...options });
   }
+
+  /**
+   * @example
+   * ```ts
+   * const checkoutSessionStatus =
+   *   await client.checkoutSessions.expire(
+   *     'cks_n010SZaY4NXc7F1ck3Tq1',
+   *   );
+   * ```
+   */
+  expire(id: string, options?: RequestOptions): APIPromise<CheckoutSessionStatus> {
+    return this._client.post(path`/checkouts/${id}/expire`, options);
+  }
 }
 
 /**
@@ -476,6 +489,15 @@ export interface CheckoutSessionRequest {
   return_url?: string | null;
 
   /**
+   * The time in minutes from creation until the checkout session expires. The
+   * minimum is 15 and the maximum is 1440 (24 hours). The default is 1440. Omit this
+   * field when `confirm` is true. It does not change the payment deadline. A payment
+   * can finish after `checkout_session.expired`. Always treat `payment.succeeded` as
+   * proof of payment.
+   */
+  session_expires_in_minutes?: number | null;
+
+  /**
    * If true, returns a shortened checkout URL. Defaults to false if not specified.
    */
   short_link?: boolean;
@@ -536,6 +558,12 @@ export interface CheckoutSessionStatus {
    * Created at timestamp
    */
   created_at: string;
+
+  /**
+   * The session deadline does not cancel a payment. `payment.succeeded` takes
+   * precedence over `checkout_session.expired`.
+   */
+  expires_at: string;
 
   /**
    * Customer email: prefers payment's customer, falls back to session
@@ -817,7 +845,7 @@ export interface ThemeModeConfig {
 }
 
 /**
- * Data returned by the calculate checkout session API
+ * The quote of a session, and the merchant data that only the preview shows.
  */
 export interface CheckoutSessionPreviewResponse {
   /**
@@ -864,6 +892,12 @@ export interface CheckoutSessionPreviewResponse {
    * The lines that each code covers. Absent when the add-on discounts are off.
    */
   discount_coverage?: Array<DiscountCoverage> | null;
+
+  /**
+   * The codes that reached `usage_limit` only because unpaid payments hold uses of
+   * them. A new customer cannot redeem such a code.
+   */
+  discount_holds?: Array<CheckoutSessionPreviewResponse.DiscountHold>;
 
   /**
    * The renewals of the subscription, one item each time a code ends. Empty for a
@@ -1206,6 +1240,24 @@ export namespace CheckoutSessionPreviewResponse {
   }
 
   /**
+   * A discount code that holds of unpaid payments fill.
+   */
+  export interface DiscountHold {
+    code: string;
+
+    discount_id: string;
+
+    /**
+     * The uses that unpaid payments and open invoices hold now.
+     */
+    times_reserved: number;
+
+    times_used: number;
+
+    usage_limit: number;
+  }
+
+  /**
    * Breakup of recurring payments (None for one-time only)
    */
   export interface RecurringBreakup {
@@ -1413,6 +1465,15 @@ export interface CheckoutSessionCreateParams {
   return_url?: string | null;
 
   /**
+   * The time in minutes from creation until the checkout session expires. The
+   * minimum is 15 and the maximum is 1440 (24 hours). The default is 1440. Omit this
+   * field when `confirm` is true. It does not change the payment deadline. A payment
+   * can finish after `checkout_session.expired`. Always treat `payment.succeeded` as
+   * proof of payment.
+   */
+  session_expires_in_minutes?: number | null;
+
+  /**
    * If true, returns a shortened checkout URL. Defaults to false if not specified.
    */
   short_link?: boolean;
@@ -1575,6 +1636,15 @@ export interface CheckoutSessionPreviewParams {
    * Body param: The url to redirect after payment failure or success.
    */
   return_url?: string | null;
+
+  /**
+   * Body param: The time in minutes from creation until the checkout session
+   * expires. The minimum is 15 and the maximum is 1440 (24 hours). The default
+   * is 1440. Omit this field when `confirm` is true. It does not change the payment
+   * deadline. A payment can finish after `checkout_session.expired`. Always treat
+   * `payment.succeeded` as proof of payment.
+   */
+  session_expires_in_minutes?: number | null;
 
   /**
    * Body param: If true, returns a shortened checkout URL. Defaults to false if not
