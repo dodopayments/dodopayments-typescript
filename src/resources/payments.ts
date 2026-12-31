@@ -2,10 +2,10 @@
 
 import { APIResource } from '../core/resource';
 import * as DiscountsAPI from './discounts';
-import * as DisputesAPI from './disputes';
 import * as MiscAPI from './misc';
 import * as RefundsAPI from './refunds';
 import * as SubscriptionsAPI from './subscriptions';
+import * as DisputesAPI from './disputes/disputes';
 import { APIPromise } from '../core/api-promise';
 import {
   DefaultPageNumberPagination,
@@ -693,6 +693,13 @@ export interface Payment {
    * Timestamp when the payment was last updated
    */
   updated_at?: string | null;
+
+  /**
+   * The upsell journey, when the payment is for an upsell offer. The value is null
+   * for each other payment, also for the first payment of the journey. Refer to
+   * `GET /upsell-journeys/{id}`.
+   */
+  upsell_journey_id?: string | null;
 }
 
 export namespace Payment {
@@ -1161,6 +1168,13 @@ export interface PaymentListResponse {
    * processor does not report it.
    */
   three_ds_version?: string | null;
+
+  /**
+   * The upsell journey, when the payment is for an upsell offer. The value is null
+   * for each other payment, also for the first payment of the journey. Refer to
+   * `GET /upsell-journeys/{id}`.
+   */
+  upsell_journey_id?: string | null;
 }
 
 export interface PaymentRetrieveLineItemsResponse {
@@ -1707,6 +1721,18 @@ export interface PaymentListParams extends DefaultPageNumberPaginationParams {
    * in the smallest unit of the payment currency.
    */
   total_amount_lte?: number;
+
+  /**
+   * With `true`, the list has only the payments of accepted upsell offers. With
+   * `false`, the list has only the other payments.
+   */
+  upsell?: boolean;
+
+  /**
+   * Filter by the upsell journey. The list has each payment of its offers, also a
+   * failed one. It does not have the first payment of the journey.
+   */
+  upsell_journey_id?: string;
 }
 
 export interface PaymentCreateParams {
@@ -1730,6 +1756,15 @@ export interface PaymentCreateParams {
    * on top (false). If not specified, defaults to the business-level setting.
    */
   adaptive_currency_fees_inclusive?: boolean | null;
+
+  /**
+   * If false, the customer gets no upsell offers after this purchase. The offers
+   * come from the live upsell funnel of a product in the cart. You must also set
+   * `payment_link` to true.
+   *
+   * Default is true
+   */
+  allow_upsell?: boolean | null;
 
   /**
    * List of payment methods allowed during checkout.

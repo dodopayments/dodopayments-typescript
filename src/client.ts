@@ -73,16 +73,6 @@ import {
   DiscountsDefaultPageNumberPagination,
 } from './resources/discounts';
 import {
-  Dispute,
-  DisputeListParams,
-  DisputeListResponse,
-  DisputeListResponsesDefaultPageNumberPagination,
-  DisputeStage,
-  DisputeStatus,
-  Disputes,
-  GetDispute,
-} from './resources/disputes';
-import {
   LicenseKeyInstance,
   LicenseKeyInstanceListParams,
   LicenseKeyInstanceUpdateParams,
@@ -211,6 +201,45 @@ import {
   UsageThresholdFailureAction,
 } from './resources/subscriptions';
 import {
+  UpsellDraftOffer,
+  UpsellFunnel,
+  UpsellFunnelCreateParams,
+  UpsellFunnelDraft,
+  UpsellFunnelListItem,
+  UpsellFunnelListItemsDefaultPageNumberPagination,
+  UpsellFunnelListParams,
+  UpsellFunnelRetrieveProductOptionsParams,
+  UpsellFunnelRetrieveReportParams,
+  UpsellFunnelStatus,
+  UpsellFunnelTrigger,
+  UpsellFunnelUpdateDraftParams,
+  UpsellFunnelUpdateParams,
+  UpsellFunnelVersion,
+  UpsellFunnels,
+  UpsellLiveCollection,
+  UpsellLiveProduct,
+  UpsellOffer,
+  UpsellOfferAddon,
+  UpsellOfferCondition,
+  UpsellOfferKind,
+  UpsellProductOptions,
+  UpsellReport,
+  UpsellReportEdge,
+  UpsellReportOffer,
+  UpsellReportRevenue,
+  UpsellTriggerScope,
+  UpsellTriggerSummary,
+  UpsellUpgradeProduct,
+} from './resources/upsell-funnels';
+import {
+  UpsellJourney,
+  UpsellJourneyStatus,
+  UpsellJourneyStep,
+  UpsellJourneys,
+  UpsellPayMode,
+  UpsellStepOutcome,
+} from './resources/upsell-journeys';
+import {
   Event,
   EventInput,
   EventsDefaultPageNumberPagination,
@@ -273,6 +302,17 @@ import {
   Customers,
   CustomersDefaultPageNumberPagination,
 } from './resources/customers/customers';
+import {
+  Dispute,
+  DisputeChallengeParams,
+  DisputeListParams,
+  DisputeListResponse,
+  DisputeListResponsesDefaultPageNumberPagination,
+  DisputeStage,
+  DisputeStatus,
+  Disputes,
+  GetDispute,
+} from './resources/disputes/disputes';
 import {
   Entitlement,
   EntitlementCreateParams,
@@ -1275,6 +1315,8 @@ export class DodoPayments {
   products: API.Products = new API.Products(this);
   misc: API.Misc = new API.Misc(this);
   discounts: API.Discounts = new API.Discounts(this);
+  upsellFunnels: API.UpsellFunnels = new API.UpsellFunnels(this);
+  upsellJourneys: API.UpsellJourneys = new API.UpsellJourneys(this);
   addons: API.Addons = new API.Addons(this);
   brands: API.Brands = new API.Brands(this);
   webhooks: API.Webhooks = new API.Webhooks(this);
@@ -1307,6 +1349,8 @@ DodoPayments.Payouts = Payouts;
 DodoPayments.Products = Products;
 DodoPayments.Misc = Misc;
 DodoPayments.Discounts = Discounts;
+DodoPayments.UpsellFunnels = UpsellFunnels;
+DodoPayments.UpsellJourneys = UpsellJourneys;
 DodoPayments.Addons = Addons;
 DodoPayments.Brands = Brands;
 DodoPayments.Webhooks = Webhooks;
@@ -1525,6 +1569,7 @@ export declare namespace DodoPayments {
     type DisputeListResponse as DisputeListResponse,
     type DisputeListResponsesDefaultPageNumberPagination as DisputeListResponsesDefaultPageNumberPagination,
     type DisputeListParams as DisputeListParams,
+    type DisputeChallengeParams as DisputeChallengeParams,
   };
 
   export {
@@ -1582,6 +1627,47 @@ export declare namespace DodoPayments {
     type DiscountListParams as DiscountListParams,
     type DiscountCreateParams as DiscountCreateParams,
     type DiscountUpdateParams as DiscountUpdateParams,
+  };
+
+  export {
+    UpsellFunnels as UpsellFunnels,
+    type UpsellDraftOffer as UpsellDraftOffer,
+    type UpsellFunnel as UpsellFunnel,
+    type UpsellFunnelDraft as UpsellFunnelDraft,
+    type UpsellFunnelListItem as UpsellFunnelListItem,
+    type UpsellFunnelStatus as UpsellFunnelStatus,
+    type UpsellFunnelTrigger as UpsellFunnelTrigger,
+    type UpsellFunnelVersion as UpsellFunnelVersion,
+    type UpsellLiveCollection as UpsellLiveCollection,
+    type UpsellLiveProduct as UpsellLiveProduct,
+    type UpsellOffer as UpsellOffer,
+    type UpsellOfferAddon as UpsellOfferAddon,
+    type UpsellOfferCondition as UpsellOfferCondition,
+    type UpsellOfferKind as UpsellOfferKind,
+    type UpsellProductOptions as UpsellProductOptions,
+    type UpsellReport as UpsellReport,
+    type UpsellReportEdge as UpsellReportEdge,
+    type UpsellReportOffer as UpsellReportOffer,
+    type UpsellReportRevenue as UpsellReportRevenue,
+    type UpsellTriggerScope as UpsellTriggerScope,
+    type UpsellTriggerSummary as UpsellTriggerSummary,
+    type UpsellUpgradeProduct as UpsellUpgradeProduct,
+    type UpsellFunnelListItemsDefaultPageNumberPagination as UpsellFunnelListItemsDefaultPageNumberPagination,
+    type UpsellFunnelListParams as UpsellFunnelListParams,
+    type UpsellFunnelCreateParams as UpsellFunnelCreateParams,
+    type UpsellFunnelUpdateParams as UpsellFunnelUpdateParams,
+    type UpsellFunnelUpdateDraftParams as UpsellFunnelUpdateDraftParams,
+    type UpsellFunnelRetrieveReportParams as UpsellFunnelRetrieveReportParams,
+    type UpsellFunnelRetrieveProductOptionsParams as UpsellFunnelRetrieveProductOptionsParams,
+  };
+
+  export {
+    UpsellJourneys as UpsellJourneys,
+    type UpsellJourney as UpsellJourney,
+    type UpsellJourneyStatus as UpsellJourneyStatus,
+    type UpsellJourneyStep as UpsellJourneyStep,
+    type UpsellPayMode as UpsellPayMode,
+    type UpsellStepOutcome as UpsellStepOutcome,
   };
 
   export {

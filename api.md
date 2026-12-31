@@ -303,16 +303,42 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/disputes.ts">Dispute</a></code>
-- <code><a href="./src/resources/disputes.ts">DisputeStage</a></code>
-- <code><a href="./src/resources/disputes.ts">DisputeStatus</a></code>
-- <code><a href="./src/resources/disputes.ts">GetDispute</a></code>
-- <code><a href="./src/resources/disputes.ts">DisputeListResponse</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">Dispute</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">DisputeStage</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">DisputeStatus</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">GetDispute</a></code>
+- <code><a href="./src/resources/disputes/disputes.ts">DisputeListResponse</a></code>
 
 Methods:
 
-- <code title="get /disputes">client.disputes.<a href="./src/resources/disputes.ts">list</a>({ ...params }) -> DisputeListResponsesDefaultPageNumberPagination</code>
-- <code title="get /disputes/{dispute_id}">client.disputes.<a href="./src/resources/disputes.ts">retrieve</a>(disputeID) -> GetDispute</code>
+- <code title="get /disputes">client.disputes.<a href="./src/resources/disputes/disputes.ts">list</a>({ ...params }) -> DisputeListResponsesDefaultPageNumberPagination</code>
+- <code title="get /disputes/{dispute_id}">client.disputes.<a href="./src/resources/disputes/disputes.ts">retrieve</a>(disputeID) -> GetDispute</code>
+- <code title="post /disputes/{dispute_id}/accept">client.disputes.<a href="./src/resources/disputes/disputes.ts">accept</a>(disputeID) -> GetDispute</code>
+- <code title="post /disputes/{dispute_id}/challenge">client.disputes.<a href="./src/resources/disputes/disputes.ts">challenge</a>(disputeID, { ...params }) -> GetDispute</code>
+
+## Evidences
+
+Types:
+
+- <code><a href="./src/resources/disputes/evidences.ts">DisputeEvidence</a></code>
+- <code><a href="./src/resources/disputes/evidences.ts">DisputeEvidenceFile</a></code>
+- <code><a href="./src/resources/disputes/evidences.ts">EvidenceFileInput</a></code>
+- <code><a href="./src/resources/disputes/evidences.ts">EvidenceFileType</a></code>
+
+Methods:
+
+- <code title="get /disputes/{dispute_id}/evidences">client.disputes.evidences.<a href="./src/resources/disputes/evidences.ts">list</a>(disputeID, { ...params }) -> DisputeEvidencesDefaultPageNumberPagination</code>
+- <code title="get /disputes/{dispute_id}/evidences/{evidence_id}">client.disputes.evidences.<a href="./src/resources/disputes/evidences.ts">retrieve</a>(evidenceID, { ...params }) -> DisputeEvidence</code>
+
+## EvidenceFiles
+
+Types:
+
+- <code><a href="./src/resources/disputes/evidence-files.ts">EvidenceFileUpload</a></code>
+
+Methods:
+
+- <code title="post /disputes/{dispute_id}/evidence-files">client.disputes.evidenceFiles.<a href="./src/resources/disputes/evidence-files.ts">create</a>(disputeID) -> EvidenceFileUpload</code>
 
 # Payouts
 
@@ -464,6 +490,60 @@ Methods:
 - <code title="patch /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts.ts">update</a>(discountID, { ...params }) -> Discount</code>
 - <code title="get /discounts/code/{code}">client.discounts.<a href="./src/resources/discounts.ts">retrieveByCode</a>(code) -> Discount</code>
 - <code title="get /discounts/{discount_id}/reservations">client.discounts.<a href="./src/resources/discounts.ts">retrieveReservations</a>(discountID) -> DiscountRetrieveReservationsResponse</code>
+
+# UpsellFunnels
+
+Types:
+
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellDraftOffer</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellFunnel</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellFunnelDraft</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellFunnelListItem</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellFunnelStatus</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellFunnelTrigger</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellFunnelVersion</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellLiveCollection</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellLiveProduct</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellOffer</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellOfferAddon</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellOfferCondition</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellOfferKind</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellProductOptions</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellReport</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellReportEdge</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellReportOffer</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellReportRevenue</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellTriggerScope</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellTriggerSummary</a></code>
+- <code><a href="./src/resources/upsell-funnels.ts">UpsellUpgradeProduct</a></code>
+
+Methods:
+
+- <code title="get /upsell-funnels">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">list</a>({ ...params }) -> UpsellFunnelListItemsDefaultPageNumberPagination</code>
+- <code title="post /upsell-funnels">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">create</a>({ ...params }) -> UpsellFunnel</code>
+- <code title="get /upsell-funnels/{id}">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">retrieve</a>(id) -> UpsellFunnel</code>
+- <code title="patch /upsell-funnels/{id}">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">update</a>(id, { ...params }) -> UpsellFunnel</code>
+- <code title="put /upsell-funnels/{id}/draft">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">updateDraft</a>(id, { ...params }) -> UpsellFunnel</code>
+- <code title="post /upsell-funnels/{id}/publish">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">publish</a>(id) -> UpsellFunnel</code>
+- <code title="post /upsell-funnels/{id}/unpublish">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">unpublish</a>(id) -> UpsellFunnel</code>
+- <code title="post /upsell-funnels/{id}/archive">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">archive</a>(id) -> UpsellFunnel</code>
+- <code title="post /upsell-funnels/{id}/restore">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">restore</a>(id) -> UpsellFunnel</code>
+- <code title="get /upsell-funnels/{id}/report">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">retrieveReport</a>(id, { ...params }) -> UpsellReport</code>
+- <code title="get /upsell-funnels/product-options">client.upsellFunnels.<a href="./src/resources/upsell-funnels.ts">retrieveProductOptions</a>({ ...params }) -> UpsellProductOptions</code>
+
+# UpsellJourneys
+
+Types:
+
+- <code><a href="./src/resources/upsell-journeys.ts">UpsellJourney</a></code>
+- <code><a href="./src/resources/upsell-journeys.ts">UpsellJourneyStatus</a></code>
+- <code><a href="./src/resources/upsell-journeys.ts">UpsellJourneyStep</a></code>
+- <code><a href="./src/resources/upsell-journeys.ts">UpsellPayMode</a></code>
+- <code><a href="./src/resources/upsell-journeys.ts">UpsellStepOutcome</a></code>
+
+Methods:
+
+- <code title="get /upsell-journeys/{id}">client.upsellJourneys.<a href="./src/resources/upsell-journeys.ts">retrieve</a>(id) -> UpsellJourney</code>
 
 # Addons
 

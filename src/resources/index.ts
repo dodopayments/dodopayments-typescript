@@ -105,8 +105,9 @@ export {
   type GetDispute,
   type DisputeListResponse,
   type DisputeListParams,
+  type DisputeChallengeParams,
   type DisputeListResponsesDefaultPageNumberPagination,
-} from './disputes';
+} from './disputes/disputes';
 export {
   Entitlements,
   type Entitlement,
@@ -331,6 +332,45 @@ export {
   type SubscriptionListResponsesDefaultPageNumberPagination,
   type SubscriptionRetrieveUsageHistoryResponsesDefaultPageNumberPagination,
 } from './subscriptions';
+export {
+  UpsellFunnels,
+  type UpsellDraftOffer,
+  type UpsellFunnel,
+  type UpsellFunnelDraft,
+  type UpsellFunnelListItem,
+  type UpsellFunnelStatus,
+  type UpsellFunnelTrigger,
+  type UpsellFunnelVersion,
+  type UpsellLiveCollection,
+  type UpsellLiveProduct,
+  type UpsellOffer,
+  type UpsellOfferAddon,
+  type UpsellOfferCondition,
+  type UpsellOfferKind,
+  type UpsellProductOptions,
+  type UpsellReport,
+  type UpsellReportEdge,
+  type UpsellReportOffer,
+  type UpsellReportRevenue,
+  type UpsellTriggerScope,
+  type UpsellTriggerSummary,
+  type UpsellUpgradeProduct,
+  type UpsellFunnelListParams,
+  type UpsellFunnelCreateParams,
+  type UpsellFunnelUpdateParams,
+  type UpsellFunnelUpdateDraftParams,
+  type UpsellFunnelRetrieveReportParams,
+  type UpsellFunnelRetrieveProductOptionsParams,
+  type UpsellFunnelListItemsDefaultPageNumberPagination,
+} from './upsell-funnels';
+export {
+  UpsellJourneys,
+  type UpsellJourney,
+  type UpsellJourneyStatus,
+  type UpsellJourneyStep,
+  type UpsellPayMode,
+  type UpsellStepOutcome,
+} from './upsell-journeys';
 export {
   UsageEvents,
   type Event,

@@ -288,6 +288,15 @@ export interface CheckoutSessionFlags {
   allow_tax_id?: boolean;
 
   /**
+   * If false, the customer gets no upsell offers after this purchase.
+   *
+   * The offers come from the live upsell funnel of a product in the cart.
+   *
+   * Default is true
+   */
+  allow_upsell?: boolean;
+
+  /**
    * Set to true if a new customer object should be created. By default email is used
    * to find an existing customer to attach the session to
    *
