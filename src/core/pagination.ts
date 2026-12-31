@@ -140,7 +140,7 @@ export class DefaultPageNumberPagination<Item>
 
   nextPageRequestOptions(): PageRequestOptions | null {
     const query = this.options.query as DefaultPageNumberPaginationParams;
-    const currentPage = query?.page_number ?? 1;
+    const currentPage = query?.page_number ?? 0;
 
     return {
       ...this.options,
