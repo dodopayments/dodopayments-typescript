@@ -197,6 +197,7 @@ import {
   SubscriptionUpdatePaymentMethodResponse,
   Subscriptions,
   TimeInterval,
+  TrialType,
   UpdateSubscriptionPlanReq,
   UsageThresholdFailureAction,
 } from './resources/subscriptions';
@@ -1412,6 +1413,7 @@ export declare namespace DodoPayments {
     type SubscriptionCancelledBy as SubscriptionCancelledBy,
     type SubscriptionStatus as SubscriptionStatus,
     type TimeInterval as TimeInterval,
+    type TrialType as TrialType,
     type UpdateSubscriptionPlanReq as UpdateSubscriptionPlanReq,
     type UsageThresholdFailureAction as UsageThresholdFailureAction,
     type SubscriptionCreateResponse as SubscriptionCreateResponse,

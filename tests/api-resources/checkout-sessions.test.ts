@@ -67,6 +67,7 @@ describe('resource checkoutSessions', () => {
       customization: {
         checkout_variant: 'standard',
         force_language: 'force_language',
+        google_pay_button_style: 'standard',
         payment_method_layout: 'accordion',
         show_inline_discount_input: true,
         show_non_express_payment_methods: true,
@@ -238,6 +239,7 @@ describe('resource checkoutSessions', () => {
       customization: {
         checkout_variant: 'standard',
         force_language: 'force_language',
+        google_pay_button_style: 'standard',
         payment_method_layout: 'accordion',
         show_inline_discount_input: true,
         show_non_express_payment_methods: true,
