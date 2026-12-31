@@ -532,7 +532,16 @@ describe('default encoder', () => {
       return this.#things[Symbol.iterator];
     }
   }
-  for (const jsonValue of [{}, [], { __proto__: null }, new Serializable(), new Collection(['item'])]) {
+  for (const jsonValue of [
+    false,
+    0,
+    '',
+    {},
+    [],
+    { __proto__: null },
+    new Serializable(),
+    new Collection(['item']),
+  ]) {
     test(`serializes ${util.inspect(jsonValue)} as json`, async () => {
       const { req } = await client.buildRequest({
         path: '/foo',
@@ -544,6 +553,16 @@ describe('default encoder', () => {
       expect(req.body).toBe(JSON.stringify(jsonValue));
     });
   }
+
+  test('preserves an empty string with an explicit content type', async () => {
+    const { req } = await client.buildRequest({
+      path: '/foo',
+      method: 'post',
+      headers: { 'content-type': 'text/plain' },
+      body: '',
+    });
+    expect(req.body).toBe('');
+  });
 
   const encoder = new TextEncoder();
   const asyncIterable = (async function* () {
