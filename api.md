@@ -80,6 +80,7 @@ Types:
 - <code><a href="./src/resources/subscriptions.ts">SubscriptionCancelledBy</a></code>
 - <code><a href="./src/resources/subscriptions.ts">SubscriptionStatus</a></code>
 - <code><a href="./src/resources/subscriptions.ts">TimeInterval</a></code>
+- <code><a href="./src/resources/subscriptions.ts">TrialType</a></code>
 - <code><a href="./src/resources/subscriptions.ts">UpdateSubscriptionPlanReq</a></code>
 - <code><a href="./src/resources/subscriptions.ts">UsageThresholdFailureAction</a></code>
 - <code><a href="./src/resources/subscriptions.ts">SubscriptionCreateResponse</a></code>

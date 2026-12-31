@@ -70,7 +70,12 @@ export interface BalanceLedgerEntry {
     | 'interchange_fee'
     | 'scheme_fee'
     | 'opening_balance'
-    | 'fee_credit';
+    | 'fee_credit'
+    | 'connected_account_transfer'
+    | 'connected_account_transfer_reversal'
+    | 'connected_account_fee'
+    | 'connected_account_fee_reversal'
+    | 'connected_account_onboarding_fee';
 
   is_credit: boolean;
 
@@ -287,7 +292,12 @@ export interface BalanceRetrieveLedgerParams extends DefaultPageNumberPagination
     | 'interchange_fee'
     | 'scheme_fee'
     | 'opening_balance'
-    | 'fee_credit';
+    | 'fee_credit'
+    | 'connected_account_transfer'
+    | 'connected_account_transfer_reversal'
+    | 'connected_account_fee'
+    | 'connected_account_fee_reversal'
+    | 'connected_account_onboarding_fee';
 
   /**
    * Min : 1, Max : 100, default 10
