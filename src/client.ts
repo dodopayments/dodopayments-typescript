@@ -73,16 +73,6 @@ import {
   DiscountsDefaultPageNumberPagination,
 } from './resources/discounts';
 import {
-  Dispute,
-  DisputeListParams,
-  DisputeListResponse,
-  DisputeListResponsesDefaultPageNumberPagination,
-  DisputeStage,
-  DisputeStatus,
-  Disputes,
-  GetDispute,
-} from './resources/disputes';
-import {
   LicenseKeyInstance,
   LicenseKeyInstanceListParams,
   LicenseKeyInstanceUpdateParams,
@@ -273,6 +263,17 @@ import {
   Customers,
   CustomersDefaultPageNumberPagination,
 } from './resources/customers/customers';
+import {
+  Dispute,
+  DisputeChallengeParams,
+  DisputeListParams,
+  DisputeListResponse,
+  DisputeListResponsesDefaultPageNumberPagination,
+  DisputeStage,
+  DisputeStatus,
+  Disputes,
+  GetDispute,
+} from './resources/disputes/disputes';
 import {
   Entitlement,
   EntitlementCreateParams,
@@ -1525,6 +1526,7 @@ export declare namespace DodoPayments {
     type DisputeListResponse as DisputeListResponse,
     type DisputeListResponsesDefaultPageNumberPagination as DisputeListResponsesDefaultPageNumberPagination,
     type DisputeListParams as DisputeListParams,
+    type DisputeChallengeParams as DisputeChallengeParams,
   };
 
   export {
