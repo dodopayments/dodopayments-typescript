@@ -72,7 +72,9 @@ export const SERVER_INSTRUCTIONS = `Dodo Payments: docs and API tools.
 - execute: run code against the Dodo Payments API for the signed-in business. Needs sign-in: the first call without it starts sign-in in the client.
 - feedback: report a wrong answer, a confusing error or a missing feature. The team reads each message. Needs sign-in.
 
-search_docs, read_docs_page and search work without sign-in; execute and feedback need it. Each execute call runs in a fresh sandbox, so return everything you need, and read an error before you retry. Use test mode until the integration is ready for live payments.`;
+search_docs, read_docs_page and search work without sign-in; execute and feedback need it. Each execute call runs in a fresh sandbox, so return everything you need, and read an error before you retry. Use test mode until the integration is ready for live payments.
+
+Some clients, such as OpenCode, have a built-in tool that is also named execute and runs scripts that call MCP tools. It is not this execute: it has no \`client\`, and it returns null for a script that only defines run. In that client, call this tool from inside the script, for example: return await tools.dodopayments.execute({ code: "async function run(client) { ... }" })`;
 
 export const CORS_HEADERS: Record<string, string> = {
   'access-control-allow-origin': '*',
