@@ -167,6 +167,14 @@ export interface CheckoutSessionCustomization {
   force_language?: string | null;
 
   /**
+   * How the Google Pay button looks in a single-page checkout. `logo_only` hides the
+   * saved cards that Google can show on the button. It does not change the payment.
+   *
+   * Default is `standard`
+   */
+  google_pay_button_style?: 'standard' | 'logo_only';
+
+  /**
    * How a single-page checkout shows the payment methods. Set it only with
    * `feature_flags.single_page: true`. Otherwise, Dodo Payments can ignore it or
    * refuse the request.
@@ -195,6 +203,8 @@ export interface CheckoutSessionCustomization {
 
   /**
    * Show on demand tag
+   *
+   * This field has no effect, because the checkout does not show the on-demand tag.
    *
    * Default is true
    */

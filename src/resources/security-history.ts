@@ -30,7 +30,9 @@ export interface SecurityHistoryListParams extends ItemsCursorPaginationParams {
   /**
    * A maximum of 50 values.
    */
-  actor_type?: Array<'merchant_user' | 'api_key' | 'oauth_client' | 'customer' | 'dodo_team' | 'system'>;
+  actor_type?: Array<
+    'merchant_user' | 'api_key' | 'oauth_client' | 'customer' | 'dodo_team' | 'system' | 'connected_account'
+  >;
 
   /**
    * A maximum of 50 values, each with a maximum of 256 characters.
@@ -78,7 +80,16 @@ export interface SecurityHistoryListParams extends ItemsCursorPaginationParams {
   /**
    * A maximum of 50 values.
    */
-  surface?: Array<'dashboard' | 'api' | 'mcp' | 'sentra' | 'customer_portal' | 'dodo_internal' | 'system'>;
+  surface?: Array<
+    | 'dashboard'
+    | 'api'
+    | 'mcp'
+    | 'sentra'
+    | 'customer_portal'
+    | 'dodo_internal'
+    | 'system'
+    | 'connected_account_portal'
+  >;
 }
 
 export declare namespace SecurityHistory {
