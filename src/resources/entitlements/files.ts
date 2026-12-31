@@ -22,7 +22,8 @@ export class Files extends APIResource {
   }
 
   /**
-   * Detach a previously-attached file from a `digital_files` entitlement.
+   * Detach a previously-attached file from a `digital_files` entitlement. You can
+   * also use this endpoint after you delete the entitlement.
    *
    * @example
    * ```ts
