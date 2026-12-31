@@ -66,21 +66,12 @@ import {
   DiscountCreateParams,
   DiscountDetail,
   DiscountListParams,
+  DiscountRetrieveReservationsResponse,
   DiscountType,
   DiscountUpdateParams,
   Discounts,
   DiscountsDefaultPageNumberPagination,
 } from './resources/discounts';
-import {
-  Dispute,
-  DisputeListParams,
-  DisputeListResponse,
-  DisputeListResponsesDefaultPageNumberPagination,
-  DisputeStage,
-  DisputeStatus,
-  Disputes,
-  GetDispute,
-} from './resources/disputes';
 import {
   LicenseKeyInstance,
   LicenseKeyInstanceListParams,
@@ -210,6 +201,45 @@ import {
   UsageThresholdFailureAction,
 } from './resources/subscriptions';
 import {
+  UpsellDraftOffer,
+  UpsellFunnel,
+  UpsellFunnelCreateParams,
+  UpsellFunnelDraft,
+  UpsellFunnelListItem,
+  UpsellFunnelListItemsDefaultPageNumberPagination,
+  UpsellFunnelListParams,
+  UpsellFunnelRetrieveProductOptionsParams,
+  UpsellFunnelRetrieveReportParams,
+  UpsellFunnelStatus,
+  UpsellFunnelTrigger,
+  UpsellFunnelUpdateDraftParams,
+  UpsellFunnelUpdateParams,
+  UpsellFunnelVersion,
+  UpsellFunnels,
+  UpsellLiveCollection,
+  UpsellLiveProduct,
+  UpsellOffer,
+  UpsellOfferAddon,
+  UpsellOfferCondition,
+  UpsellOfferKind,
+  UpsellProductOptions,
+  UpsellReport,
+  UpsellReportEdge,
+  UpsellReportOffer,
+  UpsellReportRevenue,
+  UpsellTriggerScope,
+  UpsellTriggerSummary,
+  UpsellUpgradeProduct,
+} from './resources/upsell-funnels';
+import {
+  UpsellJourney,
+  UpsellJourneyStatus,
+  UpsellJourneyStep,
+  UpsellJourneys,
+  UpsellPayMode,
+  UpsellStepOutcome,
+} from './resources/upsell-journeys';
+import {
   Event,
   EventInput,
   EventsDefaultPageNumberPagination,
@@ -272,6 +302,17 @@ import {
   Customers,
   CustomersDefaultPageNumberPagination,
 } from './resources/customers/customers';
+import {
+  Dispute,
+  DisputeChallengeParams,
+  DisputeListParams,
+  DisputeListResponse,
+  DisputeListResponsesDefaultPageNumberPagination,
+  DisputeStage,
+  DisputeStatus,
+  Disputes,
+  GetDispute,
+} from './resources/disputes/disputes';
 import {
   Entitlement,
   EntitlementCreateParams,
@@ -371,6 +412,9 @@ import {
   AbandonedCheckoutDetectedWebhookEvent,
   AbandonedCheckoutRecoveredWebhookEvent,
   CheckoutSessionBlockedWebhookEvent,
+  CheckoutSessionCreatedWebhookEvent,
+  CheckoutSessionExpiredWebhookEvent,
+  CheckoutSessionUpdatedWebhookEvent,
   CreditAddedWebhookEvent,
   CreditAutoTopUpFailedWebhookEvent,
   CreditAutoTopUpSucceededWebhookEvent,
@@ -382,6 +426,11 @@ import {
   CreditOverageResetWebhookEvent,
   CreditRolledOverWebhookEvent,
   CreditRolloverForfeitedWebhookEvent,
+  CustomerCreatedWebhookEvent,
+  CustomerUpdatedWebhookEvent,
+  DiscountCreatedWebhookEvent,
+  DiscountDeletedWebhookEvent,
+  DiscountUpdatedWebhookEvent,
   DisputeAcceptedWebhookEvent,
   DisputeCancelledWebhookEvent,
   DisputeChallengedWebhookEvent,
@@ -413,6 +462,8 @@ import {
   PayoutInProgressWebhookEvent,
   PayoutOnHoldWebhookEvent,
   PayoutSuccessWebhookEvent,
+  ProductCreatedWebhookEvent,
+  ProductUpdatedWebhookEvent,
   RefundFailedWebhookEvent,
   RefundSucceededWebhookEvent,
   SubscriptionActiveWebhookEvent,
@@ -424,8 +475,10 @@ import {
   SubscriptionPausedWebhookEvent,
   SubscriptionPaymentMethodInactiveWebhookEvent,
   SubscriptionPlanChangedWebhookEvent,
+  SubscriptionReactivatedWebhookEvent,
   SubscriptionRenewedWebhookEvent,
   SubscriptionUnpausedWebhookEvent,
+  SubscriptionUpcomingResumeWebhookEvent,
   SubscriptionUpdatePaymentMethodWebhookEvent,
   SubscriptionUpdatedWebhookEvent,
   UnsafeUnwrapWebhookEvent,
@@ -1262,6 +1315,8 @@ export class DodoPayments {
   products: API.Products = new API.Products(this);
   misc: API.Misc = new API.Misc(this);
   discounts: API.Discounts = new API.Discounts(this);
+  upsellFunnels: API.UpsellFunnels = new API.UpsellFunnels(this);
+  upsellJourneys: API.UpsellJourneys = new API.UpsellJourneys(this);
   addons: API.Addons = new API.Addons(this);
   brands: API.Brands = new API.Brands(this);
   webhooks: API.Webhooks = new API.Webhooks(this);
@@ -1294,6 +1349,8 @@ DodoPayments.Payouts = Payouts;
 DodoPayments.Products = Products;
 DodoPayments.Misc = Misc;
 DodoPayments.Discounts = Discounts;
+DodoPayments.UpsellFunnels = UpsellFunnels;
+DodoPayments.UpsellJourneys = UpsellJourneys;
 DodoPayments.Addons = Addons;
 DodoPayments.Brands = Brands;
 DodoPayments.Webhooks = Webhooks;
@@ -1512,6 +1569,7 @@ export declare namespace DodoPayments {
     type DisputeListResponse as DisputeListResponse,
     type DisputeListResponsesDefaultPageNumberPagination as DisputeListResponsesDefaultPageNumberPagination,
     type DisputeListParams as DisputeListParams,
+    type DisputeChallengeParams as DisputeChallengeParams,
   };
 
   export {
@@ -1564,10 +1622,52 @@ export declare namespace DodoPayments {
     type Discount as Discount,
     type DiscountDetail as DiscountDetail,
     type DiscountType as DiscountType,
+    type DiscountRetrieveReservationsResponse as DiscountRetrieveReservationsResponse,
     type DiscountsDefaultPageNumberPagination as DiscountsDefaultPageNumberPagination,
     type DiscountListParams as DiscountListParams,
     type DiscountCreateParams as DiscountCreateParams,
     type DiscountUpdateParams as DiscountUpdateParams,
+  };
+
+  export {
+    UpsellFunnels as UpsellFunnels,
+    type UpsellDraftOffer as UpsellDraftOffer,
+    type UpsellFunnel as UpsellFunnel,
+    type UpsellFunnelDraft as UpsellFunnelDraft,
+    type UpsellFunnelListItem as UpsellFunnelListItem,
+    type UpsellFunnelStatus as UpsellFunnelStatus,
+    type UpsellFunnelTrigger as UpsellFunnelTrigger,
+    type UpsellFunnelVersion as UpsellFunnelVersion,
+    type UpsellLiveCollection as UpsellLiveCollection,
+    type UpsellLiveProduct as UpsellLiveProduct,
+    type UpsellOffer as UpsellOffer,
+    type UpsellOfferAddon as UpsellOfferAddon,
+    type UpsellOfferCondition as UpsellOfferCondition,
+    type UpsellOfferKind as UpsellOfferKind,
+    type UpsellProductOptions as UpsellProductOptions,
+    type UpsellReport as UpsellReport,
+    type UpsellReportEdge as UpsellReportEdge,
+    type UpsellReportOffer as UpsellReportOffer,
+    type UpsellReportRevenue as UpsellReportRevenue,
+    type UpsellTriggerScope as UpsellTriggerScope,
+    type UpsellTriggerSummary as UpsellTriggerSummary,
+    type UpsellUpgradeProduct as UpsellUpgradeProduct,
+    type UpsellFunnelListItemsDefaultPageNumberPagination as UpsellFunnelListItemsDefaultPageNumberPagination,
+    type UpsellFunnelListParams as UpsellFunnelListParams,
+    type UpsellFunnelCreateParams as UpsellFunnelCreateParams,
+    type UpsellFunnelUpdateParams as UpsellFunnelUpdateParams,
+    type UpsellFunnelUpdateDraftParams as UpsellFunnelUpdateDraftParams,
+    type UpsellFunnelRetrieveReportParams as UpsellFunnelRetrieveReportParams,
+    type UpsellFunnelRetrieveProductOptionsParams as UpsellFunnelRetrieveProductOptionsParams,
+  };
+
+  export {
+    UpsellJourneys as UpsellJourneys,
+    type UpsellJourney as UpsellJourney,
+    type UpsellJourneyStatus as UpsellJourneyStatus,
+    type UpsellJourneyStep as UpsellJourneyStep,
+    type UpsellPayMode as UpsellPayMode,
+    type UpsellStepOutcome as UpsellStepOutcome,
   };
 
   export {
@@ -1604,6 +1704,9 @@ export declare namespace DodoPayments {
     type AbandonedCheckoutDetectedWebhookEvent as AbandonedCheckoutDetectedWebhookEvent,
     type AbandonedCheckoutRecoveredWebhookEvent as AbandonedCheckoutRecoveredWebhookEvent,
     type CheckoutSessionBlockedWebhookEvent as CheckoutSessionBlockedWebhookEvent,
+    type CheckoutSessionCreatedWebhookEvent as CheckoutSessionCreatedWebhookEvent,
+    type CheckoutSessionExpiredWebhookEvent as CheckoutSessionExpiredWebhookEvent,
+    type CheckoutSessionUpdatedWebhookEvent as CheckoutSessionUpdatedWebhookEvent,
     type CreditAddedWebhookEvent as CreditAddedWebhookEvent,
     type CreditAutoTopUpFailedWebhookEvent as CreditAutoTopUpFailedWebhookEvent,
     type CreditAutoTopUpSucceededWebhookEvent as CreditAutoTopUpSucceededWebhookEvent,
@@ -1615,6 +1718,11 @@ export declare namespace DodoPayments {
     type CreditOverageResetWebhookEvent as CreditOverageResetWebhookEvent,
     type CreditRolledOverWebhookEvent as CreditRolledOverWebhookEvent,
     type CreditRolloverForfeitedWebhookEvent as CreditRolloverForfeitedWebhookEvent,
+    type CustomerCreatedWebhookEvent as CustomerCreatedWebhookEvent,
+    type CustomerUpdatedWebhookEvent as CustomerUpdatedWebhookEvent,
+    type DiscountCreatedWebhookEvent as DiscountCreatedWebhookEvent,
+    type DiscountDeletedWebhookEvent as DiscountDeletedWebhookEvent,
+    type DiscountUpdatedWebhookEvent as DiscountUpdatedWebhookEvent,
     type DisputeAcceptedWebhookEvent as DisputeAcceptedWebhookEvent,
     type DisputeCancelledWebhookEvent as DisputeCancelledWebhookEvent,
     type DisputeChallengedWebhookEvent as DisputeChallengedWebhookEvent,
@@ -1646,6 +1754,8 @@ export declare namespace DodoPayments {
     type PayoutInProgressWebhookEvent as PayoutInProgressWebhookEvent,
     type PayoutOnHoldWebhookEvent as PayoutOnHoldWebhookEvent,
     type PayoutSuccessWebhookEvent as PayoutSuccessWebhookEvent,
+    type ProductCreatedWebhookEvent as ProductCreatedWebhookEvent,
+    type ProductUpdatedWebhookEvent as ProductUpdatedWebhookEvent,
     type RefundFailedWebhookEvent as RefundFailedWebhookEvent,
     type RefundSucceededWebhookEvent as RefundSucceededWebhookEvent,
     type SubscriptionActiveWebhookEvent as SubscriptionActiveWebhookEvent,
@@ -1657,8 +1767,10 @@ export declare namespace DodoPayments {
     type SubscriptionPausedWebhookEvent as SubscriptionPausedWebhookEvent,
     type SubscriptionPaymentMethodInactiveWebhookEvent as SubscriptionPaymentMethodInactiveWebhookEvent,
     type SubscriptionPlanChangedWebhookEvent as SubscriptionPlanChangedWebhookEvent,
+    type SubscriptionReactivatedWebhookEvent as SubscriptionReactivatedWebhookEvent,
     type SubscriptionRenewedWebhookEvent as SubscriptionRenewedWebhookEvent,
     type SubscriptionUnpausedWebhookEvent as SubscriptionUnpausedWebhookEvent,
+    type SubscriptionUpcomingResumeWebhookEvent as SubscriptionUpcomingResumeWebhookEvent,
     type SubscriptionUpdatePaymentMethodWebhookEvent as SubscriptionUpdatePaymentMethodWebhookEvent,
     type SubscriptionUpdatedWebhookEvent as SubscriptionUpdatedWebhookEvent,
     type UnsafeUnwrapWebhookEvent as UnsafeUnwrapWebhookEvent,

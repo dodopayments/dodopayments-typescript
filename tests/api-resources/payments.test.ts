@@ -45,6 +45,8 @@ describe('resource payments', () => {
           subscription_id: 'subscription_id',
           total_amount_gte: 0,
           total_amount_lte: 0,
+          upsell: true,
+          upsell_journey_id: 'upsell_journey_id',
         },
         { path: '/_stainless_unknown_path' },
       ),
@@ -85,6 +87,7 @@ describe('resource payments', () => {
         },
       ],
       adaptive_currency_fees_inclusive: true,
+      allow_upsell: true,
       allowed_payment_method_types: ['ach'],
       billing_currency: 'AED',
       customer_business_name: 'customer_business_name',
@@ -138,6 +141,17 @@ describe('resource payments', () => {
 
   test('retry', async () => {
     const responsePromise = client.payments.retry('payment_id');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('cancel', async () => {
+    const responsePromise = client.payments.cancel('payment_id');
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
