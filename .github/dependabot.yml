@@ -28,6 +28,11 @@ updates:
     open-pull-requests-limit: 0
     labels:
       - 'dependencies'
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
 
   # The production MCP Worker installs from its package-lock.json with `npm ci`.
   # Keep the exact @modelcontextprotocol/sdk pin and its overrides blocks in sync
@@ -38,6 +43,10 @@ updates:
     schedule:
       interval: 'weekly'
     groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       dodopayments:
         patterns:
           - 'dodopayments'
