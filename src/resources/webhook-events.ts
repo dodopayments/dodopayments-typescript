@@ -2,7 +2,6 @@
 
 import { APIResource } from '../core/resource';
 import * as DiscountsAPI from './discounts';
-import * as DisputesAPI from './disputes';
 import * as LicenseKeysAPI from './license-keys';
 import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
@@ -10,6 +9,7 @@ import * as RefundsAPI from './refunds';
 import * as SubscriptionsAPI from './subscriptions';
 import * as BalancesAPI from './credit-entitlements/balances';
 import * as CustomersAPI from './customers/customers';
+import * as DisputesAPI from './disputes/disputes';
 import * as GrantsAPI from './entitlements/grants';
 import * as InvoicesAPI from './invoices/invoices';
 import * as ProductsAPI from './products/products';
