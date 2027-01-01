@@ -4,7 +4,8 @@ import { APIPromise } from 'dodopayments/core/api-promise';
 
 import util from 'node:util';
 import DodoPayments from 'dodopayments';
-import { APIUserAbortError } from 'dodopayments';
+import { APIConnectionTimeoutError, APIUserAbortError } from 'dodopayments';
+import { getEventListeners } from 'node:events';
 const defaultFetch = fetch;
 
 describe('instantiate client', () => {
@@ -491,6 +492,46 @@ describe('idempotency', () => {
       { idempotencyKey: 'my-idempotency-key' },
     );
   });
+
+  test('each call has its own key, and its retries use the same key', async () => {
+    const keys: (string | null)[] = [];
+    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+      keys.push(new Headers(init.headers).get('X-Idempotency-Key'));
+      return keys.length % 2 === 1 ?
+          new Response(undefined, { status: 429, headers: { 'Retry-After-Ms': '1' } })
+        : new Response('{}', { headers: { 'Content-Type': 'application/json' } });
+    };
+    const client = new DodoPayments({ bearerToken: 'My Bearer Token', fetch: testFetch });
+    const options = { path: '/foo', method: 'post' as const };
+
+    await client.request(options);
+    await client.request(options);
+
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toEqual(keys[0]);
+    expect(keys[2]).toBeTruthy();
+    expect(keys[2]).not.toEqual(keys[0]);
+    expect(keys[3]).toEqual(keys[2]);
+    expect(options).toEqual({ path: '/foo', method: 'post' });
+  });
+
+  test.each([
+    { idempotencyKey: 'my-idempotency-key' },
+    { headers: { 'X-Idempotency-Key': 'my-idempotency-key' } },
+  ])('the key of the caller is used for each attempt: %j', async (options) => {
+    const keys: (string | null)[] = [];
+    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+      keys.push(new Headers(init.headers).get('X-Idempotency-Key'));
+      return keys.length === 1 ?
+          new Response(undefined, { status: 429, headers: { 'Retry-After-Ms': '1' } })
+        : new Response('{}', { headers: { 'Content-Type': 'application/json' } });
+    };
+    const client = new DodoPayments({ bearerToken: 'My Bearer Token', fetch: testFetch });
+
+    await client.post('/foo', options);
+
+    expect(keys).toEqual(['my-idempotency-key', 'my-idempotency-key']);
+  });
 });
 
 describe('request building', () => {
@@ -801,5 +842,160 @@ describe('retries', () => {
         .then((r) => r.text()),
     ).toEqual(JSON.stringify({ a: 1 }));
     expect(count).toEqual(3);
+  });
+
+  test.each<[string, Record<string, string>]>([
+    ['negative', { 'Retry-After': '-1' }],
+    ['too long', { 'Retry-After': '61' }],
+    ['too long in milliseconds', { 'Retry-After-Ms': '60001' }],
+    ['unreadable', { 'Retry-After': '1 hour' }],
+    ['past', { 'Retry-After': new Date(Date.now() - 60_000).toUTCString() }],
+    ['distant', { 'Retry-After': new Date(Date.now() + 3_600_000).toUTCString() }],
+  ])('the normal back-off replaces a retry-after value that is %s', async (_, headers) => {
+    let count = 0;
+    const testFetch = async (): Promise<Response> => {
+      if (count++ === 0) {
+        return new Response(undefined, { status: 429, headers });
+      }
+      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
+    };
+
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: testFetch,
+      maxRetries: 1,
+    });
+    const backOff = jest.spyOn(client as any, 'calculateDefaultRetryTimeoutMillis').mockReturnValue(1);
+
+    expect(await client.get('/foo')).toEqual({ a: 1 });
+    expect(count).toEqual(2);
+    expect(backOff).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['seconds', () => '30'],
+    ['a date', () => new Date(Date.now() + 30_000).toUTCString()],
+  ])('an abort ends the wait for a retry-after value in %s', async (_, retryAfter) => {
+    let count = 0;
+    const controller = new AbortController();
+    const testFetch = async (): Promise<Response> => {
+      count++;
+      setTimeout(() => controller.abort(), 10);
+      return new Response(undefined, { status: 429, headers: { 'Retry-After': retryAfter() } });
+    };
+
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: testFetch,
+      maxRetries: 1,
+    });
+    const backOff = jest.spyOn(client as any, 'calculateDefaultRetryTimeoutMillis').mockReturnValue(1);
+
+    await expect(client.get('/foo', { signal: controller.signal })).rejects.toThrow(APIUserAbortError);
+    expect(count).toEqual(1);
+    expect(backOff).not.toHaveBeenCalled();
+  });
+});
+
+describe('response body', () => {
+  const json = { 'Content-Type': 'application/json' };
+
+  /** A response with a body that does not end until the request is aborted. */
+  const stalledResponse = (signal: AbortSignal, status = 200) =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('{"a":'));
+          signal.addEventListener('abort', () => controller.error(signal.reason));
+        },
+      }),
+      { status, headers: json },
+    );
+
+  test('the timeout covers the body', async () => {
+    let signal: AbortSignal | undefined;
+    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+      signal = init.signal!;
+      return stalledResponse(signal);
+    };
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: testFetch,
+      timeout: 10,
+    });
+
+    await expect(client.get('/foo')).rejects.toThrow(APIConnectionTimeoutError);
+    expect(signal?.aborted).toBe(true);
+  });
+
+  test('the timeout covers the body of an error response', async () => {
+    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> =>
+      stalledResponse(init.signal!, 400);
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: testFetch,
+      timeout: 10,
+    });
+
+    await expect(client.get('/foo')).rejects.toMatchObject({ status: 400 });
+  });
+
+  test('the timeout does not cover the body of a raw response', async () => {
+    let signal: AbortSignal | undefined;
+    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+      signal = init.signal!;
+      return stalledResponse(signal);
+    };
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: testFetch,
+      timeout: 10,
+    });
+
+    await client.get('/foo').asResponse();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(signal?.aborted).toBe(false);
+  });
+
+  test('an abort ends the read of the body', async () => {
+    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> =>
+      stalledResponse(init.signal!);
+    const client = new DodoPayments({ bearerToken: 'My Bearer Token', fetch: testFetch });
+    const controller = new AbortController();
+
+    const request = client.get('/foo', { signal: controller.signal });
+    const response = await request.asResponse();
+    const parsed = expect(request).rejects.toThrow();
+    controller.abort();
+
+    await parsed;
+    await expect(response.text()).rejects.toThrow();
+  });
+
+  test.each<[string, () => Response]>([
+    ['JSON', () => new Response('{}', { headers: json })],
+    ['text', () => new Response('text')],
+    ['no content', () => new Response(null, { status: 204 })],
+    ['an empty body', () => new Response('', { headers: { ...json, 'Content-Length': '0' } })],
+    ['an error', () => new Response('{}', { status: 400, headers: json })],
+    ['a retry', () => new Response(undefined, { status: 429, headers: { 'Retry-After-Ms': '1' } })],
+    [
+      'a connection error',
+      () => {
+        throw new Error('connection error');
+      },
+    ],
+  ])('no abort listener stays after %s', async (_, respond) => {
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: async () => respond(),
+      maxRetries: 1,
+    });
+    jest.spyOn(client as any, 'calculateDefaultRetryTimeoutMillis').mockReturnValue(1);
+    const { signal } = new AbortController();
+
+    await client.get('/foo', { signal }).catch(() => {});
+
+    expect(getEventListeners(signal, 'abort')).toEqual([]);
   });
 });

@@ -149,5 +149,10 @@ describe('resource webhooks', () => {
     expect(() => {
       client.webhooks.unwrap(payload, { headers: undefined as any, key });
     }).toThrow('Webhook headers are required in order to unwrap');
+    for (const key of ['', 'whsec_']) {
+      expect(() => {
+        client.webhooks.unwrap(payload, { headers, key });
+      }).toThrow('Webhook key must not be null or empty in order to unwrap');
+    }
   });
 });

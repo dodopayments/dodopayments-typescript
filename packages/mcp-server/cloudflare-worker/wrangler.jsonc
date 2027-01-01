@@ -7,7 +7,8 @@
   "name": "dodopayments-api-mcp-server",
   "main": "src/index.ts",
   "compatibility_date": "2025-10-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // enable_ctx_exports: `execute` uses the `ApiOutbound` export as the network of its isolate.
+  "compatibility_flags": ["nodejs_compat", "enable_ctx_exports"],
   "worker_loaders": [{ "binding": "LOADER" }],
   // dodo-knowledge (Pinecone guide search) for the `search_docs` tool. Same Cloudflare account.
   "services": [{ "binding": "KNOWLEDGE", "service": "dodo-knowledge-mcp" }],

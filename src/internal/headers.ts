@@ -95,3 +95,25 @@ export const isEmptyHeaders = (headers: HeadersLike) => {
   for (const _ of iterateHeaders(headers)) return false;
   return true;
 };
+
+/**
+ * Finds the headers of a webhook, with names in any casing. A proxy can split the signature header
+ * or join the signatures with commas, so each version is put together with its signature again.
+ */
+export const webhookHeaders = (headers: NonNullable<HeadersLike>): Record<string, string> => {
+  // The Headers class of another fetch library is not the global one, but it has the same iterator.
+  const rows = [...iterateHeaders(Symbol.iterator in headers ? [...(headers as Headers)] : headers)];
+  const get = (name: string) =>
+    rows.flatMap(([key, value]) => (key.toLowerCase() === name && value) || []).join(' ');
+  const signatureParts = get('webhook-signature')
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  return {
+    'webhook-id': get('webhook-id'),
+    'webhook-timestamp': get('webhook-timestamp'),
+    'webhook-signature': signatureParts
+      .map((part, i) => (i % 2 ? ',' : ' ') + part)
+      .join('')
+      .trim(),
+  };
+};

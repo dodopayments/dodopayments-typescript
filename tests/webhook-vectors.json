@@ -1,0 +1,178 @@
+{
+  "description": "Webhook test vectors that all SDKs share. Sign at test time. {timestamp} is now plus timestamp_offset_seconds, in Unix seconds. {signature} is 'v1,' and the base64 HMAC-SHA256 of '<webhook-id>.<timestamp>.<payload>' with the key. {wrong_signature} is the same for a payload of 'other'. headers is a list of header lines: a name can occur twice. valid: unwrap returns the event, otherwise it raises the verification error. known_event: false means that the type is not in the SDK, so the event must not get the class of another event.",
+  "key": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+  "payload": "{\"business_id\":\"bus_1\",\"data\":{\"abandoned_at\":\"2026-12-01T10:00:00Z\",\"abandonment_reason\":\"payment_failed\",\"brand_id\":\"brand_1\",\"customer_id\":\"cus_1\",\"payment_id\":\"pay_1\",\"status\":\"abandoned\"},\"timestamp\":\"2026-12-01T10:00:00Z\",\"type\":\"abandoned_checkout.detected\"}",
+  "cases": [
+    {
+      "name": "valid",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "wrong signature",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{wrong_signature}"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "signature without a version",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "invalid"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "old timestamp",
+      "timestamp_offset_seconds": -600,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{signature}"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "several signatures",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{wrong_signature} {signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "several signatures, all wrong",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{wrong_signature} {wrong_signature}"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "title case",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["Webhook-Id", "msg_1"],
+        ["Webhook-Timestamp", "{timestamp}"],
+        ["Webhook-Signature", "{signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "upper case",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["WEBHOOK-ID", "msg_1"],
+        ["WEBHOOK-TIMESTAMP", "{timestamp}"],
+        ["WEBHOOK-SIGNATURE", "{signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "split header, valid signature last",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{wrong_signature}"],
+        ["webhook-signature", "{signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "split header, valid signature first",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{signature}"],
+        ["webhook-signature", "{wrong_signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "folded header, comma and space",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{wrong_signature}, {signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "folded header, comma",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{wrong_signature},{signature}"]
+      ],
+      "valid": true
+    },
+    {
+      "name": "folded header, all wrong",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{wrong_signature}, {wrong_signature}"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "missing id",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{signature}"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "missing timestamp",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-signature", "{signature}"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "missing signature",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"]
+      ],
+      "valid": false
+    },
+    {
+      "name": "unknown event type",
+      "timestamp_offset_seconds": 0,
+      "headers": [
+        ["webhook-id", "msg_1"],
+        ["webhook-timestamp", "{timestamp}"],
+        ["webhook-signature", "{signature}"]
+      ],
+      "payload": "{\"business_id\":\"bus_1\",\"data\":{\"id\":\"obj_1\"},\"timestamp\":\"2026-12-01T10:00:00Z\",\"type\":\"brand.new_event\"}",
+      "valid": true,
+      "known_event": false
+    }
+  ]
+}

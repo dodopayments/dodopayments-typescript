@@ -20,4 +20,5 @@ export {
   InternalServerError,
   PermissionDeniedError,
   UnprocessableEntityError,
+  WebhookVerificationError,
 } from './core/error';
