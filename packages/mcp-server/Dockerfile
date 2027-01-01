@@ -63,7 +63,7 @@ RUN apk add --no-cache nodejs npm
 ENV LD_LIBRARY_PATH=/usr/lib:/usr/local/lib
 
 # Let Deno find its glibc libraries without LD_LIBRARY_PATH too. With http transport,
-# the sandbox gets only PATH, HOME and DENO_DIR from the environment.
+# the sandbox does not get that variable from the environment.
 RUN ln -s /usr/local/lib "/usr/lib/$(uname -m)-linux-gnu"
 
 # Add non-root user

@@ -188,6 +188,8 @@ const localDenoHandler = async ({
         // Allow environment variables because instantiating the client will try to read from them,
         // even though they are not set.
         '--allow-env',
+        // Deno itself still uses the proxy. Its URL can contain a password, so the code cannot read it.
+        '--deny-env=HTTP_PROXY,HTTPS_PROXY,ALL_PROXY,http_proxy,https_proxy,all_proxy',
       ],
       printOutput: true,
       spawnOptions: {
