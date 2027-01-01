@@ -22,22 +22,16 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20'
-
-      # npm Trusted Publishing (OIDC) requires npm >= 11.5.1, but Node 20 ships
-      # npm 10.x. Pin 11.6.2 for reproducible runs (11.5.2 fixed an OIDC/
-      # provenance ordering bug; 11.6.2 resolves trusted-publishing failures
-      # seen in the wild).
-      - name: Upgrade npm for trusted publishing
-        run: npm install -g npm@11.6.2
+          # npm Trusted Publishing (OIDC) requires npm >= 11.5.1. Node 24 ships a later one.
+          node-version: '24'
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install dependencies
         run: |
@@ -61,6 +55,7 @@ jobs:
           INPUT_PATH: ${{ github.event.inputs.path }}
 
       - name: Upload MCP Server DXT GitHub release asset
+        if: github.event_name == 'release'
         run: |
           gh release upload ${{ github.event.release.tag_name }} \
             packages/mcp-server/dodopayments_api.mcpb
