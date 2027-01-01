@@ -1,6 +1,10 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
+import { once } from 'node:events';
+import type { Server } from 'node:http';
+import { isIPv6 } from 'node:net';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
+import { hostHeaderValidation } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { ClientOptions } from 'dodopayments';
 import express from 'express';
@@ -10,6 +14,14 @@ import { getStainlessApiKey, parseClientAuthHeaders } from './auth';
 import { getLogger } from './logger';
 import { McpOptions } from './options';
 import { initMcpServer, newMcpServer } from './server';
+
+/**
+ * The only variables of this server that code of a caller can see. Deno needs them to start.
+ */
+const sandboxEnv = () => {
+  const { PATH, HOME, DENO_DIR } = process.env;
+  return { PATH, HOME, DENO_DIR };
+};
 
 const newServer = async ({
   clientOptions,
@@ -26,47 +38,21 @@ const newServer = async ({
   const customInstructionsPath = mcpOptions.customInstructionsPath;
   const server = await newMcpServer({ stainlessApiKey, customInstructionsPath });
 
-  const authOptions = parseClientAuthHeaders(req, false);
-
-  let upstreamClientEnvs: Record<string, string> | undefined;
-  const clientEnvsHeader = req.headers['x-stainless-mcp-client-envs'];
-  if (typeof clientEnvsHeader === 'string') {
-    try {
-      const parsed = JSON.parse(clientEnvsHeader);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        upstreamClientEnvs = parsed;
-      }
-    } catch {
-      // Ignore malformed header
-    }
-  }
-
-  // Parse x-stainless-mcp-client-permissions header to override permission options
-  //
-  // Note: Permissions are best-effort and intended to prevent clients from doing unexpected things;
-  // they're not a hard security boundary, so we allow arbitrary, client-driven overrides.
-  //
-  // See the Stainless MCP documentation for more details.
-  let effectiveMcpOptions = mcpOptions;
-  const clientPermissionsHeader = req.headers['x-stainless-mcp-client-permissions'];
-  if (typeof clientPermissionsHeader === 'string') {
-    try {
-      const parsed = JSON.parse(clientPermissionsHeader);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        effectiveMcpOptions = {
-          ...mcpOptions,
-          ...(typeof parsed.allow_http_gets === 'boolean' && { codeAllowHttpGets: parsed.allow_http_gets }),
-          ...(Array.isArray(parsed.allowed_methods) && { codeAllowedMethods: parsed.allowed_methods }),
-          ...(Array.isArray(parsed.blocked_methods) && { codeBlockedMethods: parsed.blocked_methods }),
-        };
-        getLogger().info(
-          { clientPermissions: parsed },
-          'Overriding code execution permissions from x-stainless-mcp-client-permissions header',
-        );
-      }
-    } catch (error) {
-      getLogger().warn({ error }, 'Failed to parse x-stainless-mcp-client-permissions header');
-    }
+  // parseClientAuthHeaders throws if the Authorization header uses an unsupported
+  // scheme, or if the caller sent no credentials and the operator did not allow that.
+  let authOptions: Partial<ClientOptions>;
+  try {
+    authOptions = parseClientAuthHeaders(req, !mcpOptions.allowUnauthenticated);
+  } catch (error) {
+    res.set('WWW-Authenticate', 'Bearer realm="mcp"');
+    res.status(401).json({
+      jsonrpc: '2.0',
+      error: {
+        code: -32000,
+        message: `Unauthorized: ${error instanceof Error ? error.message : error}`,
+      },
+    });
+    return null;
   }
 
   const mcpClientInfo =
@@ -76,13 +62,15 @@ const newServer = async ({
 
   await initMcpServer({
     server: server,
-    mcpOptions: effectiveMcpOptions,
+    mcpOptions,
     clientOptions: {
       ...clientOptions,
+      // Belongs to this server, so the client that runs the code of a caller never has it.
+      webhookKey: null,
       ...authOptions,
     },
     stainlessApiKey: stainlessApiKey,
-    upstreamClientEnvs,
+    sandboxEnv: sandboxEnv(),
     mcpSessionId: (req as any).mcpSessionId,
     mcpClientInfo,
   });
@@ -136,12 +124,66 @@ const redactHeaders = (headers: Record<string, any>) => {
   return filtered;
 };
 
+/**
+ * Returns a URL for a `host` or `host:port` value.
+ */
+const urlOf = (host: string): string => `http://${isIPv6(host) ? `[${host}]` : host}`;
+
+/**
+ * Returns the host names in the values of `--allowed-hosts`, in the form that a URL has.
+ * Each value is a comma-separated list of host names or URLs.
+ */
+const parseAllowedHosts = (values: string[]): string[] =>
+  values
+    .flatMap((value) => value.split(','))
+    .map((part) => {
+      const entry = part.trim();
+      // The URL parser reads the scheme of `ftp://name` as a host, and ignores line breaks.
+      const host =
+        isIPv6(entry) ? entry : /^(?:https?:\/\/)?([^\s/?#@\\]*[^\s/?#@\\:])(?:[/?#]\S*)?$/i.exec(entry)?.[1];
+      const url = urlOf(host ?? '');
+      const hostname = URL.canParse(url) ? new URL(url).hostname : '';
+      // The URL parser also accepts `*.example.com`, but a wildcard matches nothing here.
+      if (!/^(?:\[.+\]|[\w-]+(?:\.[\w-]+)*)$/.test(hostname)) {
+        throw new Error(
+          `Invalid host name in --allowed-hosts (MCP_SERVER_ALLOWED_HOSTS): ${JSON.stringify(entry)}`,
+        );
+      }
+      return hostname;
+    });
+
+/**
+ * Refuses requests from web pages of other hosts. Clients that are not browsers send no Origin.
+ */
+const originValidation =
+  (allowedHostnames: string[]): express.RequestHandler =>
+  (req, res, next) => {
+    const { origin } = req.headers;
+    if (
+      origin === undefined ||
+      (URL.canParse(origin) && allowedHostnames.includes(new URL(origin).hostname))
+    ) {
+      next();
+      return;
+    }
+    res.status(403).json({
+      jsonrpc: '2.0',
+      error: {
+        code: -32000,
+        message: `Invalid Origin: ${origin}`,
+      },
+      id: null,
+    });
+  };
+
 export const streamableHTTPApp = ({
   clientOptions = {},
   mcpOptions,
+  host = '127.0.0.1',
 }: {
   clientOptions?: ClientOptions;
   mcpOptions: McpOptions;
+  host?: string | undefined;
 }): express.Express => {
   const app = express();
   app.set('query parser', 'extended');
@@ -194,9 +236,21 @@ export const streamableHTTPApp = ({
     }),
   );
 
+  // Comes before the host check, because health probes use the address of the container.
   app.get('/health', async (req: express.Request, res: express.Response) => {
     res.status(200).send('OK');
   });
+
+  const allowedHostnames = [
+    'localhost',
+    '127.0.0.1',
+    '[::1]',
+    new URL(urlOf(host)).hostname,
+    ...parseAllowedHosts(mcpOptions.allowedHosts ?? []),
+  ];
+  app.use(hostHeaderValidation(allowedHostnames));
+  app.use(originValidation(allowedHostnames));
+
   app.get('/', get);
   app.post('/', post({ clientOptions, mcpOptions }));
   app.delete('/', del);
@@ -207,21 +261,28 @@ export const streamableHTTPApp = ({
 export const launchStreamableHTTPServer = async ({
   mcpOptions,
   port,
+  host = '127.0.0.1',
 }: {
   mcpOptions: McpOptions;
   port: number | string | undefined;
-}) => {
-  const app = streamableHTTPApp({ mcpOptions });
-  const server = app.listen(port);
+  host?: string | undefined;
+}): Promise<Server> => {
+  const app = streamableHTTPApp({ mcpOptions, host });
+  // Node ignores the host if the port is the path of a Unix socket.
+  const server = app.listen(port as number, host);
+  await once(server, 'listening');
   const address = server.address();
 
   const logger = getLogger();
 
   if (typeof address === 'string') {
     logger.info(`MCP Server running on streamable HTTP at ${address}`);
-  } else if (address !== null) {
-    logger.info(`MCP Server running on streamable HTTP on port ${address.port}`);
   } else {
-    logger.info(`MCP Server running on streamable HTTP on port ${port}`);
+    logger.info(`MCP Server running on streamable HTTP on port ${address?.port} of ${host}`);
   }
+  if (mcpOptions.allowUnauthenticated) {
+    logger.warn('Requests without credentials are allowed, and use the API key of this server');
+  }
+
+  return server;
 };
