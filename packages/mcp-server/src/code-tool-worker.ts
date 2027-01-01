@@ -69,6 +69,9 @@ function getTSDiagnostics(code: string): string[] {
   options.target = ts.ScriptTarget.Latest;
   options.module = ts.ModuleKind.NodeNext;
   options.moduleResolution = ts.ModuleResolutionKind.NodeNext;
+  // Keep the defaults from before TypeScript 6: untyped parameters are fine, and installed `@types` packages load.
+  options.strict = false;
+  options.types = ['*'];
   const host = ts.createCompilerHost(options, true);
   const newHost: typeof host = {
     ...host,
