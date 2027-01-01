@@ -12,13 +12,18 @@ import type { McpOptions } from '../src/options';
 
 // Takes the place of the Deno process, and records what that process would get.
 let mockSandbox: { env: NodeJS.ProcessEnv; opts: Record<string, unknown> } | undefined;
+let mockRunFlags: string[] = [];
 jest.mock('@valtown/deno-http-worker', () => ({
-  newDenoHTTPWorker: async (_script: URL, options: { spawnOptions: { env: NodeJS.ProcessEnv } }) => ({
+  newDenoHTTPWorker: async (
+    _script: URL,
+    options: { runFlags: string[]; spawnOptions: { env: NodeJS.ProcessEnv } },
+  ) => ({
     addEventListener: () => {},
     terminate: () => {},
     request: (_url: string, _options: object, onResponse: (response: Readable) => void) => ({
       write: (body: string) => {
         mockSandbox = { env: options.spawnOptions.env, opts: JSON.parse(body).opts };
+        mockRunFlags = options.runFlags;
       },
       end: () => {
         const output = JSON.stringify({ is_error: false, result: 'done', log_lines: [], err_lines: [] });
@@ -42,7 +47,13 @@ jest.mock('node:child_process', () => ({
 }));
 
 const originalEnv = process.env;
-const denoEnv = { PATH: '/server/bin', HOME: '/server/home', DENO_DIR: '/server/deno' };
+const denoEnv = {
+  PATH: '/server/bin',
+  HOME: '/server/home',
+  DENO_DIR: '/server/deno',
+  HTTPS_PROXY: 'http://user:password@proxy.example.com',
+  NODE_EXTRA_CA_CERTS: '/server/ca.pem',
+};
 const callerAuth = { authorization: 'Bearer caller-token' };
 const execute = { name: 'execute', arguments: { code: 'async function run(client) {}' } };
 
@@ -92,7 +103,6 @@ describe('streamable HTTP server', () => {
   beforeEach(() => {
     mockSandbox = undefined;
     process.env = {
-      ...originalEnv,
       ...denoEnv,
       DODO_PAYMENTS_API_KEY: 'server-bearer_token',
       DODO_PAYMENTS_WEBHOOK_KEY: 'server-webhook_key',
@@ -211,6 +221,15 @@ describe('streamable HTTP server', () => {
         defaultHeaders: { 'X-Stainless-MCP': 'true' },
       },
     });
+  });
+
+  it('does not let code read the proxy URL of the server', async () => {
+    await start();
+
+    await post(callerAuth, 'tools/call', execute);
+
+    const denied = mockRunFlags.find((flag) => flag.startsWith('--deny-env='))?.split(/[=,]/);
+    expect(denied).toContain('HTTPS_PROXY');
   });
 
   it('runs code without credentials of a caller with the API key of the server, if the operator allows it', async () => {
