@@ -7,7 +7,7 @@ import { validatePositiveInteger, isAbsoluteURL, safeJSON } from './internal/uti
 import { sleep } from './internal/utils/sleep';
 export type { Logger, LogLevel } from './internal/utils/log';
 import { castToError, isAbortError } from './internal/errors';
-import type { APIResponseProps } from './internal/parse';
+import { type APIResponseProps, readBody } from './internal/parse';
 import { getPlatformHeaders } from './internal/detect-platform';
 import * as Shims from './internal/shims';
 import * as Opts from './internal/request-options';
@@ -818,7 +818,8 @@ export class DodoPayments {
     retriesRemaining: number | null,
     retryOfRequestLogID: string | undefined,
   ): Promise<APIResponseProps> {
-    const options = await optionsInput;
+    // Each call has its own copy of the options: its retries share the idempotency key, and the next call does not.
+    const options = retryOfRequestLogID === undefined ? { ...(await optionsInput) } : await optionsInput;
     const maxRetries = options.maxRetries ?? this.maxRetries;
     if (retriesRemaining == null) {
       retriesRemaining = maxRetries;
@@ -853,10 +854,13 @@ export class DodoPayments {
     }
 
     const controller = new AbortController();
-    const response = await this.fetchWithTimeout(url, req, timeout, controller).catch(castToError);
+    const abort = this._makeAbort(controller);
+    const removeAbortListener = () => req.signal?.removeEventListener('abort', abort);
+    const response = await this.fetchWithTimeout(url, req, timeout, controller, abort).catch(castToError);
     const headersTime = Date.now();
 
     if (response instanceof globalThis.Error) {
+      removeAbortListener();
       const retryMessage = `retrying, ${retriesRemaining} attempts remaining`;
       if (options.signal?.aborted) {
         throw new Errors.APIUserAbortError();
@@ -908,6 +912,7 @@ export class DodoPayments {
         // The access token can be revoked or expired: get a new one and retry the request once.
         this.#workloadIdentityRetried.add(options);
         await Shims.CancelReadableStream(response.body);
+        removeAbortListener();
         this.#workloadIdentity.invalidate(req.headers.get('authorization'));
         loggerFor(this).info(`${responseInfo} - retrying with a new workload identity access token`);
         return this.makeRequest(options, retriesRemaining, retryOfRequestLogID ?? requestLogID);
@@ -919,6 +924,7 @@ export class DodoPayments {
 
         // We don't need the body of this response.
         await Shims.CancelReadableStream(response.body);
+        removeAbortListener();
         loggerFor(this).info(`${responseInfo} - ${retryMessage}`);
         loggerFor(this).debug(
           `[${requestLogID}] response error (${retryMessage})`,
@@ -942,7 +948,9 @@ export class DodoPayments {
 
       loggerFor(this).info(`${responseInfo} - ${retryMessage}`);
 
-      const errText = await response.text().catch((err: any) => castToError(err).message);
+      const errText = await readBody(response.text(), { timeout, controller, removeAbortListener }).catch(
+        (err: any) => castToError(err).message,
+      );
       const errJSON = safeJSON(errText) as any;
       const errMessage = errJSON ? undefined : errText;
 
@@ -974,7 +982,15 @@ export class DodoPayments {
       }),
     );
 
-    return { response, options, controller, requestLogID, retryOfRequestLogID, startTime };
+    return {
+      response,
+      options,
+      controller,
+      requestLogID,
+      retryOfRequestLogID,
+      startTime,
+      removeAbortListener,
+    };
   }
 
   getAPIList<Item, PageClass extends Pagination.AbstractPage<Item> = Pagination.AbstractPage<Item>>(
@@ -1006,9 +1022,9 @@ export class DodoPayments {
     init: RequestInit | undefined,
     ms: number,
     controller: AbortController,
+    abort: () => void = this._makeAbort(controller),
   ): Promise<Response> {
     const { signal, method, ...options } = init || {};
-    const abort = this._makeAbort(controller);
     if (signal) signal.addEventListener('abort', abort, { once: true });
 
     const timeout = setTimeout(abort, ms);
@@ -1066,21 +1082,20 @@ export class DodoPayments {
     requestLogID: string,
     responseHeaders?: Headers | undefined,
   ): Promise<APIResponseProps> {
+    const upToAMinute = (millis: number | undefined): millis is number =>
+      millis !== undefined && millis >= 0 && millis <= 60 * 1000;
     let timeoutMillis: number | undefined;
 
     // Note the `retry-after-ms` header may not be standard, but is a good idea and we'd like proactive support for it.
     const retryAfterMillisHeader = responseHeaders?.get('retry-after-ms');
     if (retryAfterMillisHeader) {
-      const timeoutMs = parseFloat(retryAfterMillisHeader);
-      if (!Number.isNaN(timeoutMs)) {
-        timeoutMillis = timeoutMs;
-      }
+      timeoutMillis = Number(retryAfterMillisHeader);
     }
 
     // About the Retry-After header: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After
     const retryAfterHeader = responseHeaders?.get('retry-after');
-    if (retryAfterHeader && !timeoutMillis) {
-      const timeoutSeconds = parseFloat(retryAfterHeader);
+    if (retryAfterHeader && !upToAMinute(timeoutMillis)) {
+      const timeoutSeconds = Number(retryAfterHeader);
       if (!Number.isNaN(timeoutSeconds)) {
         timeoutMillis = timeoutSeconds * 1000;
       } else {
@@ -1088,13 +1103,16 @@ export class DodoPayments {
       }
     }
 
-    // If the API asks us to wait a certain amount of time, just do what it
-    // says, but otherwise calculate a default
-    if (timeoutMillis === undefined) {
+    // If the API asks us to wait up to a minute, just do what it says, but
+    // otherwise calculate a default
+    if (!upToAMinute(timeoutMillis)) {
       const maxRetries = options.maxRetries ?? this.maxRetries;
       timeoutMillis = this.calculateDefaultRetryTimeoutMillis(retriesRemaining, maxRetries);
     }
-    await sleep(timeoutMillis);
+    await sleep(timeoutMillis, options.signal);
+    if (options.signal?.aborted) {
+      throw new Errors.APIUserAbortError();
+    }
 
     return this.makeRequest(options, retriesRemaining - 1, requestLogID);
   }
@@ -1259,6 +1277,7 @@ export class DodoPayments {
   static InternalServerError = Errors.InternalServerError;
   static PermissionDeniedError = Errors.PermissionDeniedError;
   static UnprocessableEntityError = Errors.UnprocessableEntityError;
+  static WebhookVerificationError = Errors.WebhookVerificationError;
 
   static toFile = Uploads.toFile;
 

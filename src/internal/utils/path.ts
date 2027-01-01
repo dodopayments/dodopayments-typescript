@@ -84,5 +84,9 @@ export const createPathTagFunction = (pathEncoder = encodeURIPath) =>
 
 /**
  * URI-encodes path params and ensures no unsafe /./ or /../ path segments are introduced.
+ * An empty param is an error, because the path would name another endpoint.
  */
-export const path = /* @__PURE__ */ createPathTagFunction(encodeURIPath);
+export const path = /* @__PURE__ */ createPathTagFunction((param) => {
+  if (!param) throw new DodoPaymentsError('Expected a non-empty value for each path parameter');
+  return encodeURIPath(param);
+});

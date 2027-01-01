@@ -4,6 +4,8 @@ import { apiTokenFor, dodoAuthConfig, type DodoAuthConfig } from './dodo-auth';
 import { CORS_HEADERS, serveMcp, signInChallenge, transportGate, type McpDeps } from './mcp';
 import { authenticate, discoveryResponse } from './oauth';
 
+export { ApiOutbound } from './outbound';
+
 const DEFAULT_PROFILE_URL = 'https://app.dodopayments.com/settings?tab=connected-apps';
 // The custom domain of the Worker. The `*.workers.dev` names are also allowed.
 const PRODUCTION_HOST = 'mcp.dodopayments.com';

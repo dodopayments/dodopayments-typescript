@@ -24,7 +24,8 @@ async function loadBundle(entry) {
             namespace: 'fixture',
           }));
           plugin.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({
-            contents: 'export class WorkerEntrypoint {}\nexport const env = {};',
+            contents:
+              'export class WorkerEntrypoint {}\nexport const env = {};\nexport const exports = { ApiOutbound: () => ({}) };',
           }));
         },
       },
