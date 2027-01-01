@@ -26,8 +26,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
     "@modelcontextprotocol/server": "2.6.0",
-    "dodopayments": "2.70.2",
-    "dodopayments-mcp": "2.70.2",
+    "dodopayments": "2.71.0",
+    "dodopayments-mcp": "2.71.0",
     "hono": "^5.0.6",
     "zod": "4.6.7"
   },
