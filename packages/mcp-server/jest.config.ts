@@ -23,7 +23,7 @@ const config: JestConfigWithTsJest = {
     'code-tool-paths\\.cjs$': '<rootDir>/src/code-tool-paths.cts',
   },
   modulePathIgnorePatterns: ['<rootDir>/dist/'],
-  testPathIgnorePatterns: ['scripts'],
+  testPathIgnorePatterns: ['scripts', '<rootDir>/cloudflare-worker/'],
 };
 
 export default config;

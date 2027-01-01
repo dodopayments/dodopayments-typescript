@@ -232,22 +232,38 @@ const localDenoHandler = async ({
 
   const allowRead = allowReadPaths.join(',');
 
-  const worker = await newDenoHTTPWorker(url.pathToFileURL(workerPath), {
-    denoExecutable: denoPath,
-    runFlags: [
-      `--node-modules-dir=manual`,
-      `--allow-read=${allowRead}`,
-      `--allow-net=${baseURLHostname}`,
-      // Allow environment variables because instantiating the client will try to read from them,
-      // even though they are not set.
-      '--allow-env',
-    ],
-    printOutput: true,
-    spawnOptions: {
-      cwd: path.dirname(workerPath),
-      env: reqContext.sandboxEnv ?? process.env,
-    },
-  });
+  let worker: Awaited<ReturnType<typeof newDenoHTTPWorker>>;
+  try {
+    worker = await newDenoHTTPWorker(url.pathToFileURL(workerPath), {
+      denoExecutable: denoPath,
+      runFlags: [
+        `--node-modules-dir=manual`,
+        `--allow-read=${allowRead}`,
+        `--allow-net=${baseURLHostname}`,
+        // Allow environment variables because instantiating the client will try to read from them,
+        // even though they are not set.
+        '--allow-env',
+      ],
+      printOutput: true,
+      spawnOptions: {
+        cwd: path.dirname(workerPath),
+        env: reqContext.sandboxEnv ?? process.env,
+      },
+    });
+  } catch (err) {
+    // The sandbox needs net permission for a Unix socket, which Deno only accepts since 2.9.
+    const { execFileSync } = await import('node:child_process');
+    const version = execFileSync(denoPath, ['--version'], { encoding: 'utf8' }).match(
+      /^deno (\d+)\.(\d+)\S*/,
+    );
+    if (version && (Number(version[1]) < 2 || (Number(version[1]) === 2 && Number(version[2]) < 9))) {
+      return asErrorResult(
+        `Code execution requires Deno 2.9 or later, but found ${version[0]}. ` +
+          'Run `deno upgrade`, or install the latest version from https://deno.land.',
+      );
+    }
+    throw err;
+  }
 
   try {
     const resp = await new Promise<Response>((resolve, reject) => {
