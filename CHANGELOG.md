@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.71.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.70.2...v2.71.0) (2027-01-01)
+
+
+### Features
+
+* **mcp:** publish the Docker image for arm64 too ([0704b0b](https://github.com/dodopayments/dodopayments-typescript/commit/0704b0b849781b221090bfb4f09129af9dd50979))
+
+
+### Bug Fixes
+
+* **mcp:** execute uses the proxy and CA settings of the server again with http transport ([0704b0b](https://github.com/dodopayments/dodopayments-typescript/commit/0704b0b849781b221090bfb4f09129af9dd50979))
+* **mcp:** execute works with current Deno versions, and needs Deno 2.9 or later ([0704b0b](https://github.com/dodopayments/dodopayments-typescript/commit/0704b0b849781b221090bfb4f09129af9dd50979))
+* **mcp:** install with npm 12, without eight unused dependencies ([0704b0b](https://github.com/dodopayments/dodopayments-typescript/commit/0704b0b849781b221090bfb4f09129af9dd50979))
+* **mcp:** need zod 4.6.6 or later, for a security fix ([0704b0b](https://github.com/dodopayments/dodopayments-typescript/commit/0704b0b849781b221090bfb4f09129af9dd50979))
+* **mcp:** report the released version as the version of the server ([0704b0b](https://github.com/dodopayments/dodopayments-typescript/commit/0704b0b849781b221090bfb4f09129af9dd50979))
+
 ## [2.70.2](https://github.com/dodopayments/dodopayments-typescript/compare/v2.70.1...v2.70.2) (2027-01-01)
 
 
