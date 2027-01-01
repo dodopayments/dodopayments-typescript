@@ -16,12 +16,28 @@ import { McpOptions } from './options';
 import { initMcpServer, newMcpServer } from './server';
 
 /**
- * The only variables of this server that code of a caller can see. Deno needs them to start.
+ * The only variables of this server that the sandbox for the code of a caller gets. Deno needs them to start,
+ * and to reach the API through the proxy and with the certificates of this server.
  */
-const sandboxEnv = () => {
-  const { PATH, HOME, DENO_DIR } = process.env;
-  return { PATH, HOME, DENO_DIR };
-};
+const sandboxEnvNames = [
+  'PATH',
+  'HOME',
+  'DENO_DIR',
+  'HTTP_PROXY',
+  'HTTPS_PROXY',
+  'ALL_PROXY',
+  'NO_PROXY',
+  'http_proxy',
+  'https_proxy',
+  'all_proxy',
+  'no_proxy',
+  'DENO_CERT',
+  'DENO_TLS_CA_STORE',
+  'NODE_EXTRA_CA_CERTS',
+  'SSL_CERT_FILE',
+  'SSL_CERT_DIR',
+];
+const sandboxEnv = () => Object.fromEntries(sandboxEnvNames.map((name) => [name, process.env[name]]));
 
 const newServer = async ({
   clientOptions,
