@@ -214,6 +214,12 @@ export interface GetDispute {
   respond_by: string;
 
   /**
+   * The last save of the draft evidence of the merchant. Null when the dispute has
+   * no draft.
+   */
+  draft_updated_at?: string | null;
+
+  /**
    * Dodo's fee for this dispute, net of reversals. It changes when the dispute is
    * resolved through Visa RDR. Null when no fee applies.
    */
@@ -225,9 +231,26 @@ export interface GetDispute {
   is_resolved_by_rdr?: boolean | null;
 
   /**
+   * The card network that has the reason code in its code list, for example `visa`
+   * or `upi`. If no list has the code, this is the network of the payment.
+   */
+  network?: string | null;
+
+  /**
+   * The reason code that the card network gave to the dispute, for example `10.4`.
+   */
+  network_reason_code?: string | null;
+
+  /**
    * Reason for the dispute
    */
   reason?: string | null;
+
+  /**
+   * A short name for the dispute reason, for example "Fraud: card-absent
+   * transaction".
+   */
+  reason_title?: string | null;
 
   /**
    * Remarks
@@ -298,12 +321,309 @@ export interface DisputeListResponse {
   respond_by: string;
 
   /**
+   * The email of the customer who filed the dispute. Null when the dispute has no
+   * customer.
+   */
+  customer_email?: string | null;
+
+  /**
+   * The last save of the draft evidence of the merchant. Null when the dispute has
+   * no draft.
+   */
+  draft_updated_at?: string | null;
+
+  /**
    * Whether the dispute was resolved by Rapid Dispute Resolution
    */
   is_resolved_by_rdr?: boolean | null;
+
+  /**
+   * The card network that has the reason code in its code list, for example `visa`
+   * or `upi`. If no list has the code, this is the network of the payment.
+   */
+  network?: string | null;
+
+  /**
+   * The reason code that the card network gave to the dispute, for example `10.4`.
+   */
+  network_reason_code?: string | null;
+
+  /**
+   * A short name for the dispute reason, for example "Fraud: card-absent
+   * transaction".
+   */
+  reason_title?: string | null;
 }
 
 export interface DisputeListParams extends DefaultPageNumberPaginationParams {
+  /**
+   * Get the disputes with an `amount` that is equal to or more than this value, in
+   * the smallest unit of the dispute currency.
+   */
+  amount_gte?: number;
+
+  /**
+   * Get the disputes with an `amount` that is equal to or less than this value, in
+   * the smallest unit of the dispute currency.
+   */
+  amount_lte?: number;
+
+  /**
+   * Filter by the billing country of the disputed payment. Each dispute in the list
+   * is for a payment with one of these countries.
+   */
+  billing_country?: Array<
+    | 'AF'
+    | 'AX'
+    | 'AL'
+    | 'DZ'
+    | 'AS'
+    | 'AD'
+    | 'AO'
+    | 'AI'
+    | 'AQ'
+    | 'AG'
+    | 'AR'
+    | 'AM'
+    | 'AW'
+    | 'AU'
+    | 'AT'
+    | 'AZ'
+    | 'BS'
+    | 'BH'
+    | 'BD'
+    | 'BB'
+    | 'BY'
+    | 'BE'
+    | 'BZ'
+    | 'BJ'
+    | 'BM'
+    | 'BT'
+    | 'BO'
+    | 'BQ'
+    | 'BA'
+    | 'BW'
+    | 'BV'
+    | 'BR'
+    | 'IO'
+    | 'BN'
+    | 'BG'
+    | 'BF'
+    | 'BI'
+    | 'KH'
+    | 'CM'
+    | 'CA'
+    | 'CV'
+    | 'KY'
+    | 'CF'
+    | 'TD'
+    | 'CL'
+    | 'CN'
+    | 'CX'
+    | 'CC'
+    | 'CO'
+    | 'KM'
+    | 'CG'
+    | 'CD'
+    | 'CK'
+    | 'CR'
+    | 'CI'
+    | 'HR'
+    | 'CU'
+    | 'CW'
+    | 'CY'
+    | 'CZ'
+    | 'DK'
+    | 'DJ'
+    | 'DM'
+    | 'DO'
+    | 'EC'
+    | 'EG'
+    | 'SV'
+    | 'GQ'
+    | 'ER'
+    | 'EE'
+    | 'ET'
+    | 'FK'
+    | 'FO'
+    | 'FJ'
+    | 'FI'
+    | 'FR'
+    | 'GF'
+    | 'PF'
+    | 'TF'
+    | 'GA'
+    | 'GM'
+    | 'GE'
+    | 'DE'
+    | 'GH'
+    | 'GI'
+    | 'GR'
+    | 'GL'
+    | 'GD'
+    | 'GP'
+    | 'GU'
+    | 'GT'
+    | 'GG'
+    | 'GN'
+    | 'GW'
+    | 'GY'
+    | 'HT'
+    | 'HM'
+    | 'VA'
+    | 'HN'
+    | 'HK'
+    | 'HU'
+    | 'IS'
+    | 'IN'
+    | 'ID'
+    | 'IR'
+    | 'IQ'
+    | 'IE'
+    | 'IM'
+    | 'IL'
+    | 'IT'
+    | 'JM'
+    | 'JP'
+    | 'JE'
+    | 'JO'
+    | 'KZ'
+    | 'KE'
+    | 'KI'
+    | 'KP'
+    | 'KR'
+    | 'KW'
+    | 'KG'
+    | 'LA'
+    | 'LV'
+    | 'LB'
+    | 'LS'
+    | 'LR'
+    | 'LY'
+    | 'LI'
+    | 'LT'
+    | 'LU'
+    | 'MO'
+    | 'MK'
+    | 'MG'
+    | 'MW'
+    | 'MY'
+    | 'MV'
+    | 'ML'
+    | 'MT'
+    | 'MH'
+    | 'MQ'
+    | 'MR'
+    | 'MU'
+    | 'YT'
+    | 'MX'
+    | 'FM'
+    | 'MD'
+    | 'MC'
+    | 'MN'
+    | 'ME'
+    | 'MS'
+    | 'MA'
+    | 'MZ'
+    | 'MM'
+    | 'NA'
+    | 'NR'
+    | 'NP'
+    | 'NL'
+    | 'NC'
+    | 'NZ'
+    | 'NI'
+    | 'NE'
+    | 'NG'
+    | 'NU'
+    | 'NF'
+    | 'MP'
+    | 'NO'
+    | 'OM'
+    | 'PK'
+    | 'PW'
+    | 'PS'
+    | 'PA'
+    | 'PG'
+    | 'PY'
+    | 'PE'
+    | 'PH'
+    | 'PN'
+    | 'PL'
+    | 'PT'
+    | 'PR'
+    | 'QA'
+    | 'RE'
+    | 'RO'
+    | 'RU'
+    | 'RW'
+    | 'BL'
+    | 'SH'
+    | 'KN'
+    | 'LC'
+    | 'MF'
+    | 'PM'
+    | 'VC'
+    | 'WS'
+    | 'SM'
+    | 'ST'
+    | 'SA'
+    | 'SN'
+    | 'RS'
+    | 'SC'
+    | 'SL'
+    | 'SG'
+    | 'SX'
+    | 'SK'
+    | 'SI'
+    | 'SB'
+    | 'SO'
+    | 'ZA'
+    | 'GS'
+    | 'SS'
+    | 'ES'
+    | 'LK'
+    | 'SD'
+    | 'SR'
+    | 'SJ'
+    | 'SZ'
+    | 'SE'
+    | 'CH'
+    | 'SY'
+    | 'TW'
+    | 'TJ'
+    | 'TZ'
+    | 'TH'
+    | 'TL'
+    | 'TG'
+    | 'TK'
+    | 'TO'
+    | 'TT'
+    | 'TN'
+    | 'TR'
+    | 'TM'
+    | 'TC'
+    | 'TV'
+    | 'UG'
+    | 'UA'
+    | 'AE'
+    | 'GB'
+    | 'UM'
+    | 'US'
+    | 'UY'
+    | 'UZ'
+    | 'VU'
+    | 'VE'
+    | 'VN'
+    | 'VG'
+    | 'VI'
+    | 'WF'
+    | 'EH'
+    | 'YE'
+    | 'ZM'
+    | 'ZW'
+  >;
+
   /**
    * Get events after this created time
    */
@@ -313,6 +633,156 @@ export interface DisputeListParams extends DefaultPageNumberPaginationParams {
    * Get events created before this time
    */
   created_at_lte?: string;
+
+  /**
+   * Filter by the currency of the disputed amount.
+   */
+  currency?:
+    | 'AED'
+    | 'ALL'
+    | 'AMD'
+    | 'ANG'
+    | 'AOA'
+    | 'ARS'
+    | 'AUD'
+    | 'AWG'
+    | 'AZN'
+    | 'BAM'
+    | 'BBD'
+    | 'BDT'
+    | 'BGN'
+    | 'BHD'
+    | 'BIF'
+    | 'BMD'
+    | 'BND'
+    | 'BOB'
+    | 'BRL'
+    | 'BSD'
+    | 'BWP'
+    | 'BYN'
+    | 'BZD'
+    | 'CAD'
+    | 'CHF'
+    | 'CLP'
+    | 'CNY'
+    | 'COP'
+    | 'CRC'
+    | 'CUP'
+    | 'CVE'
+    | 'CZK'
+    | 'DJF'
+    | 'DKK'
+    | 'DOP'
+    | 'DZD'
+    | 'EGP'
+    | 'ETB'
+    | 'EUR'
+    | 'FJD'
+    | 'FKP'
+    | 'GBP'
+    | 'GEL'
+    | 'GHS'
+    | 'GIP'
+    | 'GMD'
+    | 'GNF'
+    | 'GTQ'
+    | 'GYD'
+    | 'HKD'
+    | 'HNL'
+    | 'HRK'
+    | 'HTG'
+    | 'HUF'
+    | 'IDR'
+    | 'ILS'
+    | 'INR'
+    | 'IQD'
+    | 'JMD'
+    | 'JOD'
+    | 'JPY'
+    | 'KES'
+    | 'KGS'
+    | 'KHR'
+    | 'KMF'
+    | 'KRW'
+    | 'KWD'
+    | 'KYD'
+    | 'KZT'
+    | 'LAK'
+    | 'LBP'
+    | 'LKR'
+    | 'LRD'
+    | 'LSL'
+    | 'LYD'
+    | 'MAD'
+    | 'MDL'
+    | 'MGA'
+    | 'MKD'
+    | 'MMK'
+    | 'MNT'
+    | 'MOP'
+    | 'MRU'
+    | 'MUR'
+    | 'MVR'
+    | 'MWK'
+    | 'MXN'
+    | 'MYR'
+    | 'MZN'
+    | 'NAD'
+    | 'NGN'
+    | 'NIO'
+    | 'NOK'
+    | 'NPR'
+    | 'NZD'
+    | 'OMR'
+    | 'PAB'
+    | 'PEN'
+    | 'PGK'
+    | 'PHP'
+    | 'PKR'
+    | 'PLN'
+    | 'PYG'
+    | 'QAR'
+    | 'RON'
+    | 'RSD'
+    | 'RUB'
+    | 'RWF'
+    | 'SAR'
+    | 'SBD'
+    | 'SCR'
+    | 'SEK'
+    | 'SGD'
+    | 'SHP'
+    | 'SLE'
+    | 'SLL'
+    | 'SOS'
+    | 'SRD'
+    | 'SSP'
+    | 'STN'
+    | 'SVC'
+    | 'SZL'
+    | 'THB'
+    | 'TND'
+    | 'TOP'
+    | 'TRY'
+    | 'TTD'
+    | 'TWD'
+    | 'TZS'
+    | 'UAH'
+    | 'UGX'
+    | 'USD'
+    | 'UYU'
+    | 'UZS'
+    | 'VES'
+    | 'VND'
+    | 'VUV'
+    | 'WST'
+    | 'XAF'
+    | 'XCD'
+    | 'XOF'
+    | 'XPF'
+    | 'YER'
+    | 'ZAR'
+    | 'ZMW';
 
   /**
    * Filter by customer_id
@@ -325,6 +795,12 @@ export interface DisputeListParams extends DefaultPageNumberPaginationParams {
   dispute_stage?: 'pre_dispute' | 'dispute' | 'pre_arbitration';
 
   /**
+   * Filter by more than one stage. Each dispute in the list has one of these stages.
+   * With `dispute_stage`, each dispute must also have that stage.
+   */
+  dispute_stages?: Array<DisputeStage>;
+
+  /**
    * Filter by dispute status
    */
   dispute_status?:
@@ -335,6 +811,24 @@ export interface DisputeListParams extends DefaultPageNumberPaginationParams {
     | 'dispute_challenged'
     | 'dispute_won'
     | 'dispute_lost';
+
+  /**
+   * Filter by more than one status. Each dispute in the list has one of these
+   * statuses. With `dispute_status`, each dispute must also have that status.
+   */
+  dispute_statuses?: Array<DisputeStatus>;
+
+  /**
+   * The column that sets the order. The default is `created_at`. With `respond_by`,
+   * open disputes are first, then the deadline in the direction of `sort_order`. To
+   * show the nearest deadline first, send `sort_order=asc`.
+   */
+  sort_by?: 'created_at' | 'respond_by';
+
+  /**
+   * The sort direction. The default is `desc`.
+   */
+  sort_order?: 'asc' | 'desc';
 }
 
 export interface DisputeChallengeParams {
