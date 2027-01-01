@@ -4,8 +4,9 @@
   "compilerOptions": {
     "target": "es2022",
     "lib": ["es2022"],
+    "types": ["node", "jest"],
     "module": "commonjs",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
     "paths": {
       "dodopayments-mcp/*": ["./src/*"],

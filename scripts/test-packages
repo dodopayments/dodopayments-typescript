@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+# Installs the packed packages into an empty project, and uses them there.
+# usage: ./scripts/test-packages <node|bun|deno> <directory with the .tgz files>
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+RUNTIME="$1"
+PACKED="$(cd "$2" && pwd)"
+
+PROJECT="$(mktemp -d)"
+trap 'rm -rf "$PROJECT"' EXIT
+cp tests/packages/use-packages.mjs "$PROJECT"
+cd "$PROJECT"
+echo '{ "private": true }' > package.json
+
+echo "==> Using the packages on $RUNTIME"
+case "$RUNTIME" in
+  node)
+    npm install --no-audit --no-fund "$PACKED"/*.tgz
+    node use-packages.mjs
+    ;;
+  bun)
+    bun add "$PACKED"/dodopayments-[0-9]*.tgz
+    bun use-packages.mjs
+    ;;
+  deno)
+    # Deno cannot install a tarball, but it can use what npm installed.
+    npm install --no-audit --no-fund "$PACKED"/dodopayments-[0-9]*.tgz
+    deno run --allow-all --node-modules-dir=manual use-packages.mjs
+    ;;
+  *)
+    echo "Unknown runtime: $RUNTIME" >&2
+    exit 1
+    ;;
+esac

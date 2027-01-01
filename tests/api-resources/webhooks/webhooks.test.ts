@@ -111,13 +111,13 @@ describe('resource webhooks', () => {
     };
     client.webhooks.unwrap(payload, { headers, key });
     client.withOptions({ webhookKey: key }).webhooks.unwrap(payload, { headers });
-    client.withOptions({ webhookKey: 'whsec_aaaaaaaaaa==' }).webhooks.unwrap(payload, { headers, key });
+    client.withOptions({ webhookKey: 'whsec_aaaaaaaaaQ==' }).webhooks.unwrap(payload, { headers, key });
     expect(() => {
-      const wrongKey = 'whsec_aaaaaaaaaa==';
+      const wrongKey = 'whsec_aaaaaaaaaQ==';
       client.webhooks.unwrap(payload, { headers, key: wrongKey });
     }).toThrow('No matching signature found');
     expect(() => {
-      const wrongKey = 'whsec_aaaaaaaaaa==';
+      const wrongKey = 'whsec_aaaaaaaaaQ==';
       client.withOptions({ webhookKey: wrongKey }).webhooks.unwrap(payload, { headers });
     }).toThrow('No matching signature found');
     expect(() => {
