@@ -1,8 +1,14 @@
-import { createPathTagFunction, encodeURIPath } from 'dodopayments/internal/utils/path';
+import { createPathTagFunction, encodeURIPath, path } from 'dodopayments/internal/utils/path';
 import { inspect } from 'node:util';
 import { runInNewContext } from 'node:vm';
 
 describe('path template tag function', () => {
+  test('rejects an empty path parameter', () => {
+    expect(() => path`/a/${''}`).toThrow('Expected a non-empty value for each path parameter');
+    expect(() => path`/a/${''}/b`).toThrow('Expected a non-empty value for each path parameter');
+    expect(path`/a/${'0'}/b?c=${''}`).toBe('/a/0/b?c=');
+  });
+
   test('validates input', () => {
     const testParams = ['', '.', '..', 'x', '%2e', '%2E', '%2e%2e', '%2E%2e', '%2e%2E', '%2E%2E'];
     const testCases = [

@@ -21,6 +21,14 @@ case "$RUNTIME" in
   node)
     npm install --no-audit --no-fund "$PACKED"/*.tgz
     node use-packages.mjs
+
+    echo "==> Compiling a project that leaves out the types of Node.js"
+    # A lockfile can keep the lowest version of a dependency that the SDK allows.
+    LOWEST="$(node -p "Object.entries(require('./node_modules/dodopayments/package.json').dependencies ?? {}).map(([name, range]) => name + '@' + range.replace('^', '')).join(' ')")"
+    npm install --no-audit --no-fund typescript $LOWEST
+    echo "import Client from 'dodopayments'; export { Client }; export const timer: number = setTimeout(() => {}, 0);" > browser.ts
+    echo '{ "compilerOptions": { "strict": true, "noEmit": true, "target": "es2022", "lib": ["es2022", "dom"], "module": "esnext", "moduleResolution": "bundler", "types": [] }, "files": ["browser.ts"] }' > tsconfig.json
+    node_modules/.bin/tsc
     ;;
   bun)
     bun add "$PACKED"/dodopayments-[0-9]*.tgz

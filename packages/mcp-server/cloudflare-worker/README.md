@@ -17,7 +17,7 @@ Security model:
 
 - Each execution gets its own V8 isolate with no shared state between calls.
 - The isolate runs with the **caller's own** API key (same trust level as a direct API call); no shared or privileged credential is exposed to user code.
-- Outbound `fetch` is enabled so the code can reach the DodoPayments API. The isolate cannot read the parent worker's bindings (KV, secrets) — it only receives what is explicitly passed in `env`.
+- The isolate can send requests only to the DodoPayments API host of the caller's mode (`src/outbound.ts`). It cannot open sockets. It cannot read the parent worker's bindings (KV, secrets) — it only receives what is explicitly passed in `env`.
 
 Requirements:
 

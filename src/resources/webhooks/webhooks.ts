@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../core/resource';
+import * as Errors from '../../core/error';
 import * as DiscountsAPI from '../discounts';
 import * as LicenseKeysAPI from '../license-keys';
 import * as MiscAPI from '../misc';
@@ -16,10 +17,10 @@ import * as InvoicesAPI from '../invoices/invoices';
 import * as ProductsAPI from '../products/products';
 import * as HeadersAPI from './headers';
 import { HeaderRetrieveResponse, HeaderUpdateParams, Headers } from './headers';
-import { Webhook } from 'standardwebhooks';
+import { Webhook, WebhookVerificationError } from 'standardwebhooks';
 import { APIPromise } from '../../core/api-promise';
 import { CursorPagePagination, type CursorPagePaginationParams, PagePromise } from '../../core/pagination';
-import { buildHeaders } from '../../internal/headers';
+import { HeadersLike, buildHeaders, webhookHeaders } from '../../internal/headers';
 import { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
@@ -117,13 +118,22 @@ export class Webhooks extends APIResource {
 
   unwrap(
     body: string,
-    { headers, key }: { headers: Record<string, string>; key?: string },
+    { headers, key }: { headers: NonNullable<HeadersLike>; key?: string },
   ): UnwrapWebhookEvent {
-    if (!headers) throw new Error('Webhook headers are required in order to unwrap');
+    if (!headers) {
+      throw new Errors.WebhookVerificationError({
+        message: 'Webhook headers are required in order to unwrap',
+      });
+    }
     const keyStr: string | null = key === undefined ? this._client.webhookKey : key;
     if (keyStr === null) throw new Error('Webhook key must not be null in order to unwrap');
     const wh = new Webhook(keyStr);
-    wh.verify(body, headers);
+    try {
+      wh.verify(body, webhookHeaders(headers));
+    } catch (err) {
+      if (!(err instanceof WebhookVerificationError)) throw err;
+      throw new Errors.WebhookVerificationError({ message: err.message, cause: err });
+    }
     return JSON.parse(body) as UnwrapWebhookEvent;
   }
 
