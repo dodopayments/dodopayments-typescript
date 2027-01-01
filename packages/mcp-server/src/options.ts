@@ -10,6 +10,7 @@ export type CLIOptions = McpOptions & {
   debug: boolean;
   logFormat: 'json' | 'pretty';
   transport: 'stdio' | 'http';
+  host: string;
   port: number | undefined;
   socket: string | undefined;
 };
@@ -20,6 +21,8 @@ export type McpOptions = {
   stainlessApiKey?: string | undefined;
   docsSearchMode?: 'local' | undefined;
   docsDir?: string | undefined;
+  allowUnauthenticated?: boolean | undefined;
+  allowedHosts?: string[] | undefined;
   codeAllowHttpGets?: boolean | undefined;
   codeAllowedMethods?: string[] | undefined;
   codeBlockedMethods?: string[] | undefined;
@@ -31,6 +34,17 @@ export type McpCodeExecutionMode = 'local';
 
 export function parseCLIOptions(): CLIOptions {
   const opts = yargs(hideBin(process.argv))
+    .option('allow-unauthenticated', {
+      type: 'boolean',
+      description:
+        'With http transport, also serve requests without credentials, using the API key of this server. Everyone who can reach the server can then use and read that key. If unset, these requests get status 401.',
+    })
+    .option('allowed-hosts', {
+      type: 'string',
+      array: true,
+      description:
+        'With http transport, further host names to accept in the Host and Origin headers, for example the public name of a proxy. Separate names with commas. localhost and the --host address are always accepted.',
+    })
     .option('code-allow-http-gets', {
       type: 'boolean',
       description:
@@ -71,6 +85,12 @@ export function parseCLIOptions(): CLIOptions {
       default: 'local',
       description:
         "Documentation search will use an in-memory search index built from embedded SDK method data and optional local docs files; the 'stainless-api' option is unavailable.",
+    })
+    .option('host', {
+      type: 'string',
+      default: '127.0.0.1',
+      description:
+        'Address to listen on if using http transport. Use 0.0.0.0 to accept connections from other machines or from outside a container.',
     })
     .option('log-format', {
       type: 'string',
@@ -134,6 +154,8 @@ export function parseCLIOptions(): CLIOptions {
     stainlessApiKey: argv.stainlessApiKey,
     docsSearchMode: argv.docsSearchMode as 'local' | undefined,
     docsDir: argv.docsDir,
+    allowUnauthenticated: argv.allowUnauthenticated,
+    allowedHosts: argv.allowedHosts,
     codeAllowHttpGets: argv.codeAllowHttpGets,
     codeAllowedMethods: argv.codeAllowedMethods,
     codeBlockedMethods: argv.codeBlockedMethods,
@@ -141,6 +163,7 @@ export function parseCLIOptions(): CLIOptions {
     customInstructionsPath: argv.customInstructionsPath,
     transport,
     logFormat,
+    host: argv.host,
     port: argv.port,
     socket: argv.socket,
   };
