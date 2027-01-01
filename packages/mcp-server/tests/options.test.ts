@@ -36,4 +36,32 @@ describe('parseCLIOptions', () => {
     expect(result.port).toBe(2222);
     cleanup();
   });
+
+  it('http transport listens on the loopback interface and needs credentials by default', () => {
+    const cleanup = mockArgv(['--transport=http']);
+
+    const result = parseCLIOptions();
+
+    expect(result.host).toBe('127.0.0.1');
+    expect(result.allowedHosts).toBeUndefined();
+    expect(result.allowUnauthenticated).toBeUndefined();
+    cleanup();
+  });
+
+  it('using http transport for other machines', () => {
+    const cleanup = mockArgv([
+      '--transport=http',
+      '--host=0.0.0.0',
+      '--allowed-hosts=mcp.example.com',
+      '--allowed-hosts=mcp.internal',
+      '--allow-unauthenticated',
+    ]);
+
+    const result = parseCLIOptions();
+
+    expect(result.host).toBe('0.0.0.0');
+    expect(result.allowedHosts).toEqual(['mcp.example.com', 'mcp.internal']);
+    expect(result.allowUnauthenticated).toBe(true);
+    cleanup();
+  });
 });

@@ -119,12 +119,11 @@ export class Webhooks extends APIResource {
     body: string,
     { headers, key }: { headers: Record<string, string>; key?: string },
   ): UnwrapWebhookEvent {
-    if (headers !== undefined) {
-      const keyStr: string | null = key === undefined ? this._client.webhookKey : key;
-      if (keyStr === null) throw new Error('Webhook key must not be null in order to unwrap');
-      const wh = new Webhook(keyStr);
-      wh.verify(body, headers);
-    }
+    if (!headers) throw new Error('Webhook headers are required in order to unwrap');
+    const keyStr: string | null = key === undefined ? this._client.webhookKey : key;
+    if (keyStr === null) throw new Error('Webhook key must not be null in order to unwrap');
+    const wh = new Webhook(keyStr);
+    wh.verify(body, headers);
     return JSON.parse(body) as UnwrapWebhookEvent;
   }
 
