@@ -29,6 +29,7 @@ async function main() {
       await launchStreamableHTTPServer({
         mcpOptions: options,
         port: options.socket ?? options.port,
+        host: options.host,
       });
       break;
   }

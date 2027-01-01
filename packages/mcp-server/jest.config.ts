@@ -14,6 +14,7 @@ const config: JestConfigWithTsJest = {
   },
   moduleFileExtensions: ['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', 'json', 'node'],
   moduleNameMapper: {
+    '^dodopayments$': '<rootDir>/../../src/index.ts',
     '^dodopayments-mcp$': '<rootDir>/src/index.ts',
     '^dodopayments-mcp/(.*)$': '<rootDir>/src/$1',
     // Mirror the TypeScript `.cjs` -> `.cts` extension substitution that `moduleResolution:

@@ -45,7 +45,8 @@ export type ToolCallResult = {
 export type McpRequestContext = {
   client: DodoPayments;
   stainlessApiKey?: string | undefined;
-  upstreamClientEnvs?: Record<string, string> | undefined;
+  /** The environment of the process that runs code. Defaults to the environment of this server. */
+  sandboxEnv?: Record<string, string | undefined> | undefined;
   mcpSessionId?: string | undefined;
   mcpClientInfo?: { name: string; version: string } | undefined;
 };
