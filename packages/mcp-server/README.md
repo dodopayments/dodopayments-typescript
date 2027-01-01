@@ -82,7 +82,7 @@ Launching the client with `--transport=http` launches the server as a remote ser
 
 The server listens on `127.0.0.1` by default, so only clients on the same machine can connect. Use `--host` to listen on another address, for example `--host=0.0.0.0` in a container.
 
-The server accepts requests for `localhost` and for the `--host` address. If clients connect under another name, for example through a proxy, add that name with `--allowed-hosts`. A comma-separated list also works.
+On a Unix socket, the server accepts requests for each host name. On a port, it accepts requests for `localhost` and for the `--host` address. If clients connect under another name, for example through a proxy, add that name with `--allowed-hosts`. A comma-separated list also works.
 
 ```sh
 npx -y dodopayments-mcp@latest --transport=http --host=0.0.0.0 --allowed-hosts=mcp.example.com
