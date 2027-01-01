@@ -3,6 +3,7 @@
 import type { DodoPayments } from '../client';
 import type { RequestInit } from '../internal/builtin-types';
 import { castToError } from '../internal/errors';
+import { readBody } from '../internal/parse';
 import { readEnv } from '../internal/utils/env';
 import { loggerFor } from '../internal/utils/log';
 import { sleep } from '../internal/utils/sleep';
@@ -32,6 +33,7 @@ export interface SubjectTokenContext {
 
   /**
    * Sends an HTTP request with the fetch implementation, fetch options and timeout of the client.
+   * It returns when the whole body is there. The timeout covers the body too.
    */
   fetch: (url: string, init?: RequestInit) => Promise<Response>;
 }
@@ -196,11 +198,11 @@ export class TokenManager implements WorkloadIdentityResource {
     }
     cache.token = undefined;
     loggerFor(this.#client).debug('workload identity: revoking the access token');
-    const response = await this.#post(REVOKE_PATH, {
+    const { response, read } = await this.#post(REVOKE_PATH, {
       Authorization: `Bearer ${token.accessToken}`,
     });
     if (!response.ok) {
-      throw await statusError(response);
+      throw await statusError(response, read(response.text()));
     }
   }
 
@@ -214,11 +216,11 @@ export class TokenManager implements WorkloadIdentityResource {
       identity_provider_id: this.#options.identityProviderId,
     });
     loggerFor(client).debug('workload identity: exchanging the subject token for an access token');
-    const response = await this.#post(TOKEN_PATH, { 'Content-Type': 'application/json' }, body);
+    const { response, read } = await this.#post(TOKEN_PATH, { 'Content-Type': 'application/json' }, body);
     if (!response.ok) {
-      throw await statusError(response);
+      throw await statusError(response, read(response.text()));
     }
-    const json = (await response.json()) as TokenResponse;
+    const json = (await read(response.json())) as TokenResponse;
     const expiresAt = json.expires_at ? Date.parse(json.expires_at) : NaN;
     return {
       accessToken: json.access_token,
@@ -229,12 +231,18 @@ export class TokenManager implements WorkloadIdentityResource {
   /**
    * Sends a POST request without the client `Authorization` header.
    * Retries connection errors and 5xx responses with the retry policy of the client, but never a 4xx response.
+   * `read` waits for the response body with the timeout of the client.
    */
-  async #post(path: string, headers: Record<string, string>, body?: string): Promise<Response> {
+  async #post(
+    path: string,
+    headers: Record<string, string>,
+    body?: string,
+  ): Promise<{ response: Response; read: <T>(body: Promise<T>) => Promise<T> }> {
     const client = this.#client;
     const url = client.buildURL(path, undefined);
     for (let attempt = 0; ; attempt++) {
       const retriesRemaining = client.maxRetries - attempt;
+      const controller = new AbortController();
       const response = await client
         .fetchWithTimeout(
           url,
@@ -245,7 +253,7 @@ export class TokenManager implements WorkloadIdentityResource {
             ...(body !== undefined && { body }),
           },
           client.timeout,
-          new AbortController(),
+          controller,
         )
         .catch(castToError);
       if (response instanceof Error) {
@@ -260,7 +268,7 @@ export class TokenManager implements WorkloadIdentityResource {
         await sleep(retryDelayMillis(attempt));
         continue;
       }
-      return response;
+      return { response, read: (body) => readBody(body, { timeout: client.timeout, controller }) };
     }
   }
 }
@@ -270,8 +278,8 @@ function retryDelayMillis(attempt: number): number {
   return sleepSeconds * (1 - Math.random() * 0.25) * 1000;
 }
 
-async function statusError(response: Response): Promise<APIError> {
-  const errText = await response.text().catch((err: any) => castToError(err).message);
+async function statusError(response: Response, body: Promise<string>): Promise<APIError> {
+  const errText = await body.catch((err: any) => castToError(err).message);
   const errJSON = safeJSON(errText) as any;
   return APIError.generate(response.status, errJSON, errJSON ? undefined : errText, response.headers);
 }
@@ -280,7 +288,15 @@ function subjectTokenContext(client: DodoPayments): SubjectTokenContext {
   return {
     baseURL: client.baseURL,
     audience: new URL(client.baseURL).origin,
-    fetch: (url, init) => client.fetchWithTimeout(url, init, client.timeout, new AbortController()),
+    fetch: async (url, init) => {
+      const { timeout } = client;
+      const controller = new AbortController();
+      const response = await client.fetchWithTimeout(url, init, timeout, controller);
+      // The provider has no timeout of its own for the body, so the body is read here.
+      const body = await readBody(response.arrayBuffer(), { timeout, controller });
+      // A status such as 204 does not allow a body, also not an empty one.
+      return new Response(body.byteLength ? body : null, response);
+    },
   };
 }
 
