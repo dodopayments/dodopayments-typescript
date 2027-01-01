@@ -1,7 +1,9 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
+import * as fs from 'node:fs/promises';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { Readable } from 'node:stream';
 import { launchStreamableHTTPServer, streamableHTTPApp } from '../src/http';
@@ -57,10 +59,12 @@ const start = async (options?: Partial<McpOptions>) => {
 const post = (headers: http.OutgoingHttpHeaders, method = 'tools/list', params: object = {}) =>
   new Promise<{ status: number | undefined; headers: http.IncomingHttpHeaders; body: string }>(
     (resolve, reject) => {
+      const address = server.address() as AddressInfo | string;
       const req = http.request(
         {
-          host: '127.0.0.1',
-          port: (server.address() as AddressInfo).port,
+          ...(typeof address === 'string' ?
+            { socketPath: address }
+          : { host: '127.0.0.1', port: address.port }),
           method: 'POST',
           headers: {
             'content-type': 'application/json',
@@ -119,6 +123,12 @@ describe('streamable HTTP server', () => {
     },
   );
 
+  it('answers 401 before it prepares a server for the request', async () => {
+    await start({ customInstructionsPath: path.resolve('missing-instructions.md') });
+
+    expect((await post({})).status).toBe(401);
+  });
+
   it.each([callerAuth, { 'x-dodo-payments-api-key': 'caller-token' }])(
     'serves a caller with credentials: %j',
     async (headers) => {
@@ -171,6 +181,20 @@ describe('streamable HTTP server', () => {
     server = await launchStreamableHTTPServer({ mcpOptions, port: 0, host: '0.0.0.0' });
 
     expect((await post({ ...callerAuth, host: '0.0.0.0' })).status).toBe(200);
+  });
+
+  it('serves each host on a Unix socket, but only with credentials', async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'mcp-'));
+    try {
+      const port = path.join(directory, 'mcp.sock');
+      server = await launchStreamableHTTPServer({ mcpOptions: { codeExecutionMode: 'local' }, port });
+
+      const headers = { host: 'mcp.example.com', origin: 'https://app.example.com' };
+      expect((await post({ ...callerAuth, ...headers })).status).toBe(200);
+      expect((await post(headers)).status).toBe(401);
+    } finally {
+      await fs.rm(directory, { recursive: true });
+    }
   });
 
   it('runs code with the credentials of the caller and nothing else of the server', async () => {

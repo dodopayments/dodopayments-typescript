@@ -13,14 +13,13 @@ interface InstructionsCacheEntry {
 const instructionsCache = new Map<string, InstructionsCacheEntry>();
 
 export async function getInstructions({
-  stainlessApiKey,
   customInstructionsPath,
 }: {
   stainlessApiKey?: string | undefined;
   customInstructionsPath?: string | undefined;
 }): Promise<string> {
   const now = Date.now();
-  const cacheKey = customInstructionsPath ?? stainlessApiKey ?? '';
+  const cacheKey = customInstructionsPath ?? '';
   const cached = instructionsCache.get(cacheKey);
 
   if (cached && now - cached.fetchedAt <= INSTRUCTIONS_CACHE_TTL_MS) {
