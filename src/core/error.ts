@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { castToError } from '../internal/errors';
+import { WebhookVerificationError as StandardWebhookVerificationError } from 'standardwebhooks';
 
 export class DodoPaymentsError extends Error {}
 
@@ -110,6 +111,20 @@ export class APIConnectionError extends APIError<undefined, undefined, undefined
 export class APIConnectionTimeoutError extends APIConnectionError {
   constructor({ message }: { message?: string } = {}) {
     super({ message: message ?? 'Request timed out.' });
+  }
+}
+
+export class WebhookVerificationError
+  // The cast keeps 'standardwebhooks' out of the declarations: its types can need those of Node.js.
+  extends (StandardWebhookVerificationError as new (message: string) => Error)
+{
+  constructor({ message, cause }: { message: string; cause?: Error | undefined }) {
+    super(message);
+    // the constructor of 'standardwebhooks' sets its own prototype
+    Object.setPrototypeOf(this, new.target.prototype);
+    // in some environments the 'cause' property is already declared
+    // @ts-ignore
+    if (cause) this.cause = cause;
   }
 }
 

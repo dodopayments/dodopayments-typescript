@@ -1,4 +1,5 @@
-import type { ClientOptions } from 'dodopayments';
+import { exports } from 'cloudflare:workers';
+import DodoPayments, { type ClientOptions } from 'dodopayments';
 import { codeTool } from 'dodopayments-mcp/code-tool';
 import { asTextContentResult, asErrorResult, type ToolCallResult } from 'dodopayments-mcp/types';
 import { ISOLATE_BOOTSTRAP } from './isolate-bundle.generated';
@@ -67,6 +68,10 @@ export async function runExecute(args: {
 }): Promise<ExecuteRun> {
   const { code, loader, clientOptions } = args;
 
+  // The isolate reads no environment variables, so the URL must not come from one here either.
+  const { origin } = new URL(new DodoPayments({ baseURL: null, ...clientOptions }).baseURL);
+  const globalOutbound = exports.ApiOutbound({ props: { origin } });
+
   // A unique key per call gives every execution a fresh isolate with no shared
   // state — required because the code is untrusted. Reusing a stable key would be
   // cheaper/warmer but could leak state between unrelated callers' code.
@@ -82,6 +87,7 @@ export async function runExecute(args: {
     // isolate. Worker Loader `env` is not a secrets store, so never log this object
     // or the isolate config; the key is the caller's own credential.
     env: { DODO_CLIENT_OPTIONS: JSON.stringify(clientOptions) },
+    globalOutbound,
     limits: { cpuMs: ISOLATE_CPU_LIMIT_MS, subRequests: ISOLATE_SUBREQUEST_LIMIT },
   }));
 

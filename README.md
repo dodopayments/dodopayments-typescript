@@ -2,7 +2,7 @@
 
 [![NPM version](<https://img.shields.io/npm/v/dodopayments.svg?label=npm%20(stable)>)](https://npmjs.org/package/dodopayments) ![npm bundle size](https://img.shields.io/bundlephobia/minzip/dodopayments)
 
-This library provides convenient access to the [Dodo Payments](https://dodopayments.com) REST API from server-side TypeScript or JavaScript.
+This library provides convenient access to the Dodo Payments REST API from server-side TypeScript or JavaScript.
 
 The REST API documentation can be found on [docs.dodopayments.com](https://docs.dodopayments.com/api-reference/introduction). The full API of this library can be found in [api.md](api.md).
 
@@ -163,6 +163,9 @@ await client.checkoutSessions.create({ product_cart: [{ product_id: 'pdt_example
 On timeout, an `APIConnectionTimeoutError` is thrown.
 
 Note that requests which time out will be [retried twice by default](#retries).
+
+The same limit applies again while the SDK reads the response body. A timeout there is not retried. Raw and binary
+responses, for example from `.asResponse()`, have no limit for the body.
 
 ## Auto-pagination
 

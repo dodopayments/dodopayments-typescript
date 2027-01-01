@@ -33,6 +33,7 @@ for (const [how, Client] of Object.entries({ import: DodoPayments, require: requ
   };
   const key = 'whsec_c2VjcmV0Cg==';
   assert.deepEqual(client.webhooks.unwrap(payload, { headers, key }), JSON.parse(payload));
+  assert.throws(() => client.webhooks.unwrap('{}', { headers, key }), Client.WebhookVerificationError);
   console.log('the SDK works with ' + how);
 }
 
