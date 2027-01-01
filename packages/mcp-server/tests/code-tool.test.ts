@@ -109,10 +109,15 @@ describe('getBundledDenoPath', () => {
     expect(resolved).not.toContain(`node_modules${path.sep}node_modules`);
   });
 
-  it('falls back to the launcher when the native binary is missing', () => {
+  it('falls back to the launcher on Linux when the native binary is missing', () => {
     const denoDir = writeDenoPackage({ withExecutable: false });
+    const restorePlatform = mockPlatform('linux');
 
-    expect(getBundledDenoPath(anchoredResolve())).toBe(path.join(denoDir, 'bin.cjs'));
+    try {
+      expect(getBundledDenoPath(anchoredResolve())).toBe(path.join(denoDir, 'bin.cjs'));
+    } finally {
+      restorePlatform();
+    }
   });
 
   it('falls back to the launcher when the native binary is not executable', () => {
