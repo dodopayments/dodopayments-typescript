@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.70.1](https://github.com/dodopayments/dodopayments-typescript/compare/v2.70.0...v2.70.1) (2026-12-31)
+
+
+### Chores
+
+* **mcp:** run the Worker on dodopayments and dodopayments-mcp 2.70.0 ([45c0619](https://github.com/dodopayments/dodopayments-typescript/commit/45c0619d8baf6a9f354a287587cbfed83fe05924))
+* **mcp:** run the Worker on dodopayments and dodopayments-mcp 2.70.0 ([55194f0](https://github.com/dodopayments/dodopayments-typescript/commit/55194f0325bc2ad1ef78ff750f39fa71bbaf59c6))
+
 ## [2.70.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.69.0...v2.70.0) (2026-12-31)
 
 
