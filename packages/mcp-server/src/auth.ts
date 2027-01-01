@@ -4,7 +4,7 @@ import { IncomingMessage } from 'node:http';
 import { ClientOptions } from 'dodopayments';
 import { McpOptions } from './options';
 
-export const parseClientAuthHeaders = (req: IncomingMessage, required?: boolean): Partial<ClientOptions> => {
+const readClientAuthHeaders = (req: IncomingMessage): Partial<ClientOptions> => {
   if (req.headers.authorization) {
     const scheme = req.headers.authorization.split(' ')[0]!;
     const value = req.headers.authorization.slice(scheme.length + 1);
@@ -16,8 +16,6 @@ export const parseClientAuthHeaders = (req: IncomingMessage, required?: boolean)
           'Unsupported authorization scheme. Expected the "Authorization" header to be a supported scheme (Bearer).',
         );
     }
-  } else if (required) {
-    throw new Error('Missing required Authorization header; see WWW-Authenticate header for details.');
   }
 
   const bearerToken =
@@ -25,6 +23,19 @@ export const parseClientAuthHeaders = (req: IncomingMessage, required?: boolean)
       req.headers['x-dodo-payments-api-key'][0]
     : req.headers['x-dodo-payments-api-key'];
   return { bearerToken };
+};
+
+/**
+ * Returns the credentials that the caller sent. If they are required, throws when there are none.
+ */
+export const parseClientAuthHeaders = (req: IncomingMessage, required?: boolean): Partial<ClientOptions> => {
+  const authOptions = readClientAuthHeaders(req);
+  if (required && !Object.values(authOptions).some(Boolean)) {
+    throw new Error(
+      'Missing credentials. Send them in one of these headers: Authorization, x-dodo-payments-api-key.',
+    );
+  }
+  return authOptions;
 };
 
 export const getStainlessApiKey = (req: IncomingMessage, mcpOptions: McpOptions): string | undefined => {
