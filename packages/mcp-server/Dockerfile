@@ -26,8 +26,8 @@
 # port cannot reach. So also set --host:
 #   docker run -p 127.0.0.1:3000:3000 dodopayments/mcp:local --transport=http --host=0.0.0.0
 
-# Build stage
-FROM node:24-alpine AS builder
+# Build stage. It runs on the platform of the host, because its output is the same for each platform
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 
 # Enable corepack to use pnpm
 RUN corepack enable && corepack prepare pnpm@latest --activate
@@ -48,7 +48,14 @@ ENV CI=true
 RUN pnpm install --frozen-lockfile && \
     pnpm build
 
-FROM denoland/deno:alpine-2.7.1
+# Keep only what the server needs at runtime
+RUN rm -rf node_modules packages/mcp-server/node_modules && \
+    pnpm install --frozen-lockfile --prod --ignore-scripts && \
+    mkdir -p /app/packages/mcp-server && \
+    mv package.json node_modules dist /app && \
+    (cd packages/mcp-server && mv package.json node_modules dist /app/packages/mcp-server)
+
+FROM denoland/deno:alpine-2.9.10
 
 # Install node and npm
 RUN apk add --no-cache nodejs npm
@@ -66,14 +73,10 @@ RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001
 WORKDIR /app
 
 # Copy the build results, preserving directory structure
-COPY --from=builder /build .
-
-# Copy the built dodopayments into node_modules
-COPY --from=builder /build/dist ./node_modules/dodopayments
+COPY --from=builder --chown=nodejs:nodejs /app .
 
 # Change ownership to nodejs user
-RUN chown -R nodejs:nodejs /app
-RUN chown -R nodejs:nodejs /deno-dir
+RUN chown nodejs:nodejs /app && chown -R nodejs:nodejs /deno-dir
 
 # Switch to non-root user
 USER nodejs
