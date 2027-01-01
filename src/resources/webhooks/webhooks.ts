@@ -126,7 +126,8 @@ export class Webhooks extends APIResource {
       });
     }
     const keyStr: string | null = key === undefined ? this._client.webhookKey : key;
-    if (keyStr === null) throw new Error('Webhook key must not be null in order to unwrap');
+    if (!keyStr || keyStr === 'whsec_')
+      throw new Error('Webhook key must not be null or empty in order to unwrap');
     const wh = new Webhook(keyStr);
     try {
       wh.verify(body, webhookHeaders(headers));
