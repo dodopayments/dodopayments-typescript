@@ -180,10 +180,12 @@ export const streamableHTTPApp = ({
   clientOptions = {},
   mcpOptions,
   host = '127.0.0.1',
+  unixSocket = false,
 }: {
   clientOptions?: ClientOptions;
   mcpOptions: McpOptions;
   host?: string | undefined;
+  unixSocket?: boolean | undefined;
 }): express.Express => {
   const app = express();
   app.set('query parser', 'extended');
@@ -248,8 +250,11 @@ export const streamableHTTPApp = ({
     new URL(urlOf(host)).hostname,
     ...parseAllowedHosts(mcpOptions.allowedHosts ?? []),
   ];
-  app.use(hostHeaderValidation(allowedHostnames));
-  app.use(originValidation(allowedHostnames));
+  // Web pages can reach a TCP port, but not a Unix socket.
+  if (!unixSocket) {
+    app.use(hostHeaderValidation(allowedHostnames));
+    app.use(originValidation(allowedHostnames));
+  }
 
   app.get('/', get);
   app.post('/', post({ clientOptions, mcpOptions }));
@@ -267,7 +272,9 @@ export const launchStreamableHTTPServer = async ({
   port: number | string | undefined;
   host?: string | undefined;
 }): Promise<Server> => {
-  const app = streamableHTTPApp({ mcpOptions, host });
+  // Node listens on a TCP port if the string is a number. Any other string is the path of a Unix socket.
+  const unixSocket = typeof port === 'string' && !(Number(port) >= 0);
+  const app = streamableHTTPApp({ mcpOptions, host, unixSocket });
   // Node ignores the host if the port is the path of a Unix socket.
   const server = app.listen(port as number, host);
   await once(server, 'listening');
