@@ -112,6 +112,16 @@ documentation search, keeps working.
 
 Launching the client with `--transport=http` launches the server as a remote server using Streamable HTTP transport. The `--port` setting can choose the port it will run on, and the `--socket` setting allows it to run on a Unix socket.
 
+The server listens on `127.0.0.1` by default, so only clients on the same machine can connect. Use `--host` to listen on another address, for example `--host=0.0.0.0` in a container.
+
+On a Unix socket, the server accepts requests for each host name. On a port, it accepts requests for `localhost` and for the `--host` address. If clients connect under another name, for example through a proxy, add that name with `--allowed-hosts`. A comma-separated list also works.
+
+```sh
+npx -y dodopayments-mcp@latest --transport=http --host=0.0.0.0 --allowed-hosts=mcp.example.com
+```
+
+Each request needs the credentials of its caller. A request without them gets status 401. Code that a caller runs gets only these credentials, never the API key or other secrets of the server.
+
 Authorization can be provided via the `Authorization` header using the Bearer scheme.
 
 Additionally, authorization can be provided via the following headers:
@@ -119,6 +129,8 @@ Additionally, authorization can be provided via the following headers:
 | Header                    | Equivalent client option | Security scheme |
 | ------------------------- | ------------------------ | --------------- |
 | `x-dodo-payments-api-key` | `bearerToken`            | API_KEY         |
+
+To serve requests without credentials too, start the server with `--allow-unauthenticated`. These requests use the API key of the server, and everyone who can reach the server can then use and read that key.
 
 A configuration JSON for this server might look like this, assuming the server is hosted at `http://localhost:3000`:
 

@@ -14,12 +14,17 @@
 #   --operation=read|write     Filter by operation type
 #   --client=<type>            Set client compatibility (e.g., claude, cursor)
 #   --transport=<type>         Set transport type (stdio or http)
+#   --host=<address>           Address to listen on with http transport
 #
 # For a full list of options:
 #   docker run -i dodopayments/mcp:local --help
 #
 # Note: The MCP server uses stdio transport by default. Docker's -i flag
 # enables interactive mode, allowing the container to communicate over stdin/stdout.
+#
+# With http transport, the server listens on 127.0.0.1 by default, which a published
+# port cannot reach. So also set --host:
+#   docker run -p 127.0.0.1:3000:3000 dodopayments/mcp:local --transport=http --host=0.0.0.0
 
 # Build stage
 FROM node:24-alpine AS builder
@@ -49,6 +54,10 @@ FROM denoland/deno:alpine-2.7.1
 RUN apk add --no-cache nodejs npm
 
 ENV LD_LIBRARY_PATH=/usr/lib:/usr/local/lib
+
+# Let Deno find its glibc libraries without LD_LIBRARY_PATH too. With http transport,
+# the sandbox gets only PATH, HOME and DENO_DIR from the environment.
+RUN ln -s /usr/local/lib "/usr/lib/$(uname -m)-linux-gnu"
 
 # Add non-root user
 RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001

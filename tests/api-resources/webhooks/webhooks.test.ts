@@ -146,5 +146,8 @@ describe('resource webhooks', () => {
         .withOptions({ webhookKey: key })
         .webhooks.unwrap(payload, { headers: { ...headers, 'webhook-id': 'wrong' } });
     }).toThrow('No matching signature found');
+    expect(() => {
+      client.webhooks.unwrap(payload, { headers: undefined as any, key });
+    }).toThrow('Webhook headers are required in order to unwrap');
   });
 });
