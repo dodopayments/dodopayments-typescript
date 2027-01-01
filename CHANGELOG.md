@@ -1,20 +1,5 @@
 # Changelog
 
-## [2.70.2](https://github.com/dodopayments/dodopayments-typescript/compare/v2.70.1...v2.70.2) (2027-01-01)
-
-
-### Bug Fixes
-
-* **mcp:** ignore the x-stainless-mcp-client-permissions and x-stainless-mcp-client-envs headers ([cde7e70](https://github.com/dodopayments/dodopayments-typescript/commit/cde7e70afe5325730749b6c0469ae9b9a6e3c22d))
-* **mcp:** listen on 127.0.0.1 by default with http transport. Use --host=0.0.0.0 in a container, and --allowed-hosts for the public name of a proxy ([cde7e70](https://github.com/dodopayments/dodopayments-typescript/commit/cde7e70afe5325730749b6c0469ae9b9a6e3c22d))
-* **mcp:** require credentials on each request with http transport. Use --allow-unauthenticated to serve requests with the API key of the server ([cde7e70](https://github.com/dodopayments/dodopayments-typescript/commit/cde7e70afe5325730749b6c0469ae9b9a6e3c22d))
-* **webhooks:** unwrap always verifies the signature, and throws when the headers are missing. Use unsafeUnwrap to read an event without the check ([cde7e70](https://github.com/dodopayments/dodopayments-typescript/commit/cde7e70afe5325730749b6c0469ae9b9a6e3c22d))
-
-
-### Documentation
-
-* name security@dodopayments.com in SECURITY.md ([cde7e70](https://github.com/dodopayments/dodopayments-typescript/commit/cde7e70afe5325730749b6c0469ae9b9a6e3c22d))
-
 ## [2.70.1](https://github.com/dodopayments/dodopayments-typescript/compare/v2.70.0...v2.70.1) (2026-12-31)
 
 
