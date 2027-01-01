@@ -46,7 +46,7 @@ export async function initMcpServer(params: {
   clientOptions?: ClientOptions;
   mcpOptions?: McpOptions;
   stainlessApiKey?: string | undefined;
-  upstreamClientEnvs?: Record<string, string> | undefined;
+  sandboxEnv?: Record<string, string | undefined> | undefined;
   mcpSessionId?: string | undefined;
   mcpClientInfo?: { name: string; version: string } | undefined;
 }) {
@@ -137,7 +137,7 @@ export async function initMcpServer(params: {
       reqContext: {
         client,
         stainlessApiKey: params.stainlessApiKey ?? params.mcpOptions?.stainlessApiKey,
-        upstreamClientEnvs: params.upstreamClientEnvs,
+        sandboxEnv: params.sandboxEnv,
         mcpSessionId: params.mcpSessionId,
         mcpClientInfo: params.mcpClientInfo,
       },
