@@ -7,6 +7,7 @@ const config: JestConfigWithTsJest = {
     '^.+\\.(t|j)sx?$': ['@swc/jest', { sourceMaps: 'inline' }],
   },
   moduleNameMapper: {
+    '^dodopayments$': '<rootDir>/../../src/index.ts',
     '^dodopayments-mcp$': '<rootDir>/src/index.ts',
     '^dodopayments-mcp/(.*)$': '<rootDir>/src/$1',
   },
