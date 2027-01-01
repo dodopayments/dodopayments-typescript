@@ -1,10 +1,14 @@
 packages:
   - 'packages/*'
-onlyBuiltDependencies:
-  - '@swc/core'
-ignoredBuiltDependencies:
-  - '@parcel/watcher'
-  - unrs-resolver
+allowBuilds:
+  '@swc/core': true
+  '@parcel/watcher': false
+  unrs-resolver: false
+overrides:
+  glob@<15.0.14: '>=15.0.14'
+  minimatch@<11.0.8: '>=11.0.8'
+  tmp@<0.2.6: '>=0.2.6'
+  zod@<4.6.6: '>=4.6.6'
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - dodopayments
