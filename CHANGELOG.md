@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.72.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.71.0...v2.72.0) (2027-01-02)
+
+
+### Features
+
+* **webhooks:** export WebhookVerificationError, the error of webhooks.unwrap() for a webhook that is not valid. It extends the class of the same name from standardwebhooks, so code that checks for that class keeps working ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+
+
+### Bug Fixes
+
+* **client:** an abort ends the wait before a retry ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **client:** an empty ID throws DodoPaymentsError before a request is sent ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **client:** client.request() no longer reuses the idempotency key when you pass the same options object again ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **client:** timeouts cover the response body. If large responses arrive slowly, raise the timeout. File downloads and asResponse() still have no limit for the body ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **client:** use a Retry-After header only from 0 to 60 seconds, and the normal back-off otherwise ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **client:** with workload identity, the timeout also covers the body of a token response that a provider gets with context.fetch ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **mcp:** at mcp.dodopayments.com, code in execute can reach only the Dodo Payments API ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **webhooks:** unwrap accepts the request headers of Express, Fastify, Next.js, Hono and other frameworks as they are, and a signature header that a proxy split or joined with commas ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+* **webhooks:** unwrap throws an error when the webhook key is empty ([be0c79e](https://github.com/dodopayments/dodopayments-typescript/commit/be0c79e1f11f48aa4ec152fed92a206eb1a65ccb))
+
 ## [2.71.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.70.2...v2.71.0) (2027-01-01)
 
 
