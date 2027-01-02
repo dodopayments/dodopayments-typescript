@@ -62,17 +62,6 @@ import {
   ThemeModeConfig,
 } from './resources/checkout-sessions';
 import {
-  Discount,
-  DiscountCreateParams,
-  DiscountDetail,
-  DiscountListParams,
-  DiscountRetrieveReservationsResponse,
-  DiscountType,
-  DiscountUpdateParams,
-  Discounts,
-  DiscountsDefaultPageNumberPagination,
-} from './resources/discounts';
-import {
   LicenseKeyInstance,
   LicenseKeyInstanceListParams,
   LicenseKeyInstanceUpdateParams,
@@ -264,6 +253,17 @@ import {
   Customers,
   CustomersDefaultPageNumberPagination,
 } from './resources/customers/customers';
+import {
+  Discount,
+  DiscountCreateParams,
+  DiscountDetail,
+  DiscountListParams,
+  DiscountRetrieveReservationsResponse,
+  DiscountType,
+  DiscountUpdateParams,
+  Discounts,
+  DiscountsDefaultPageNumberPagination,
+} from './resources/discounts/discounts';
 import {
   Dispute,
   DisputeChallengeParams,
@@ -1151,7 +1151,7 @@ export class DodoPayments {
       ...(options.signal && { signal: options.signal }),
       ...((globalThis as any).ReadableStream &&
         body instanceof (globalThis as any).ReadableStream && { duplex: 'half' }),
-      ...(body && { body }),
+      ...(body !== undefined && { body }),
       ...((this.fetchOptions as any) ?? {}),
       ...((options.fetchOptions as any) ?? {}),
     };
@@ -1206,7 +1206,7 @@ export class DodoPayments {
     bodyHeaders: HeadersLike;
     body: BodyInit | undefined;
   } {
-    if (!body) {
+    if (body == null) {
       return { bodyHeaders: undefined, body: undefined };
     }
     const headers = buildHeaders([rawHeaders]);

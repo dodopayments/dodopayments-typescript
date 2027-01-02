@@ -313,6 +313,39 @@
       ]
     },
     {
+      "base": "discounts.customers",
+      "name": "detach",
+      "params": [
+        {
+          "type": "param",
+          "key": "customer_id",
+          "location": "path"
+        },
+        {
+          "type": "params",
+          "maybeOverload": false
+        },
+        {
+          "type": "options"
+        }
+      ],
+      "oldParams": [
+        {
+          "type": "param",
+          "key": "discount_id",
+          "location": "path"
+        },
+        {
+          "type": "param",
+          "key": "customer_id",
+          "location": "path"
+        },
+        {
+          "type": "options"
+        }
+      ]
+    },
+    {
       "base": "addons.translations",
       "name": "update",
       "params": [

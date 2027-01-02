@@ -128,7 +128,7 @@ export function parseCLIOptions(): CLIOptions {
       description: 'What transport to use; stdio for local servers or http for remote servers',
     })
     .env('MCP_SERVER')
-    .version(true)
+    .version('2.72.0') // x-release-please-version
     .help();
 
   const argv = opts.parseSync();

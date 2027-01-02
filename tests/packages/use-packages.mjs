@@ -1,7 +1,9 @@
 // Uses the installed packages from outside the repository. Run it with ./scripts/test-packages.
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import DodoPayments from 'dodopayments';
@@ -13,6 +15,16 @@ const server = createServer((req, res) => {
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const baseURL = 'http://127.0.0.1:' + server.address().port;
+
+const readManifest = async (name) =>
+  JSON.parse(await readFile('node_modules/' + name + '/package.json', 'utf8'));
+/** npm shows these links on the page of the package. */
+const checkLinks = ({ homepage, bugs }) => {
+  const repository = 'https://github.com/dodopayments/dodopayments-typescript';
+  assert.equal(homepage?.startsWith(repository), true);
+  assert.equal(bugs?.url, repository + '/issues');
+};
+checkLinks(await readManifest('dodopayments'));
 
 const required = createRequire(import.meta.url)('dodopayments');
 for (const [how, Client] of Object.entries({ import: DodoPayments, require: required })) {
@@ -57,7 +69,12 @@ if (!process.versions.bun && !process.versions.deno) {
     arguments: { code: "async function run(client) { return await client.get('/ping'); }" },
   });
   assert.deepEqual(result.content, [{ type: 'text', text: '{"ok":true}' }]);
+  const manifest = await readManifest('dodopayments-mcp');
+  checkLinks(manifest);
+  assert.equal(mcp.getServerVersion().version, manifest.version);
   await mcp.close();
+  const version = execFileSync('node_modules/.bin/mcp-server', ['--version'], { encoding: 'utf8' });
+  assert.equal(version.trim(), manifest.version);
   console.log('the execute tool works');
 }
 
