@@ -9,10 +9,8 @@
 #   docker run -i dodopayments/mcp:local [OPTIONS]
 #
 # Common options:
-#   --tool=<name>              Include specific tools
-#   --resource=<name>          Include tools for specific resources
-#   --operation=read|write     Filter by operation type
-#   --client=<type>            Set client compatibility (e.g., claude, cursor)
+#   --tools=code|docs          Enable a tool
+#   --no-tools=code|docs       Disable a tool
 #   --transport=<type>         Set transport type (stdio or http)
 #   --host=<address>           Address to listen on with http transport
 #

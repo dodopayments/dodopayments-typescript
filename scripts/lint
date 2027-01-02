@@ -21,4 +21,6 @@ echo "==> Running Are The Types Wrong?"
 node scripts/utils/attw-report.cjs
 
 echo "==> Running publint"
-./node_modules/.bin/publint dist
+for package in dist packages/*/dist; do
+  if [ -d "$package" ]; then ./node_modules/.bin/publint "$package"; fi
+done

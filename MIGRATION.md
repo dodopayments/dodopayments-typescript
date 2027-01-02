@@ -65,6 +65,7 @@ client.parents.children.retrieve('c_456', { parent_id: 'p_123' });
 - `client.products.localizedPrices.retrieve()`
 - `client.products.localizedPrices.update()`
 - `client.products.localizedPrices.archive()`
+- `client.discounts.customers.detach()`
 - `client.addons.translations.update()`
 - `client.addons.translations.delete()`
 - `client.meters.translations.update()`
@@ -170,6 +171,7 @@ client.example.list(undefined, { headers: { ... } });
 - `client.products.images.update()`
 - `client.products.shortLinks.list()`
 - `client.discounts.list()`
+- `client.discounts.customers.list()`
 - `client.addons.list()`
 - `client.addons.retrieve()`
 - `client.addons.translations.list()`

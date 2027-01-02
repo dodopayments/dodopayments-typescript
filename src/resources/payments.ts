@@ -1,10 +1,10 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../core/resource';
-import * as DiscountsAPI from './discounts';
 import * as MiscAPI from './misc';
 import * as RefundsAPI from './refunds';
 import * as SubscriptionsAPI from './subscriptions';
+import * as DiscountsAPI from './discounts/discounts';
 import * as DisputesAPI from './disputes/disputes';
 import { APIPromise } from '../core/api-promise';
 import {
