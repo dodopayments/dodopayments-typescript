@@ -16,12 +16,16 @@ export class APIError<
   readonly headers: THeaders;
   /** JSON body of the response that caused the error */
   readonly error: TError;
+  /** The error code in the JSON body, for example `NOT_FOUND`. Not every error response has one */
+  readonly code: string | undefined;
 
   constructor(status: TStatus, error: TError, message: string | undefined, headers: THeaders) {
     super(`${APIError.makeMessage(status, error, message)}`);
     this.status = status;
     this.headers = headers;
     this.error = error;
+    const code = (error as Record<string, unknown> | null | undefined)?.['code'];
+    this.code = typeof code === 'string' ? code : undefined;
   }
 
   private static makeMessage(status: number | undefined, error: any, message: string | undefined) {
@@ -143,3 +147,21 @@ export class UnprocessableEntityError extends APIError<422, Headers> {}
 export class RateLimitError extends APIError<429, Headers> {}
 
 export class InternalServerError extends APIError<number, Headers> {}
+
+// Strings, because a minifier can rename the classes
+for (const [name, { prototype }] of Object.entries({
+  APIError,
+  APIUserAbortError,
+  APIConnectionError,
+  APIConnectionTimeoutError,
+  BadRequestError,
+  AuthenticationError,
+  PermissionDeniedError,
+  NotFoundError,
+  ConflictError,
+  UnprocessableEntityError,
+  RateLimitError,
+  InternalServerError,
+})) {
+  Object.defineProperty(prototype, 'name', { value: name, configurable: true, writable: true });
+}

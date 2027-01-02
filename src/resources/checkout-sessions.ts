@@ -2,11 +2,11 @@
 
 import { APIResource } from '../core/resource';
 import * as CheckoutSessionsAPI from './checkout-sessions';
-import * as DiscountsAPI from './discounts';
 import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
 import * as SubscriptionsAPI from './subscriptions';
 import * as AddonsAPI from './addons/addons';
+import * as DiscountsAPI from './discounts/discounts';
 import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';

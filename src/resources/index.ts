@@ -96,7 +96,7 @@ export {
   type DiscountCreateParams,
   type DiscountUpdateParams,
   type DiscountsDefaultPageNumberPagination,
-} from './discounts';
+} from './discounts/discounts';
 export {
   Disputes,
   type Dispute,
