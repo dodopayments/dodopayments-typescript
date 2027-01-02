@@ -713,6 +713,24 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/discounts/{discount_id}/reservations',
   },
   {
+    clientCallName: 'client.discounts.customers.list',
+    fullyQualifiedName: 'discounts.customers.list',
+    httpMethod: 'get',
+    httpPath: '/discounts/{discount_id}/customers',
+  },
+  {
+    clientCallName: 'client.discounts.customers.attach',
+    fullyQualifiedName: 'discounts.customers.attach',
+    httpMethod: 'post',
+    httpPath: '/discounts/{discount_id}/customers',
+  },
+  {
+    clientCallName: 'client.discounts.customers.detach',
+    fullyQualifiedName: 'discounts.customers.detach',
+    httpMethod: 'delete',
+    httpPath: '/discounts/{discount_id}/customers/{customer_id}',
+  },
+  {
     clientCallName: 'client.addons.list',
     fullyQualifiedName: 'addons.list',
     httpMethod: 'get',

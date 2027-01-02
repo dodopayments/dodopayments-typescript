@@ -477,20 +477,33 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/discounts.ts">Discount</a></code>
-- <code><a href="./src/resources/discounts.ts">DiscountDetail</a></code>
-- <code><a href="./src/resources/discounts.ts">DiscountType</a></code>
-- <code><a href="./src/resources/discounts.ts">DiscountRetrieveReservationsResponse</a></code>
+- <code><a href="./src/resources/discounts/discounts.ts">Discount</a></code>
+- <code><a href="./src/resources/discounts/discounts.ts">DiscountDetail</a></code>
+- <code><a href="./src/resources/discounts/discounts.ts">DiscountType</a></code>
+- <code><a href="./src/resources/discounts/discounts.ts">DiscountRetrieveReservationsResponse</a></code>
 
 Methods:
 
-- <code title="get /discounts">client.discounts.<a href="./src/resources/discounts.ts">list</a>({ ...params }) -> DiscountsDefaultPageNumberPagination</code>
-- <code title="post /discounts">client.discounts.<a href="./src/resources/discounts.ts">create</a>({ ...params }) -> Discount</code>
-- <code title="get /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts.ts">retrieve</a>(discountID) -> Discount</code>
-- <code title="delete /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts.ts">delete</a>(discountID) -> void</code>
-- <code title="patch /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts.ts">update</a>(discountID, { ...params }) -> Discount</code>
-- <code title="get /discounts/code/{code}">client.discounts.<a href="./src/resources/discounts.ts">retrieveByCode</a>(code) -> Discount</code>
-- <code title="get /discounts/{discount_id}/reservations">client.discounts.<a href="./src/resources/discounts.ts">retrieveReservations</a>(discountID) -> DiscountRetrieveReservationsResponse</code>
+- <code title="get /discounts">client.discounts.<a href="./src/resources/discounts/discounts.ts">list</a>({ ...params }) -> DiscountsDefaultPageNumberPagination</code>
+- <code title="post /discounts">client.discounts.<a href="./src/resources/discounts/discounts.ts">create</a>({ ...params }) -> Discount</code>
+- <code title="get /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts/discounts.ts">retrieve</a>(discountID) -> Discount</code>
+- <code title="delete /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts/discounts.ts">delete</a>(discountID) -> void</code>
+- <code title="patch /discounts/{discount_id}">client.discounts.<a href="./src/resources/discounts/discounts.ts">update</a>(discountID, { ...params }) -> Discount</code>
+- <code title="get /discounts/code/{code}">client.discounts.<a href="./src/resources/discounts/discounts.ts">retrieveByCode</a>(code) -> Discount</code>
+- <code title="get /discounts/{discount_id}/reservations">client.discounts.<a href="./src/resources/discounts/discounts.ts">retrieveReservations</a>(discountID) -> DiscountRetrieveReservationsResponse</code>
+
+## Customers
+
+Types:
+
+- <code><a href="./src/resources/discounts/customers.ts">DiscountCustomer</a></code>
+- <code><a href="./src/resources/discounts/customers.ts">CustomerAttachResponse</a></code>
+
+Methods:
+
+- <code title="get /discounts/{discount_id}/customers">client.discounts.customers.<a href="./src/resources/discounts/customers.ts">list</a>(discountID, { ...params }) -> DiscountCustomersDefaultPageNumberPagination</code>
+- <code title="post /discounts/{discount_id}/customers">client.discounts.customers.<a href="./src/resources/discounts/customers.ts">attach</a>(discountID, { ...params }) -> CustomerAttachResponse</code>
+- <code title="delete /discounts/{discount_id}/customers/{customer_id}">client.discounts.customers.<a href="./src/resources/discounts/customers.ts">detach</a>(customerID, { ...params }) -> void</code>
 
 # Addons
 

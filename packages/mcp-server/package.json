@@ -12,6 +12,9 @@
     "directory": "packages/mcp-server"
   },
   "homepage": "https://github.com/dodopayments/dodopayments-typescript/tree/main/packages/mcp-server#readme",
+  "bugs": {
+    "url": "https://github.com/dodopayments/dodopayments-typescript/issues"
+  },
   "license": "Apache-2.0",
   "packageManager": "pnpm@12.31.0",
   "private": false,
@@ -65,9 +68,8 @@
     "tsc-multi": "https://github.com/stainless-api/tsc-multi/releases/download/v1.1.11/tsc-multi.tgz",
     "tsconfig-paths": "^4.2.0"
   },
-  "imports": {
-    "dodopayments-mcp": ".",
-    "dodopayments-mcp/*": "./src/*"
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=23"
   },
   "exports": {
     ".": {
