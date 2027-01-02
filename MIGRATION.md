@@ -14,7 +14,7 @@ To preview the changes without writing them to disk, run the tool with `--dry`.
 
 The minimum supported runtime and tooling versions are now:
 
-- Node.js 20 LTS (Most recent non-EOL Node version)
+- Node.js 22 LTS
 - TypeScript 4.9
 - Jest 28
 
@@ -420,7 +420,7 @@ To resolve these issues, configure your tsconfig.json and install the appropriat
 ```json
 {
   "devDependencies": {
-    "@types/node": ">= 20"
+    "@types/node": ">= 22"
   }
 }
 ```

@@ -27,8 +27,13 @@ on:
 jobs:
   worker:
     timeout-minutes: 20
-    name: typecheck and build
+    name: typecheck and build (node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest and the newest version that the Worker tools support
+        node-version: ['22', '26']
     defaults:
       run:
         working-directory: packages/mcp-server/cloudflare-worker
@@ -38,7 +43,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '${{ matrix.node-version }}'
 
       - name: Install dependencies
         run: npm ci
