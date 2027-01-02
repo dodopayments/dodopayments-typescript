@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.73.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.72.0...v2.73.0) (2027-01-02)
+
+
+### Features
+
+* **api:** list, attach and detach the customers of a discount, with discounts.customers ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **client:** APIError has a code property with the error code of the API, for example NOT_FOUND. It is undefined when the response has none ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+
+
+### Bug Fixes
+
+* **client:** err.name of an API error is the name of its class, for example NotFoundError. Before, it was Error, so the first line of err.stack changes too ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **client:** send the request bodies false, 0 and "". Before, they were left out ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **docs:** the npm pages of both packages link to the issues and the home page ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **docs:** the release after this one needs Node.js 22 or later ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **docs:** the samples in the README compile, and CI checks them ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **mcp:** --version prints the version ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **mcp:** the docs search finds methods by the names of their parameters ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+* **mcp:** the package states the Node.js versions that it needs: ^20.19.0 || ^22.12.0 || &gt;=23 ([3c696b4](https://github.com/dodopayments/dodopayments-typescript/commit/3c696b44122e5647db432f1a007ee9dd1182d10b))
+
 ## [2.72.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.71.0...v2.72.0) (2027-01-02)
 
 
