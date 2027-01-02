@@ -93,7 +93,7 @@ jobs:
       fail-fast: false
       matrix:
         # The lowest and the newest version that the package supports
-        node-version: ['20', '26']
+        node-version: ['22', '26']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -130,8 +130,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: node 20, runtime: node, node-version: '20' }
-          - { name: node 22, runtime: node, node-version: '22' }
+          # 22.12 is the lowest version that the packages support
+          - { name: node 22, runtime: node, node-version: '22.12' }
           - { name: node 24, runtime: node, node-version: '24' }
           - { name: node 26, runtime: node, node-version: '26' }
           - { name: bun, runtime: bun, node-version: '26' }

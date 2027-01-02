@@ -15,10 +15,6 @@ const stubs = `
   interface RequestInit { proxy?: string; client?: unknown }
 `;
 
-test('the README names the next minimum version of Node.js', () => {
-  expect(readme).toContain('needs Node.js 22 or later');
-});
-
 test('the TypeScript and JavaScript samples in the README compile', () => {
   const files = new Map([[path.join(root, 'readme-stubs.d.ts'), stubs]]);
   for (const { 1: sample = '', index } of readme.matchAll(/^```(?:ts|js)\n([^]*?)^```$/gm)) {
