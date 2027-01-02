@@ -573,7 +573,16 @@ describe('default encoder', () => {
       return this.#things[Symbol.iterator];
     }
   }
-  for (const jsonValue of [{}, [], { __proto__: null }, new Serializable(), new Collection(['item'])]) {
+  for (const jsonValue of [
+    false,
+    0,
+    '',
+    {},
+    [],
+    { __proto__: null },
+    new Serializable(),
+    new Collection(['item']),
+  ]) {
     test(`serializes ${util.inspect(jsonValue)} as json`, async () => {
       const { req } = await client.buildRequest({
         path: '/foo',
@@ -585,6 +594,16 @@ describe('default encoder', () => {
       expect(req.body).toBe(JSON.stringify(jsonValue));
     });
   }
+
+  test('preserves an empty string with an explicit content type', async () => {
+    const { req } = await client.buildRequest({
+      path: '/foo',
+      method: 'post',
+      headers: { 'content-type': 'text/plain' },
+      body: '',
+    });
+    expect(req.body).toBe('');
+  });
 
   const encoder = new TextEncoder();
   const asyncIterable = (async function* () {
@@ -894,6 +913,85 @@ describe('retries', () => {
     await expect(client.get('/foo', { signal: controller.signal })).rejects.toThrow(APIUserAbortError);
     expect(count).toEqual(1);
     expect(backOff).not.toHaveBeenCalled();
+  });
+});
+
+test('the name of an API error is the name of its class', () => {
+  const errors = [400, 401, 403, 404, 409, 418, 422, 429, 500].map((status) =>
+    DodoPayments.APIError.generate(status, undefined, undefined, new Headers()),
+  );
+  errors.push(
+    new DodoPayments.APIConnectionError({}),
+    new DodoPayments.APIConnectionTimeoutError(),
+    new DodoPayments.APIUserAbortError(),
+  );
+  expect(errors.map((err) => err.name)).toEqual([
+    'BadRequestError',
+    'AuthenticationError',
+    'PermissionDeniedError',
+    'NotFoundError',
+    'ConflictError',
+    'APIError',
+    'UnprocessableEntityError',
+    'RateLimitError',
+    'InternalServerError',
+    'APIConnectionError',
+    'APIConnectionTimeoutError',
+    'APIUserAbortError',
+  ]);
+  expect(String(errors[0])).toBe('BadRequestError: 400 status code (no body)');
+  expect(Object.keys(errors[0]!)).not.toContain('name');
+});
+
+describe('the code of an API error', () => {
+  const getError = async (response: Response): Promise<any> => {
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: async () => response,
+      maxRetries: 0,
+    });
+    return client.get('/foo').then(
+      () => undefined,
+      (err) => err,
+    );
+  };
+
+  test('is the code in the body', async () => {
+    const body = { code: 'NOT_FOUND', message: 'Item not found' };
+    const err = await getError(Response.json(body, { status: 404 }));
+    expect(err).toBeInstanceOf(DodoPayments.NotFoundError);
+    expect(err.code).toBe('NOT_FOUND');
+    expect(err.error).toEqual(body);
+  });
+
+  test.each([
+    ['has no code', '{"error":"Unauthorized"}'],
+    ['has a code that is not a string', '{"code":404,"message":"Item not found"}'],
+    ['is an array', '["NOT_FOUND"]'],
+    ['is a string', '"NOT_FOUND"'],
+    ['is null', 'null'],
+    ['is not JSON', 'Not found'],
+    ['is empty', ''],
+  ])('is undefined when the body %s', async (_, body) => {
+    const err = await getError(
+      new Response(body, { status: 404, headers: { 'Content-Type': 'application/json' } }),
+    );
+    expect(err).toBeInstanceOf(DodoPayments.NotFoundError);
+    expect(err).toHaveProperty('code', undefined);
+  });
+
+  test('is undefined when there is no response', async () => {
+    const client = new DodoPayments({
+      bearerToken: 'My Bearer Token',
+      fetch: async () => Promise.reject(new Error('connection error')),
+      maxRetries: 0,
+    });
+    const err = await client.get('/foo').then(
+      () => undefined,
+      (err) => err,
+    );
+    expect(err).toBeInstanceOf(DodoPayments.APIConnectionError);
+    expect(err).toHaveProperty('code', undefined);
   });
 });
 

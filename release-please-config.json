@@ -63,7 +63,6 @@
   "extra-files": [
     "src/version.ts",
     "README.md",
-    "packages/mcp-server/cloudflare-worker/src/mcp.ts",
     {
       "type": "json",
       "path": "packages/mcp-server/package.json",
@@ -74,6 +73,7 @@
       "path": "packages/mcp-server/manifest.json",
       "jsonpath": "$.version"
     },
-    "packages/mcp-server/src/server.ts"
+    "packages/mcp-server/src/server.ts",
+    "packages/mcp-server/src/options.ts"
   ]
 }

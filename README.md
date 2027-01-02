@@ -2,7 +2,7 @@
 
 [![NPM version](<https://img.shields.io/npm/v/dodopayments.svg?label=npm%20(stable)>)](https://npmjs.org/package/dodopayments) ![npm bundle size](https://img.shields.io/bundlephobia/minzip/dodopayments)
 
-This library provides convenient access to the [Dodo Payments](https://dodopayments.com) REST API from server-side TypeScript or JavaScript.
+This library provides convenient access to the Dodo Payments REST API from server-side TypeScript or JavaScript.
 
 The REST API documentation can be found on [docs.dodopayments.com](https://docs.dodopayments.com/api-reference/introduction). The full API of this library can be found in [api.md](api.md).
 
@@ -102,6 +102,7 @@ const checkoutSessionResponse = await client.checkoutSessions
     if (err instanceof DodoPayments.APIError) {
       console.log(err.status); // 400
       console.log(err.name); // BadRequestError
+      console.log(err.code); // INVALID_REQUEST_PARAMETERS, or undefined if the API sent no code
       console.log(err.headers); // {server: 'nginx', ...}
     } else {
       throw err;
@@ -173,7 +174,7 @@ List methods in the DodoPayments API are paginated.
 You can use the `for await … of` syntax to iterate through items across all pages:
 
 ```ts
-async function fetchAllPaymentListResponses(params) {
+async function fetchAllPaymentListResponses() {
   const allPaymentListResponses = [];
   // Automatically fetches more pages as needed.
   for await (const paymentListResponse of client.payments.list()) {
@@ -421,7 +422,7 @@ TypeScript >= 4.9 is supported.
 The following runtimes are supported:
 
 - Web browsers (Up-to-date Chrome, Firefox, Safari, Edge, and more)
-- Node.js 20 LTS or later ([non-EOL](https://endoflife.date/nodejs)) versions.
+- Node.js 20 LTS or later. The next release after this one needs Node.js 22 or later.
 - Deno v1.28.0 or higher.
 - Bun 1.0 or later.
 - Cloudflare Workers.
