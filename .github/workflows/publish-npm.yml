@@ -18,8 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      # Required for npm Trusted Publishing (OIDC) — the token-exchange identity.
-      id-token: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,7 +25,6 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          # npm Trusted Publishing (OIDC) requires npm >= 11.5.1. Node 24 ships a later one.
           node-version: '24'
 
       - name: Set up pnpm
@@ -35,7 +32,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pnpm install --frozen-lockfile
+          pnpm install
 
       - name: Publish to NPM
         run: |
@@ -45,14 +42,9 @@ jobs:
             PATHS_RELEASED='[\".\", \"packages/mcp-server\"]'
           fi
           pnpm tsn scripts/publish-packages.ts "{ \"paths_released\": \"$PATHS_RELEASED\" }"
-        # No NPM_TOKEN: npm Trusted Publishing (OIDC) authenticates the publish
-        # via the job's id-token: write. bin/publish-npm skips wiring a static
-        # _authToken when NPM_TOKEN is unset and calls `npm publish`, which
-        # performs the OIDC token exchange. Each package (dodopayments,
-        # dodopayments-mcp) has a trusted publisher on npmjs.com for repo
-        # dodopayments/dodopayments-typescript + workflow publish-npm.yml.
         env:
           INPUT_PATH: ${{ github.event.inputs.path }}
+          NPM_TOKEN: ${{ secrets.DODO_PAYMENTS_NPM_TOKEN || secrets.NPM_TOKEN }}
 
       - name: Upload MCP Server DXT GitHub release asset
         if: github.event_name == 'release'
