@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.74.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.73.0...v2.74.0) (2027-01-02)
+
+
+### Features
+
+* **mcp:** dodopayments-mcp needs Node.js 22.12 or later ([6e74aa4](https://github.com/dodopayments/dodopayments-typescript/commit/6e74aa4b54dc2653774401839962fad22f6382a4))
+* the SDK needs Node.js 22 or later. Node.js 20 is out of support since April 2026 ([6e74aa4](https://github.com/dodopayments/dodopayments-typescript/commit/6e74aa4b54dc2653774401839962fad22f6382a4))
+
 ## [2.73.0](https://github.com/dodopayments/dodopayments-typescript/compare/v2.72.0...v2.73.0) (2027-01-02)
 
 
