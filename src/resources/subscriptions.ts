@@ -2,11 +2,11 @@
 
 import { APIResource } from '../core/resource';
 import * as SubscriptionsAPI from './subscriptions';
-import * as DiscountsAPI from './discounts';
 import * as MiscAPI from './misc';
 import * as PaymentsAPI from './payments';
 import * as AddonsAPI from './addons/addons';
 import * as CreditEntitlementsAPI from './credit-entitlements/credit-entitlements';
+import * as DiscountsAPI from './discounts/discounts';
 import * as InvoicesAPI from './invoices/invoices';
 import { APIPromise } from '../core/api-promise';
 import {
