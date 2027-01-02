@@ -1,7 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import DodoPayments from 'dodopayments';
-import { AuthenticationError, PermissionDeniedError } from 'dodopayments';
+import { APIConnectionTimeoutError, AuthenticationError, PermissionDeniedError } from 'dodopayments';
 
 const baseURL = 'http://localhost:5000';
 const tokenPath = '/workload-identity/token';
@@ -134,6 +134,17 @@ describe('workload identity', () => {
     expect(first!.headers.get('authorization')).not.toEqual(second!.headers.get('authorization'));
   });
 
+  test('the timeout covers the body of the token response', async () => {
+    let signal: AbortSignal | null | undefined;
+    const client = makeClient(async (url, init) => {
+      signal = init?.signal;
+      return new Response(new ReadableStream(), { headers: { 'Content-Type': 'application/json' } });
+    }).withOptions({ timeout: 10 });
+
+    await expect(client.get('/foo')).rejects.toThrow(APIConnectionTimeoutError);
+    expect(signal?.aborted).toBe(true);
+  });
+
   test('a second API 401 is returned to the caller', async () => {
     const server = mockServer((call) =>
       call.path === tokenPath ?
@@ -233,6 +244,91 @@ describe('workload identity', () => {
     await client.withOptions({ timeout: 1000 }).get('/foo');
 
     expect(server.count(tokenPath)).toEqual(1);
+  });
+});
+
+describe('workload identity provider requests', () => {
+  type Provider = ReturnType<typeof DodoPayments.workloadIdentity.gcp>;
+  const env = process.env;
+
+  beforeEach(() => {
+    process.env = {
+      ...env,
+      ACTIONS_ID_TOKEN_REQUEST_URL: `${baseURL}/provider?version=1`,
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'request-token',
+    };
+  });
+  afterEach(() => {
+    process.env = env;
+  });
+
+  test.each<[string, Provider]>([
+    ['githubActions()', DodoPayments.workloadIdentity.githubActions()],
+    ['gcp()', DodoPayments.workloadIdentity.gcp()],
+    ['a custom provider', async (context) => (await context.fetch(`${baseURL}/provider`)).text()],
+  ])('the timeout covers the body that %s reads', async (_, provider) => {
+    let signal: AbortSignal | null | undefined;
+    const client = new DodoPayments({
+      baseURL,
+      fetch: async (url, init) => {
+        signal = init?.signal;
+        return new Response(new ReadableStream());
+      },
+      timeout: 10,
+      workloadIdentity: { identityProviderId, provider },
+    });
+
+    await expect(client.get('/foo')).rejects.toThrow(APIConnectionTimeoutError);
+    expect(signal?.aborted).toBe(true);
+  });
+
+  test.each<[string, () => Response, Provider]>([
+    [
+      'a body in parts',
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              for (const part of ['test-', 'subject-', 'token']) {
+                controller.enqueue(new TextEncoder().encode(part));
+              }
+              controller.close();
+            },
+          }),
+        ),
+      async (context) => {
+        const reader = (await context.fetch(`${baseURL}/provider`)).body!.getReader();
+        const decoder = new TextDecoder();
+        let token = '';
+        for (let part = await reader.read(); !part.done; part = await reader.read()) {
+          token += decoder.decode(part.value, { stream: true });
+        }
+        return token;
+      },
+    ],
+    [
+      'a response without a body',
+      () => new Response(null, { status: 204, headers: { 'x-token': subjectToken } }),
+      async (context) => {
+        const response = await context.fetch(`${baseURL}/provider`);
+        return response.status === 204 ? response.headers.get('x-token')! : '';
+      },
+    ],
+  ])('a custom provider can read %s', async (_, respond, provider) => {
+    const server = mockServer((call) =>
+      call.path === '/provider' ? respond()
+      : call.path === tokenPath ? tokenResponse('access-token-p', 3600)
+      : jsonResponse(200, { ok: true }),
+    );
+    const client = new DodoPayments({
+      baseURL,
+      fetch: server.fetch,
+      workloadIdentity: { identityProviderId, provider },
+    });
+
+    await client.get('/foo');
+
+    expect(JSON.parse(server.calls[1]!.body!).subject_token).toEqual(subjectToken);
   });
 });
 

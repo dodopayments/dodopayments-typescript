@@ -164,6 +164,9 @@ On timeout, an `APIConnectionTimeoutError` is thrown.
 
 Note that requests which time out will be [retried twice by default](#retries).
 
+The same limit applies again while the SDK reads the response body. A timeout there is not retried. Raw and binary
+responses, for example from `.asResponse()`, have no limit for the body.
+
 ## Auto-pagination
 
 List methods in the DodoPayments API are paginated.
